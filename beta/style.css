@@ -1920,6 +1920,46 @@ body.in-menu .research-bars {
   background: rgba(255, 255, 255, 0.45);
   transform: translate(clamp(-40px, var(--kx, 0px), 40px), clamp(-40px, var(--ky, 0px), 40px));
 }
+/* Building the village in first person (incarnate-build.js): what is in store, the bar of buildings, and the
+   button that opens it or puts a building down. */
+.incarnate-stock {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  color: #f0f0f0;
+  font-family: var(--pixel-font);
+  font-size: 0.8em;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 4px #000;
+}
+.incarnate-builds {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
+  width: min(100% - 32px, 480px);
+  transform: translateX(-50%);
+  color: #f0f0f0;
+  font-family: var(--pixel-font);
+}
+.incarnate-act,
+.incarnate-back {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  font-family: var(--pixel-font);
+}
+.incarnate-act {
+  transform: translateX(-50%);
+}
+.incarnate-back {
+  transform: translateX(calc(-50% + 90px));
+}
+.incarnate-stock.hidden,
+.incarnate-builds.hidden,
+.incarnate-do.hidden {
+  display: none;
+}
 
 /* A story opens: its name big in the middle of the screen. Tap to close. */
 .splash {
@@ -3202,26 +3242,8 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
   box-shadow: 2px 2px 0 #c9b58c;
 }
 
-/* Who stands in a raid (raid-view.js): a pick each. */
-.camp-pick {
-  width: 44px;
-  height: 44px;
-  padding: 4px;
-  background: transparent;
-  border: 2px solid transparent;
-}
-.camp-pick.on {
-  border-color: #ffd23f;
-}
-.camp-pick .sprite {
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-
-/* The village's own screen (village-view.js) and the raid on it (raid-view.js), over everything. */
-.village,
-.raid {
+/* The village's own screen (village-view.js), over everything. */
+.village {
   position: fixed;
   inset: 0;
   z-index: 55; /* over the menu and the book's buttons, under the splashes */
@@ -3237,9 +3259,7 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
   overflow-y: auto;
 }
 .village.hidden,
-.raid.hidden,
-.village-mark.hidden,
-.raid-end.hidden {
+.village-mark.hidden {
   display: none;
 }
 .village-head {
@@ -3254,17 +3274,17 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
   position: static;
 }
 .village-stock,
-.raid-stock,
 .village-wild,
-.village-held {
+.incarnate-stock {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
 }
 .village .sprite,
-.raid .sprite,
-.village-mark .sprite {
+.village-mark .sprite,
+.incarnate-build .sprite,
+.incarnate-stock .sprite {
   width: 24px;
   height: 24px;
   image-rendering: pixelated;
@@ -3301,10 +3321,11 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
   margin-top: auto;
   width: 100%;
   max-width: 480px;
-  justify-content: space-between;
+  justify-content: flex-end;
   min-height: 44px;
 }
-.village-defend {
+.village-walk,
+.incarnate-do {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -3315,10 +3336,13 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
   border: 0;
   font: inherit;
   font-size: 0.8em;
-  animation: village-due 1s ease-in-out infinite alternate;
 }
-/* Small cards in three columns, so the village shows: the building's picture and its levels; lit when it can be picked. */
-.village-builds {
+.incarnate-do:disabled {
+  opacity: 0.45;
+}
+/* Small cards in three columns, so the village shows: the building's picture, its levels and the next cost. */
+.village-builds,
+.incarnate-builds {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
@@ -3346,12 +3370,16 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
 .village-build:disabled {
   opacity: 0.55;
 }
-.village-build:not(:disabled) {
+button.village-build:not(:disabled) {
   border-color: #ffd23f;
 }
 .village-pips {
   color: #ffd23f;
   font-size: 0.65em;
+}
+.village-cost {
+  font-size: 0.6em;
+  white-space: nowrap;
 }
 .village-mark {
   position: fixed;
@@ -3368,78 +3396,4 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
 .village-mark .sprite {
   width: 100%;
   height: 100%;
-}
-.village-mark.due {
-  border-color: #ff5a3c;
-  animation: village-due 0.6s ease-in-out infinite alternate;
-}
-@keyframes village-due {
-  to {
-    filter: brightness(1.4);
-    box-shadow: 0 0 10px #ff5a3c;
-  }
-}
-.raid-field {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  max-width: 100%;
-  aspect-ratio: 270 / 480;
-  touch-action: manipulation;
-}
-.raid-field canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-.raid-bar {
-  display: flex;
-  gap: 8px;
-}
-.raid-bar .camp-pick {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 52px;
-  height: 60px;
-  color: inherit;
-  font: inherit;
-  font-size: 0.8em;
-}
-.raid-bar .camp-pick:disabled {
-  opacity: 0.4;
-}
-.raid-end {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(11, 10, 22, 0.75);
-}
-.raid-result {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 24px;
-  background: #171430;
-  border: 2px solid #3a3a56;
-}
-.raid-result > .sprite {
-  width: 48px;
-  height: 48px;
-}
-.raid-result .village-builds {
-  width: min(320px, 80vw);
-}
-.raid-result.fell > .sprite {
-  filter: grayscale(1);
-}
-.raid-back {
-  padding: 6px 16px;
-  background: #ffd23f;
-  border: 0;
 }

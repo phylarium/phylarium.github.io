@@ -43,10 +43,10 @@ const GAME_SCRIPTS = [
   'tile-info.js',
   'tile-sparkle.js',
   'incarnate-world.js',
+  'incarnate-build.js',
   'incarnate.js',
   'tile-zoom.js',
   'village-view.js',
-  'raid-view.js',
   'main.js',
   'update.js',
 ];

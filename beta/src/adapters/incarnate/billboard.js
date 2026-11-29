@@ -9,8 +9,9 @@ import { horizonOf } from './render.js';
 /** A sprite's pixels, packed like ImageData. @typedef {{ w: number, h: number, data: Uint32Array }} Picture */
 /**
  * Something standing in the world: where its foot is, how tall it is (in cells), its picture, whether it looks
- * the other way, whether it is new to the book, and which thing it is, for a tap.
- * @typedef {{ x: number, y: number, z: number, size: number, pic: Picture, flip: boolean, fresh: boolean, key: number }} Board
+ * the other way, whether it is new to the book, which thing it is, for a tap (-1 for none), and whether it gives
+ * its own light (a fire, unshaded by the night).
+ * @typedef {{ x: number, y: number, z: number, size: number, pic: Picture, flip: boolean, fresh: boolean, key: number, lit?: boolean }} Board
  */
 /** Where a board was drawn on the screen. @typedef {{ left: number, top: number, w: number, h: number, d: number, key: number }} Spot */
 
@@ -50,7 +51,7 @@ const paint = (f, b, at, shade) => {
         k = y * f.w + x;
       if (c >>> 24 < 128 || at.d >= (f.depth[k] ?? 0)) continue;
       // oxlint-disable-next-line fp/no-mutation, no-param-reassign -- the frame's pixels, drawn each frame
-      f.px[k] = shade(c, at.d);
+      f.px[k] = b.lit ? c : shade(c, at.d);
       // oxlint-disable-next-line fp/no-mutation, no-param-reassign -- the frame's distances, kept with its pixels
       f.depth[k] = at.d;
     }

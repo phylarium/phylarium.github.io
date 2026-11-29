@@ -1,5 +1,5 @@
 // How the first-person view looks at an hour: the sky and its haze from the human era's palette (shared with the
-// village and the raids, scene-art/palette.js), the night's tint and its stars; and the trees, small pictures in
+// village, scene-art/palette.js), the night's tint and its stars; and the trees, small pictures in
 // the color of the forest they stand in.
 import { hourToT, paletteAt, rgb } from '../scene-art/palette.js';
 

@@ -1,33 +1,35 @@
-// The village: people settle round a campfire on one spot of the planet and build it up on a screen of its own
-// (village-view.js), as a town grows in a strategy game. Every step is earned in a raid (raid.js, played as tower
-// defense): held off, the village picks one building to build or raise; lost, the wild burns it down, and people
-// must settle again. Each raid held teaches them to stand against the next creature on the ladder. Pure: the
-// village comes in as plain data, a new village goes out.
+// The village: people settle round a campfire on one spot of the planet, and the player builds it up walking
+// round it in first person (incarnate.js): each building is put on the ground where they stand before it, and
+// paid for with wood and food that the village gathers from the land round it (forest gives wood, open land
+// food). Its own screen (village-view.js) shows what is built and what is in store. Pure: the village comes in as
+// plain data, a new village goes out.
 
 /** @typedef {'firepit' | 'huts' | 'fields' | 'woodcutter' | 'spearmaker' | 'palisade'} Building */
+/** @typedef {{ wood: number, food: number }} Cost */
+/** A building put on the ground: which, and where, in cells from the middle of the village's square. */
+/** @typedef {{ b: Building, x: number, y: number }} Placed */
 
+/** A cost. @param {number} wood @param {number} food @returns {Cost} */
+const c = (wood, food) => ({ wood, food });
 /**
- * What can be built: the card that opens it, how many levels it has, and what each level brings to a raid (people
- * to stand beside the road, and bites the village can take). The fire pit opens torches, the spear maker spears
- * (and sharper ones at its second level).
+ * What can be built: the card that opens it, the cost of each level (one level, one building on the ground), and
+ * how far round it the ground must be free, in cells. The palisade is not put anywhere: it rings the village.
  */
 export const BUILDINGS = Object.freeze({
-  firepit: { card: 'fire', top: 1, hands: 0, lives: 0 },
-  huts: { card: 'huts', top: 3, hands: 2, lives: 1 },
-  fields: { card: 'farming', top: 3, hands: 1, lives: 0 },
-  woodcutter: { card: 'flint', top: 2, hands: 1, lives: 0 },
-  spearmaker: { card: 'spear', top: 2, hands: 0, lives: 0 },
-  palisade: { card: 'flint', top: 2, hands: 0, lives: 3 },
+  firepit: { card: 'fire', costs: [c(0, 0)], room: 2.5 },
+  huts: { card: 'huts', costs: [c(3, 1), c(5, 2), c(8, 4), c(11, 6), c(14, 8), c(18, 10)], room: 3 },
+  fields: { card: 'farming', costs: [c(1, 0), c(2, 1), c(4, 2), c(6, 3)], room: 6 },
+  woodcutter: { card: 'flint', costs: [c(0, 2), c(3, 5)], room: 3 },
+  spearmaker: { card: 'spear', costs: [c(4, 3)], room: 2.5 },
+  palisade: { card: 'flint', costs: [c(16, 2)], room: 0 },
 });
 /** @type {readonly Building[]} */
 export const BUILDING_ORDER = ['firepit', 'huts', 'fields', 'woodcutter', 'spearmaker', 'palisade'];
 
-/** The wild that raids, easiest first: a raid held moves the village one rung up. */
-export const LADDER = Object.freeze(['spider', 'scorpion', 'snake', 'wolf', 'boar', 'bear', 'bigcat', 'elephant']);
-
-export const BASE_HANDS = 6,
-  BASE_LIVES = 5,
-  HARDER = 0.15; // how much tougher the creatures are for each step past the top of the ladder
+export const REACH = 34, // how far from the fire a building may stand, in cells
+  RING = 40, // the palisade's distance from the fire
+  STORE = 12, // wood and food the village keeps, and as much again for each hut
+  START = 3; // wood and food a new village has
 
 /** The ground round the village: the shares of forest, open land and water. @typedef {{ forest: number, open: number, water: number }} Land */
 /**
@@ -35,90 +37,127 @@ export const BASE_HANDS = 6,
  *   u: number, v: number, // the map texel it stands on
  *   land: Land,
  *   levels: Readonly<Partial<Record<Building, number>>>,
- *   steps: number, // raids held: the LADDER step the next raid brings
- *   owed: number, // buildings won and not yet picked
- *   last: null | { held: boolean, id: string }, // how the last raid went
+ *   placed: readonly Placed[],
+ *   wood: number, food: number,
  * }} Village
  */
 
 /** A new village on texel (u, v): a campfire. @param {number} u @param {number} v @param {Land} land @returns {Village} */
-export const newVillage = (u, v, land) => ({ u, v, land, levels: { firepit: 1 }, steps: 0, owed: 0, last: null });
-
-/**
- * A village as the save keeps it, from before every step was a raid too (wood, food, a rung): its buildings stay,
- * round a campfire. A village saved as it is now comes back as it was.
- * @param {Pick<Village, 'u' | 'v' | 'land' | 'levels'> & Partial<Village> & { rung?: number }} saved
- * @returns {Village}
- */
-export const fromSave = saved =>
-  saved.steps !== undefined
-    ? /** @type {Village} */ (saved)
-    : {
-        u: saved.u,
-        v: saved.v,
-        land: saved.land,
-        levels: { ...saved.levels, firepit: 1 },
-        steps: saved.rung ?? 0,
-        owed: 0,
-        last: null,
-      };
+export const newVillage = (u, v, land) => ({
+  u,
+  v,
+  land,
+  levels: { firepit: 1 },
+  placed: [{ b: 'firepit', x: 0, y: 0 }],
+  wood: START,
+  food: START,
+});
 
 /** A building's level, 0 if not built. @param {Village} village @param {Building} b */
 export const levelOf = (village, b) => village.levels[b] ?? 0;
 
-/** Whether a building can go up a level: its card known and below the top. @param {Village} village @param {Building} b @param {ReadonlySet<string>} known */
-const canRaise = (village, b, known) => known.has(BUILDINGS[b].card) && levelOf(village, b) < BUILDINGS[b].top;
-/** The buildings a held raid lets the village pick from. @param {Village} village @param {ReadonlySet<string>} known */
-export const choicesOf = (village, known) => BUILDING_ORDER.filter(b => canRaise(village, b, known));
-/** Whether the village may pick a building now: one is owed, and it can go up. @param {Village} village @param {Building} b @param {ReadonlySet<string>} known */
-export const canPick = (village, b, known) => village.owed > 0 && canRaise(village, b, known);
-/** The village with a building built or raised, paid for with a raid held (canPick says whether it may be). @param {Village} village @param {Building} b */
-export const pick = (village, b) => ({
-  ...village,
-  levels: { ...village.levels, [b]: levelOf(village, b) + 1 },
-  owed: Math.max(0, village.owed - 1),
+/** Where the buildings of a village saved before they were put on the ground now stand, round the fire. */
+const SPOTS = Object.freeze({
+  huts: [
+    [7, -6],
+    [-8, -5],
+    [10, 5],
+    [-10, 6],
+    [1, -11],
+    [2, 12],
+  ],
+  fields: [
+    [-22, -16],
+    [-24, 2],
+    [-22, 18],
+    [22, -18],
+  ],
+  woodcutter: [
+    [20, 12],
+    [24, -2],
+  ],
+  spearmaker: [[-4, 9]],
 });
+/** The spots a village saved with levels only is given. @param {Village['levels']} levels @returns {Placed[]} */
+const spotsOf = levels => [
+  { b: 'firepit', x: 0, y: 0 },
+  ...Object.entries(SPOTS).flatMap(([b, at]) =>
+    at
+      .slice(0, levels[/** @type {Building} */ (b)] ?? 0)
+      .map(([x = 0, y = 0]) => ({ b: /** @type {Building} */ (b), x, y })),
+  ),
+];
 
-/** What the village brings to a raid: people, bites it can take, what it fights with, how hard. @param {Village} village */
-export const strengthOf = village => {
-  const sum = (/** @type {'hands' | 'lives'} */ k) =>
-    BUILDING_ORDER.reduce((s, b) => s + levelOf(village, b) * BUILDINGS[b][k], 0);
+/**
+ * A village as the save keeps it, from any release: one saved before its buildings stood on the ground (its
+ * levels, and raids held or wood and food) gets them round the fire, and its store back; one saved as it is now
+ * comes back as it was.
+ * @param {Pick<Village, 'u' | 'v' | 'land' | 'levels'> & Partial<Village>} saved
+ * @returns {Village}
+ */
+export const fromSave = saved => {
+  const levels = { ...saved.levels, firepit: 1 };
   return {
-    hands: BASE_HANDS + sum('hands'),
-    lives: BASE_LIVES + sum('lives'),
-    built: new Set(BUILDING_ORDER.filter(b => levelOf(village, b) > 0)),
-    sharp: Math.max(0, levelOf(village, 'spearmaker') - 1),
-    hard: 1 + HARDER * Math.max(0, village.steps - (LADDER.length - 1)),
+    u: saved.u,
+    v: saved.v,
+    land: saved.land,
+    levels,
+    placed: saved.placed ?? spotsOf(levels),
+    wood: saved.wood ?? START,
+    food: saved.food ?? START,
   };
 };
 
-/**
- * The creatures a raid at a step brings, of those alive: the step's own (the nearest alive above it, or the last
- * alive below), and the easier ones before it. Empty if nothing on the ladder lives.
- * @param {number} step
- * @param {ReadonlySet<string>} alive
- */
-export const raiders = (step, alive) => {
-  const living = LADDER.map((id, n) => ({ id, n })).filter(x => alive.has(x.id)),
-    top = living.find(x => x.n >= step) ?? living.at(-1);
-  return top ? living.filter(x => x.n <= top.n).map(x => x.id) : [];
+/** What the next level of a building costs, or null at its top. @param {Village} village @param {Building} b */
+export const nextCost = (village, b) => BUILDINGS[b].costs[levelOf(village, b)] ?? null;
+
+/** Whether a building can go up a level: its card known, below its top, paid for. @param {Village} village @param {Building} b @param {ReadonlySet<string>} known */
+export const canBuild = (village, b, known) => {
+  const cost = nextCost(village, b);
+  return known.has(BUILDINGS[b].card) && !!cost && village.wood >= cost.wood && village.food >= cost.food;
 };
+/** The buildings that can go up now. @param {Village} village @param {ReadonlySet<string>} known */
+export const buildable = (village, known) => BUILDING_ORDER.filter(b => canBuild(village, b, known));
+
+/** Whether a building that is put down (all but the palisade) needs a spot. @param {Building} b */
+export const needsSpot = b => BUILDINGS[b].room > 0;
 
 /**
- * The village after a raid: held, it climbs a step and is owed a building (if there is one it can pick); lost,
- * nothing is left of it.
- * @param {Village} village
- * @param {boolean} held
- * @param {string} id the raid's hardest creature
- * @param {ReadonlySet<string>} known the cards known
- * @returns {Village | null}
+ * Whether a building may stand at (x, y) from the fire: within reach, and clear of what stands already.
+ * @param {Village} village @param {Building} b @param {number} x @param {number} y
  */
-export const afterRaid = (village, held, id, known) =>
-  held
-    ? {
-        ...village,
-        steps: village.steps + 1,
-        owed: village.owed + (choicesOf(village, known).length > village.owed ? 1 : 0),
-        last: { held, id },
-      }
-    : null;
+export const canPlace = (village, b, x, y) =>
+  Math.hypot(x, y) <= REACH &&
+  village.placed.every(p => Math.hypot(p.x - x, p.y - y) >= BUILDINGS[p.b].room + BUILDINGS[b].room);
+
+/**
+ * The village with a building built (canBuild and, for one put down, canPlace say whether it may be), paid for.
+ * @param {Village} village @param {Building} b @param {number} x @param {number} y where it stands
+ * @returns {Village}
+ */
+export const build = (village, b, x, y) => {
+  const cost = nextCost(village, b) ?? c(0, 0);
+  return {
+    ...village,
+    levels: { ...village.levels, [b]: levelOf(village, b) + 1 },
+    placed: needsSpot(b) ? [...village.placed, { b, x: Math.round(x), y: Math.round(y) }] : village.placed,
+    wood: village.wood - cost.wood,
+    food: village.food - cost.food,
+  };
+};
+
+/** Wood and food a day: more from the woodcutter and the fields. @param {Village} village */
+export const perDay = village => ({
+  wood: (0.6 + 2 * village.land.forest) * (1 + levelOf(village, 'woodcutter')),
+  food: (0.6 + 1.4 * village.land.open) * (1 + levelOf(village, 'fields')),
+});
+/** How much of each the village can keep. @param {Village} village */
+export const storeOf = village => STORE * (1 + levelOf(village, 'huts'));
+
+/** The village after `days` of gathering, up to what it can keep. @param {Village} village @param {number} days @returns {Village} */
+export const gather = (village, days) => {
+  const rate = perDay(village),
+    store = storeOf(village),
+    up = (/** @type {number} */ has, /** @type {number} */ per) => Math.max(has, Math.min(store, has + per * days));
+  return { ...village, wood: up(village.wood, rate.wood), food: up(village.food, rate.food) };
+};

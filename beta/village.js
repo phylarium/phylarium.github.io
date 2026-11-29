@@ -1,17 +1,15 @@
 'use strict';
 
 // The village in the game: from Huts on, a band of people found in the close-up can settle where they stand, round a
-// campfire, and the village grows on a screen of its own (village-view.js), one raid at a time: each step is a raid
-// played as tower defense (raid-view.js), won for a building of the player's choice, or lost with the village.
-// The rules are in src/core/humans/village.js and raid.js (CORE.life.village); this file gives them the world as
-// it is, keeps the village in the save, and shows it on the planet as a town with its fields. Loads after humans.js.
+// campfire. The player builds it up walking round it in first person (incarnate-build.js), with the wood and food
+// it gathers; its own screen (village-view.js) shows it. The rules are in src/core/humans/village.js
+// (CORE.life.village); this file gives them the world as it is, keeps the village in the save, and shows it on the
+// planet as a town with its fields. Loads after humans.js.
 
 const VILLAGE = /** @type {typeof import('./src/app/core-village.js').VILLAGE} */ (CORE.life.village);
 /** @typedef {import('./src/core/humans/village.js').Village} Village */
 /** @typedef {import('./src/core/humans/village.js').Building} VillageBuilding */
 /** @typedef {import('./src/core/humans/village.js').Land} VillageLand */
-/** @typedef {import('./src/core/humans/raid.js').Raid} Raid */
-/** @typedef {import('./src/core/humans/raid-map.js').Defender} RaidDefender */
 
 const { COVER: VILLAGE_COVER } = Terrain;
 const VILLAGE_WATER = new Set([
@@ -68,9 +66,6 @@ const villageHuts = () => {
   const village = theVillage();
   return village ? VILLAGE.levelOf(village, 'huts') : 0;
 };
-/** The creatures of the ladder that live on the planet now. */
-const villageAlive = () => new Set(VILLAGE.LADDER.filter(id => pop(id) > 0));
-
 /** Whether a village can be founded on texel (u, v): Huts known, none yet, and dry land there. @param {number} u @param {number} v */
 const canFoundVillage = (u, v) =>
   has('huts') && !theVillage() && VILLAGE_DRY.has(Terrain.cover[villageTexel(u, v, 0, 0)] ?? VILLAGE_COVER.DEEP);
@@ -82,40 +77,24 @@ function foundVillage(u, v) {
   state.village = VILLAGE.newVillage(tu, v, villageLand(tu, v));
   return true;
 }
-/** Builds or raises the building picked for a raid held, if it can be. @param {VillageBuilding} b */
-function villagePick(b) {
+/**
+ * Builds a building at (x, y) cells from the fire (anywhere, for the palisade), if it can be: built walking round
+ * the village in first person (incarnate-build.js).
+ * @param {VillageBuilding} b @param {number} x @param {number} y
+ */
+function villageBuild(b, x, y) {
   const village = theVillage();
-  if (!village || !VILLAGE.canPick(village, b, owned)) return false;
+  if (!village || !VILLAGE.canBuild(village, b, owned)) return false;
+  if (VILLAGE.needsSpot(b) && !VILLAGE.canPlace(village, b, x, y)) return false;
   // oxlint-disable-next-line fp/no-mutation -- the saved state, its one writer
-  state.village = VILLAGE.pick(village, b);
+  state.village = VILLAGE.build(village, b, x, y);
   return true;
 }
-
-/** A new raid on the village, by the creatures its step brings. */
-const villageRaid = () => {
+/** The village gathers wood and food for dt seconds (humans.js). @param {number} dt */
+function villageTick(dt) {
   const village = theVillage();
-  if (!village) return null;
-  const ids = VILLAGE.raiders(village.steps, villageAlive());
-  return ids.length ? VILLAGE.newRaid(ids, VILLAGE.strengthOf(village)) : null;
-};
-/** A raid lost costs the planet a few of its people, and the village. */
-const RAID_PEOPLE = 0.05;
-/** A raid is over: held, the village climbs a step and is owed a building; lost, it is gone. @param {Raid} raid */
-function villageRaidDone(raid) {
-  const village = theVillage();
-  if (!village || !raid.done) return;
   // oxlint-disable-next-line fp/no-mutation -- the saved state, its one writer
-  state.village = VILLAGE.afterRaid(village, raid.done === 'held', raid.top, owned);
-  // oxlint-disable-next-line fp/no-mutation -- the saved state, its one writer
-  if (raid.done === 'fell') state.people *= 1 - RAID_PEOPLE;
-}
-/** With nothing of the ladder alive, a step comes without a raid. */
-function villageCalm() {
-  const village = theVillage();
-  if (!village || villageRaid()) return;
-  const next = VILLAGE.afterRaid(village, true, '', owned);
-  // oxlint-disable-next-line fp/no-mutation -- the saved state, its one writer
-  state.village = next && { ...next, last: null };
+  if (village) state.village = VILLAGE.gather(village, dt / DAY_S);
 }
 
 /** The covers the village puts on the planet, by texel: a town, more of it with more huts, and its fields. */

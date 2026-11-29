@@ -2,7 +2,8 @@
 
 // Incarnate: the planet in first person (design docs: Incarnate). From the close-up the player steps down into the
 // square they look at and walks the land round it: its hills and coasts, its forests, the sky at the planet's hour,
-// and the plants and animals of the close-up's squares, found with a tap as there. A finger on the left of the
+// and the plants and animals of the close-up's squares, found with a tap as there, and the village, built walking
+// round it (incarnate-build.js). A finger on the left of the
 // screen walks, one on the right (or the mouse) looks about; on a keyboard WASD or the arrows walk. As the player
 // walks on, the land round them is built again. The ground and the drawing are src/core/incarnate and
 // src/adapters/incarnate; incarnate-world.js reads the game for them. Loads after incarnate-world.js.
@@ -34,6 +35,7 @@ const Incarnate = (() => {
   // oxlint-disable-next-line fp/no-mutating-methods -- the DOM, built once at load
   Object.assign(enter, { className: 'tiles-incarnate', type: 'button', textContent: 'Incarnate' });
   box.append(canvas, stick, shut);
+  IncBuild.mount(box);
   document.body.append(box);
   /** @type {HTMLElement} */ (document.getElementById('tiles')).append(enter);
   const g = context2d(canvas);
@@ -89,13 +91,17 @@ const Incarnate = (() => {
   const tick = now => {
     if (!live.open || !live.world) return;
     const dt = Math.min(0.1, (now - (live.last || now)) / 1000),
-      moved = INCARNATE.walk(live.me, movesOf(), dt, live.world.ground),
+      moved = INCARNATE.village.pushOut(
+        INCARNATE.walk(live.me, movesOf(), dt, live.world.ground),
+        IncBuild.solids(live.me),
+      ),
       me = { ...moved, y: Math.max(1, Math.min(Terrain.TEX_H * CELL - 1, moved.y)) },
       u = Math.floor(me.x / CELL),
       v = Math.floor(me.y / CELL);
     set({ me, last: now });
     if (Math.abs(u - live.centre.u) >= 2 || Math.abs(v - live.centre.v) >= 2) settleOn(u, v);
     if (now - live.seen > 1000) set({ dwellers: incDwellers(live.centre.u, live.centre.v), seen: now });
+    if (live.world) IncBuild.update(me, live.world.ground);
     draw(now);
     requestAnimationFrame(tick);
   };
@@ -118,31 +124,37 @@ const Incarnate = (() => {
         stars: look.stars,
       },
       { rx, ry } = INCARNATE.facing(me.yaw),
-      boards = [...world.trees, ...incBoards(live.dwellers, world.ground, { t: now / 1000, rx, ry })];
-    ART.drawWorld(frame, world.ground, view);
+      ground = IncBuild.groundOf(world.ground, me),
+      boards = [
+        ...world.trees,
+        ...incBoards(live.dwellers, world.ground, { t: now / 1000, rx, ry }),
+        ...IncBuild.boards(me, world.ground, { now, rx, ry }),
+      ];
+    ART.drawWorld(frame, ground, view);
     set({ spots: ART.drawBoards(frame, view, boards, { shade: ART.shader(view), step: Math.floor(now / 400) }) });
     Hues.apply(live.image.data); // in the colors found so far, like the planet
     g.putImageData(live.image, 0, 0);
   };
 
-  /** Steps down into the square the close-up shows. */
-  const open = () => {
-    const model = Tiles.model();
-    if (!model || live.open) return;
+  /** Steps down into square (u, v), standing at a point of it and facing a way. @param {number} u @param {number} v @param {{ x: number, y: number, yaw: number }} at */
+  const enterAt = (u, v, at) => {
+    if (live.open) return;
     history.pushState({ incarnate: true }, '');
     fit();
-    settleOn(model.u, model.v);
-    set({
-      open: true,
-      last: 0,
-      keys: {},
-      fingers: {},
-      me: { x: (model.u + 0.5) * CELL, y: (model.v + 0.5) * CELL, yaw: 0, pitch: 0 },
-    });
+    settleOn(u, v);
+    set({ open: true, last: 0, keys: {}, fingers: {}, me: { ...at, pitch: 0 } });
     box.classList.toggle('hidden', false);
     requestAnimationFrame(tick);
   };
+  /** Steps down into the square the close-up shows. */
+  const open = () => {
+    const model = Tiles.model();
+    if (model) enterAt(model.u, model.v, { x: (model.u + 0.5) * CELL, y: (model.v + 0.5) * CELL, yaw: 0 });
+  };
+  /** Steps down by the fire of the village on square (u, v), looking at it. @param {number} u @param {number} v */
+  const openAt = (u, v) => enterAt(u, v, { x: (u + 0.5) * CELL, y: (v + 0.5) * CELL + 16, yaw: -Math.PI / 2 });
   const hide = () => {
+    IncBuild.reset();
     set({ open: false, world: null, fingers: {}, keys: {} });
     box.classList.toggle('hidden', true);
     stick.classList.toggle('hidden', true);
@@ -167,7 +179,7 @@ const Incarnate = (() => {
     if (f) stick.style.cssText = `left:${f.sx}px;top:${f.sy}px;--kx:${f.x - f.sx}px;--ky:${f.y - f.sy}px`;
   };
   box.addEventListener('pointerdown', e => {
-    if (e.target === shut) return;
+    if (/** @type {HTMLElement} */ (e.target).closest('button, .incarnate-builds')) return;
     const walks = e.pointerType === 'touch' && e.clientX < innerWidth * 0.45,
       f = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, walks, moved: 0 };
     canvas.setPointerCapture?.(e.pointerId);
@@ -225,5 +237,5 @@ const Incarnate = (() => {
   addEventListener('popstate', () => live.open && !history.state?.incarnate && hide());
   addEventListener('resize', () => live.open && fit());
 
-  return { open, close, isOpen: () => live.open };
+  return { open, openAt, close, isOpen: () => live.open };
 })();

@@ -17,9 +17,10 @@ const peopleView = () => ({
 });
 /** How many people the planet feeds now. */
 const peopleCarried = () => CORE.life.carrying(peopleView());
-/** People move on by dt seconds. @param {number} dt */
+/** People move on by dt seconds, and their village gathers (village.js). @param {number} dt */
 const peopleTick = dt => {
   ({ people: state.people } = { people: CORE.life.peopleStep(state.people, peopleCarried(), dt) });
+  villageTick(dt);
 };
 /** Fields and towns for the map (Terrain features), and the village's own (village.js). */
 const settlement = () => ({

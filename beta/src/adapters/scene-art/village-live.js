@@ -3,8 +3,7 @@
 // between their hut and the work of the village, sitting round the fire at night.
 import { mix } from './palette.js';
 import { box, context } from './pen.js';
-import { drawFire } from './raid-village.js';
-import { glow, shade } from './raid-people.js';
+import { drawFire, glow, shade } from './village-parts.js';
 import { FIREPIT, HUTS, PLOTS, RACK, WOODCUT, hutCount, villagers } from './village-built.js';
 
 /** @typedef {import('./village-scene.js').VillageLook} VillageLook */

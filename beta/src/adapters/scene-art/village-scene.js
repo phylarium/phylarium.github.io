@@ -1,11 +1,11 @@
 // The village's own screen drawn in the human era's art (design docs: Art-Human-era): a picture 270 × 300 pixels in
-// layers, like the raid field. The still ones are drawn here when the screen opens: the sky at the planet's hour,
+// layers. The still ones are drawn here when the screen opens: the sky at the planet's hour,
 // the clouds (into a band that drifts), the mountains, the forest behind the village (thicker on wooded land), and
 // the ground with its path from the forest down to the gate, and a pond when the village stands by water.
 import { bayer, hash, hourToT, mix, paletteAt } from './palette.js';
 import { context, paint } from './pen.js';
 import { drawClouds, drawEdge, drawFar, drawSky, sunAt } from './backdrop.js';
-import { grassAt } from './raid-field.js';
+import { grassAt } from './village-parts.js';
 
 /** @typedef {import('./palette.js').Palette} Palette */
 /** @typedef {{ forest: number, open: number, water: number }} Land */

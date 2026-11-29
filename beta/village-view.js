@@ -1,9 +1,10 @@
 'use strict';
 
 // The village's own screen (village.js has the game's side): a picture of the village on its ground, with what is
-// built standing in it, and below it a button per building with its levels. Develop opens a raid (raid-view.js);
-// one held lets the player pick a building to build or raise, there or here. The village shows on the planet as a
-// mark to tap. It is founded from the close-up: a band of people there, tapped, can settle. Loads after tile-zoom.js.
+// built standing in it, the wood and food in store, and a card per building with its levels and next cost. The
+// player builds walking round the village in first person (incarnate-build.js), and steps in from here. The
+// village shows on the planet as a mark to tap. It is founded from the close-up or in first person: a band of
+// people there, tapped, can settle. Loads after tile-zoom.js.
 
 const VILLAGE_ICONS = /** @type {const} */ ({
   huts: 'hut',
@@ -23,21 +24,29 @@ const VILLAGE_NAMES = /** @type {const} */ ({
 });
 const VILLAGE_ART = VILLAGE.villageArt;
 
+/** A sprite as an image. @param {string} id */
+const villageImg = id => `<img class="sprite" src="${Sprites.icon(id)}" alt="">`;
+/** Wood and food, with their pictures. @param {{ wood: number, food: number }} c */
+const villageCost = c => `${villageImg('wood')}${Math.floor(c.wood)} ${villageImg('farming')}${Math.floor(c.food)}`;
 /**
- * A button per building the village knows the card of, with its levels; while a building is owed (a raid held), those
- * that can go up are lit, to pick one. Shared with the raid's end (raid-view.js).
- * @param {Village} village
+ * A card per building the village knows the card of: its picture, its levels and what the next costs. As buttons
+ * (`pick`), those that can be built now are lit (the first-person build bar, incarnate-build.js); on the village's
+ * own screen they only show.
+ * @param {Village} village @param {boolean} pick
  */
-const villageButtons = village =>
+const villageButtons = (village, pick) =>
   VILLAGE.BUILDING_ORDER.filter(b => has(VILLAGE.BUILDINGS[b].card))
     .map(b => {
       const level = VILLAGE.levelOf(village, b),
-        top = VILLAGE.BUILDINGS[b].top;
+        top = VILLAGE.BUILDINGS[b].costs.length,
+        cost = VILLAGE.nextCost(village, b),
+        tag = pick ? 'button' : 'div',
+        off = pick && !VILLAGE.canBuild(village, b, owned) ? ' disabled' : '';
       return (
-        `<button class="village-build" data-build="${b}" aria-label="${VILLAGE_NAMES[b]}"` +
-        `${VILLAGE.canPick(village, b, owned) ? '' : ' disabled'}>` +
-        `<img class="sprite" src="${Sprites.icon(VILLAGE_ICONS[b])}" alt="">` +
-        `<span class="village-pips">${'●'.repeat(level)}${'○'.repeat(top - level)}</span></button>`
+        `<${tag} class="village-build" data-build="${b}" aria-label="${VILLAGE_NAMES[b]}"${off}>` +
+        villageImg(VILLAGE_ICONS[b]) +
+        `<span class="village-pips">${'●'.repeat(level)}${'○'.repeat(top - level)}</span>` +
+        `<span class="village-cost">${cost ? villageCost(cost) : ''}</span></${tag}>`
       );
     })
     .join('');
@@ -84,8 +93,6 @@ const VillageView = (() => {
     key: '',
     look: /** @type {import('./src/adapters/scene-art/village-scene.js').VillageLook | null} */ (null),
   };
-  const img = (/** @type {string} */ id) => `<img class="sprite" src="${Sprites.icon(id)}" alt="">`;
-  const iconOf = (/** @type {string} */ id) => String(SPECIES_BY_ID[id]?.['icon'] ?? 'spSpider');
 
   /** Puts a still layer in the colors found so far, like the planet. @param {HTMLCanvasElement} c */
   const hue = c => {
@@ -124,16 +131,9 @@ const VillageView = (() => {
   const fill = () => {
     const village = theVillage();
     if (!village) return;
-    const held = VILLAGE.LADDER.slice(0, village.steps).filter(id => villageAlive().has(id)),
-      coming = VILLAGE.raiders(village.steps, villageAlive()).at(-1);
-    put('.village-stock', `<span class="village-held">${held.map(id => img(iconOf(id))).join('')}</span>`);
-    put(
-      '.village-wild',
-      village.owed
-        ? ''
-        : `<button class="village-defend" data-raid="1">${coming ? img(iconOf(coming)) : ''} Develop</button>`,
-    );
-    put('.village-builds', villageButtons(village));
+    put('.village-stock', `${villageCost(village)} / ${VILLAGE.storeOf(village)}`);
+    put('.village-wild', '<button class="village-walk" data-walk="1">Incarnate</button>');
+    put('.village-builds', villageButtons(village, false));
     const key = `${JSON.stringify(village.levels)}|${Hues.key()}`,
       afresh = !drawn.key.endsWith(`|${Hues.key()}`);
     if (drawn.key === key) return;
@@ -149,32 +149,25 @@ const VillageView = (() => {
     fill();
   };
   const close = () => box.classList.toggle('hidden', true);
-  /** Back from a raid: to the village, or, when it fell, to the planet. */
-  const afterRaid = () => (theVillage() ? fill() : close());
 
   box.addEventListener('click', e => {
     const t = /** @type {HTMLElement} */ (e.target),
-      b = /** @type {VillageBuilding | undefined} */ (
-        t.closest('[data-build]')?.getAttribute('data-build') ?? undefined
-      );
+      village = theVillage();
     if (t.closest('.village-close')) return close();
-    if (t.closest('[data-raid]')) return villageRaid() ? RaidView.open(afterRaid) : (villageCalm(), fill());
-    if (b && villagePick(b)) {
-      buzz([10, 20, 10]);
-      fill();
-    }
-    return undefined;
+    if (!t.closest('[data-walk]') || !village) return undefined;
+    close();
+    return Incarnate.openAt(village.u, village.v); // walk in by the fire (incarnate.js)
   });
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && isOpen() && !RaidView.isOpen()) close();
+    if (e.key === 'Escape' && isOpen() && !Incarnate.isOpen()) close();
   });
 
-  // The mark on the planet: over the village while its side faces the viewer; it pulses when a raid is due.
+  // The mark on the planet: over the village while its side faces the viewer.
   mark.addEventListener('click', open);
   /** The screen, once a frame while it is open: its parts, and the picture's moving layers. @param {number} now */
   const live = now => {
     const village = theVillage();
-    if (!isOpen() || RaidView.isOpen() || !village) return;
+    if (!isOpen() || !village) return;
     fill();
     if (drawn.look) VILLAGE_ART.drawLive(layers, clouds, drawn.look, { now, levels: village.levels });
   };
@@ -182,7 +175,6 @@ const VillageView = (() => {
     const village = theVillage(),
       at = village && !isOpen() && !Tiles.isOpen() && !inCinema() ? Scene.spotPoint(village) : null;
     mark.classList.toggle('hidden', !at);
-    mark.classList.toggle('due', !!village?.owed);
     // oxlint-disable-next-line fp/no-mutation -- the DOM: the mark follows the planet, once a frame
     if (at) mark.style.transform = `translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`;
     live(now);
@@ -195,11 +187,15 @@ const VillageView = (() => {
 
 /** A tap on the planet's ground opens the village if it is there, else a close-up of the spot. @param {number} u @param {number} v */
 const openSpot = (u, v) => (villageAt(u, v) ? VillageView.open() : Tiles.open(u, v));
-/** People found in the close-up settle where they stand, and their village opens. @param {number} u @param {number} v */
+/**
+ * People found settle where they stand: found in the close-up, their village opens; found walking in first person
+ * (incarnate.js), their fire is lit there and the player stays to build round it.
+ * @param {number} u @param {number} v
+ */
 const settleHere = (u, v) => {
   if (!foundVillage(u, v)) return;
   buzz([10, 20, 10]);
-  if (Incarnate.isOpen()) Incarnate.close(); // found walking in first person (incarnate.js)
+  if (Incarnate.isOpen()) return;
   Tiles.close();
   VillageView.open();
 };

@@ -5,8 +5,7 @@
 // lookout, once it is raised). Each level shows: more huts, more fields. Drawn again when something is built.
 import { mix } from './palette.js';
 import { box, context } from './pen.js';
-import { hut } from './raid-village.js';
-import { shade } from './raid-people.js';
+import { hut, shade } from './village-parts.js';
 import { VH, VW } from './village-scene.js';
 
 /** @typedef {import('./village-scene.js').VillageLook} VillageLook */
@@ -14,7 +13,7 @@ import { VH, VW } from './village-scene.js';
 /** @typedef {Readonly<Partial<Record<string, number>>>} Levels */
 /** @typedef {CanvasRenderingContext2D} G */
 
-/** Where the huts stand, nearest the fire first: the first level shows one, each level after it two more. */
+/** Where the huts stand, nearest the fire first: one for each hut built, as many as there is room for. */
 export const HUTS = Object.freeze([
   { x: 106, y: 198, s: 22 },
   { x: 172, y: 180, s: 20 },
@@ -22,8 +21,8 @@ export const HUTS = Object.freeze([
   { x: 196, y: 232, s: 24 },
   { x: 100, y: 150, s: 18 },
 ]);
-/** How many huts a level of Huts shows: none before the first. @param {number} level */
-export const hutCount = level => Math.min(HUTS.length, Math.max(0, level * 2 - 1));
+/** How many huts a level of Huts shows: one a hut, none before the first. @param {number} level */
+export const hutCount = level => Math.min(HUTS.length, Math.max(0, level));
 /** How many people live in the village: a band round the campfire before there are huts, one a hut after. @param {number} level */
 export const villagers = level => Math.max(3, hutCount(level));
 /** The fields, one per level. */
