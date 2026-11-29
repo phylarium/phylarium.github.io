@@ -199,6 +199,7 @@ const openSpot = (u, v) => (villageAt(u, v) ? VillageView.open() : Tiles.open(u,
 const settleHere = (u, v) => {
   if (!foundVillage(u, v)) return;
   buzz([10, 20, 10]);
+  if (Incarnate.isOpen()) Incarnate.close(); // found walking in first person (incarnate.js)
   Tiles.close();
   VillageView.open();
 };

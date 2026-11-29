@@ -42,6 +42,8 @@ const GAME_SCRIPTS = [
   'tile-life.js',
   'tile-info.js',
   'tile-sparkle.js',
+  'incarnate-world.js',
+  'incarnate.js',
   'tile-zoom.js',
   'village-view.js',
   'raid-view.js',

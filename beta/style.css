@@ -1867,6 +1867,59 @@ body.in-menu .research-bars {
 .tiles-info:empty {
   display: none;
 }
+/* The way into the world in first person (incarnate.js), under the close-up. */
+.tiles-incarnate {
+  position: absolute;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: rgba(10, 10, 24, 0.85);
+  border: 2px solid #3a3a56;
+  color: #e8e4f0;
+  font: inherit;
+}
+/* The planet in first person, over the close-up and the menu, under the splashes. */
+.incarnate {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  background: #000;
+  touch-action: none;
+  user-select: none;
+}
+.incarnate canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.incarnate-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+}
+/* The ring a walking finger moves in, and its knob. */
+.incarnate-stick {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  margin: -44px 0 0 -44px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.incarnate-stick::after {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transform: translate(clamp(-40px, var(--kx, 0px), 40px), clamp(-40px, var(--ky, 0px), 40px));
+}
 
 /* A story opens: its name big in the middle of the screen. Tap to close. */
 .splash {
