@@ -1712,15 +1712,13 @@ const Scene = (() => {
             color: k % 2 ? '#ff6a1a' : '#8a8478',
           });
         }
-        onAsteroid(x * P, y * P);
-      } else onComet(x * P, y * P, comet.atoms);
+      }
+      // Gone before the callback, which may send the asteroid in its place (a comet caught in the dinosaurs' age).
+      const done = comet;
       comet = null;
-      return;
+      return done.asteroid ? onAsteroid(x * P, y * P) : onComet(x * P, y * P, done.atoms);
     }
-    if (comet.x > W + 10) {
-      comet = null;
-      return;
-    }
+    if (comet.x > W + 10) return void (comet = null);
     const speed = Math.hypot(comet.vx, comet.vy);
     // One tail strand per atom, side by side, so each color reads as its own stripe.
     const n = comet.colors.length,
