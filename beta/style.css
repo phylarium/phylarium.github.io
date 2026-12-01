@@ -1837,6 +1837,10 @@ a.version {
 }
 .research-bar {
   pointer-events: auto;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 8px;
   width: 100%;
   padding: 6px 10px;
   text-align: left;
@@ -1846,6 +1850,12 @@ a.version {
   background: var(--panel);
   border: 2px solid var(--line);
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+}
+.research-bar .sprite {
+  grid-row: span 2;
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
 }
 .research-bar i {
   display: block;
@@ -1868,8 +1878,17 @@ a.version {
   background: var(--good);
 }
 body.cinema .research-bars,
-body.in-menu .research-bars {
+body.in-menu .research-bars,
+body:has(#puzzle:not(.hidden)) .research-bars {
   display: none;
+}
+/* With the book, the lab or the computer open, the bars stay in sight, over the page just above its foot. */
+body:has(#book:not(.hidden)) .research-bars {
+  z-index: 53; /* over the book and its buttons, under the splashes */
+  bottom: calc(54px + env(safe-area-inset-bottom));
+}
+body:has(#book:not(.hidden)) .research-bar {
+  background: #171430; /* the menus' bars (--bar-bg): solid over the page */
 }
 
 /* The tile view (tiles.js): a close-up of a spot of land over the dimmed planet, under the book and stories.
@@ -2664,6 +2683,10 @@ details.chapter.unknown > summary::before {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.research-bars:has(> :nth-child(4)) .research-bar .sprite {
+  width: 14px;
+  height: 14px;
 }
 .research-bars:has(> :nth-child(4)) .research-bar i {
   flex: 1;

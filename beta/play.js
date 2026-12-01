@@ -116,7 +116,7 @@ function hideSplash() {
   setTimeout(nextSplash, 250);
 }
 
-// The research in progress shows at the bottom of the screen, also with the book closed: a bar per slot in use.
+// The research in progress shows at the bottom of the screen, over the book too: a bar per slot, with its icon.
 // A finished one flashes, then goes. Tap a bar to open its page.
 function renderResearchBar() {
   const box = $('#research-bars');
@@ -126,7 +126,7 @@ function renderResearchBar() {
       bar = document.createElement('button');
       bar.className = 'research-bar';
       bar.dataset.id = r.id;
-      bar.innerHTML = '<span></span><i><b></b></i>';
+      bar.innerHTML = spriteImg(RESEARCH_BY_ID[r.id]?.['icon'] ?? r.id) + '<span></span><i><b></b></i>'; // book.js
       box.appendChild(bar);
       /** @type {HTMLElement} */ (bar.querySelector('span')).textContent = RESEARCH_BY_ID[r.id].name;
     }
