@@ -15,6 +15,7 @@ const DATA_FILES = [
   'chapters',
   'biomes',
   'features',
+  'planets',
 ];
 const GAME_SCRIPTS = [
   'sky.js',
@@ -23,6 +24,7 @@ const GAME_SCRIPTS = [
   'puzzles.js',
   'title.js',
   'cards.js',
+  'planets.js',
   'zone-temps.js',
   'ocean.js',
   'game.js',

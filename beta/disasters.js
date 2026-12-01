@@ -76,6 +76,7 @@ const WORLD = {
   },
   asteroid: () => asteroidImpact(),
   announce: id => disaster(id),
+  planet: id => openPlanet(id), // planets.js
 };
 const strikeEffects = CORE.disasters.strikeIn(WORLD);
 // Carries out effects that are no disaster (a card's climax, cards.js).

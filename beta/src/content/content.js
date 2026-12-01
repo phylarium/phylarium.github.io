@@ -3,6 +3,7 @@
 import { bookModel } from './book.js';
 import { deepFreeze, indexBy } from './freeze.js';
 import { withNeeds } from './needs.js';
+import { planetModel } from './planets.js';
 import { storyModel } from './stories.js';
 
 /**
@@ -13,6 +14,7 @@ import { storyModel } from './stories.js';
  * @property {import('./needs.js').RawEntry[]} research
  * @property {import('./needs.js').RawEntry[]} species
  * @property {{ id: string, name: string, how?: string, every?: number }[]} disasters
+ * @property {import('./planets.js').RawPlanets} [planets]
  */
 
 /** @param {RawContent} raw */
@@ -29,6 +31,8 @@ export const buildContent = raw => {
     species,
     speciesById: indexBy(species, one => one.id),
     microbes: species.filter(one => one['microbe']).map(one => one.id),
+    /** Earth and the worlds people reach from it (data/planets.yaml). */
+    planets: planetModel(raw.planets),
   });
 };
 

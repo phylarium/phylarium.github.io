@@ -1,0 +1,56 @@
+# The other worlds people reach (2026-12-01; plan in the design docs, Plan-Planets). The game loads this file.
+#
+# Earth is the planet every world starts on. A card developed there (`opens`) opens another planet: a world of its
+# own, with its own save, linked to the world that opened it, and a switch between them (planets.js). Only the
+# planet on screen runs; the others catch up the time they were away when they are opened again, as after the app
+# was closed. A planet has its own cards: those of research.yaml with its `planet`; Earth's cards have none.
+#
+# A planet:
+#   id, name   the id is used in code and saves: never change a released id
+#   opens      the card, on the planet that holds it, that opens this planet
+#   icon       its sprite (sprites.js), on the switch
+#   hidden     true: planned, not in the game yet
+#   light      sunlight, a share of Earth's
+#   dry        true: no seas, whatever comets bring
+#   people     the crew it starts with, and how many it carries before its cards
+#   look       its ground colors, by cover (scene.js): rock, bare, mountain, basalt (the dry basins), sand
+#   start      fields of the saved state it starts with (game.js, freshState), beyond those every planet starts with
+#              (src/core/planets/planets.js): air, water, ice and land
+
+planets:
+  - id: earth
+    name: Earth
+    icon: planetEarth
+
+  # A grey outpost for mining: no air, no seas. What it mines helps the other planets: Helium-3 speeds development
+  # on every planet of its system, the Mass Driver doubles what the air cards of Mars do.
+  - id: moon
+    name: Moon
+    opens: moonbase
+    icon: planetMoon
+    light: 1
+    dry: true
+    people: 1000
+    look: { rock: '#a4a4a0', bare: '#b4b4ae', mountain: '#7c7c7a', basalt: '#4c4c52', sand: '#c0c0b8' }
+    start: { tempK: 250, pressure: 0, co2: 0, co2Ice: 0, ch4: 0, ch4Ice: 0, oceans: 0, ice: 0, land: 0.5, mountains: 1 }
+
+  # A cold red planet with its water frozen: people first, in domes; then thicker air, warmth, the thaw and seas;
+  # then life, seeded, which evolves as it did on Earth.
+  - id: mars
+    name: Mars
+    opens: marsbase
+    icon: planetMars
+    light: 0.43
+    people: 1000
+    look: { rock: '#b4583a', bare: '#c8703f', mountain: '#7a3a2a', basalt: '#6a3428', sand: '#d8864a' }
+    start:
+      { tempK: 210, pressure: 0.006, co2: 0, co2Ice: 6000, ch4: 0, ch4Ice: 0, oceans: 0.35, ice: 0.35, land: 0.6, mountains: 1 }
+
+  # The nearest star's planet, reached by the Starship: next.
+  - id: proxima
+    name: Proxima b
+    opens: starship
+    icon: planetProxima
+    hidden: true
+    light: 0.65
+    people: 1000

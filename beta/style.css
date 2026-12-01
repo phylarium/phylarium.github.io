@@ -111,6 +111,43 @@ body.cinema .hud-line {
   border: 2px solid var(--line);
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
 }
+/* The planets of the world's system (planets.js): one button each, bottom left, the one on screen lit. */
+#planet-bar {
+  position: fixed;
+  left: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 52;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+}
+#planet-bar.hidden,
+body.cinema #planet-bar,
+body.in-menu #planet-bar,
+#book:not(.hidden) ~ #planet-bar {
+  display: none;
+}
+#planet-bar .planet {
+  width: 60px;
+  padding: 4px 0 2px;
+  background: var(--panel-2);
+  border: 2px solid var(--line);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+  color: var(--muted);
+  font-size: 11px;
+}
+#planet-bar .planet.here {
+  background: var(--accent);
+  border-color: #fff0c0;
+  color: #000;
+}
+#planet-bar img {
+  display: block;
+  width: 35px;
+  height: 35px;
+  margin: 0 auto 2px;
+  image-rendering: pixelated;
+}
 /* The button of what is open is lit; a tap on it closes it. */
 .book-btn.active {
   background: var(--accent);

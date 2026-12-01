@@ -159,8 +159,8 @@ const chapterReached = ch => {
 };
 // The chapter the player is in: the first whose gate is not done (the last one once every gate is).
 const currentChapter = () => CHAPTERS.find(ch => !ch.gate.every(has)) || CHAPTERS[CHAPTERS.length - 1];
-const tabReached = tab => !CHAPTER_OF_POSTER[tab] || chapterReached(CHAPTER_OF_POSTER[tab]);
-const cardReached = (/** @type {any} */ u) => (u.chapter ? chapterReached(u.chapter) : tabReached(u.tab));
+const tabReached = tab => sectionHere(tab) && (!CHAPTER_OF_POSTER[tab] || chapterReached(CHAPTER_OF_POSTER[tab]));
+const cardReached = (/** @type {any} */ u) => onPlanet(u) && (u.chapter ? chapterReached(u.chapter) : tabOk(u));
 // A science book page opens once some of its research is known or can be done; a page's own rule keeps its chapter.
 for (const c of SUBJECTS)
   for (const sec of c.sections) {
@@ -1035,7 +1035,7 @@ function load() {
       }
     }
   }
-  owned = new Set(state.upgrades);
+  owned = new Set((state = planetStart(state)).upgrades); // a new world on another planet starts there (planets.js)
   // A new world gets a map of its own; a loaded one gets its map back.
   if (!state.map) state.map = { seed: state.seed || 1 };
   Terrain.setMap(state.map);
@@ -1090,7 +1090,6 @@ function worldSummary() {
   return `${state.spinLocked ? `Year ${Math.floor(state.clock / 24 / YEAR_DAYS)} · ` : ''}${fmtTemp(tempC())}${species ? ` · ${species} species` : ''}`;
 }
 
-const worldName = () => readWorlds().find(o => o.id === worldId)?.name;
 const thumbKey = id => `${CHANNEL_SAVE_KEY}-w-${id}-thumb`;
 
 // Leaves the page with a fade to black; the next page fades in from black (#fade starts dark).
@@ -1131,7 +1130,7 @@ function saveThumb(force = false) {
 }
 
 function renderMenu() {
-  const list = readWorlds().sort((a, b) => b.played - a.played);
+  const list = homeWorlds().sort((a, b) => b.played - a.played); // a planet shows in its home world (planets.js)
   $('#menu-worlds').innerHTML =
     list
       .map(
@@ -1209,7 +1208,7 @@ function setupMenu() {
     const li = t.closest('.world-tile');
     if (t.closest('.world-del') && li instanceof HTMLElement) {
       const id = li.dataset.id;
-      writeWorlds(readWorlds().filter(o => o.id !== id));
+      writeWorlds(readWorlds().filter(o => o.id !== id && o.home !== id)); // its planets go with it
       ['', '-backup', '-thumb'].forEach(end => store.remove(`${CHANNEL_SAVE_KEY}-w-${id}${end}`));
       renderMenu();
       return;
@@ -1291,6 +1290,7 @@ const componentDone = tab => RESEARCH.filter(u => u.tab === tab).every(u => has(
 // A node shows up once its prerequisites are researched and its `after` event has happened.
 const chainOpen = u =>
   !u.hidden &&
+  onPlanet(u) &&
   (!u.after || seen(u.after)) &&
   (u.requires || []).every(has) &&
   (!STORY_GATE[u.id] || gameWon(STORY_GATE[u.id]));
@@ -1316,7 +1316,7 @@ const methaneHaze = () => clamp01(state.ch4 / 15) * (1 - clamp01(state.o2));
 // upgrades brighten it toward today's level, as the real sun did.
 function sunBrightness() {
   const lit = state.ignition >= 1 ? SUN_IGNITED : 0;
-  return best('sun', lit);
+  return best('sun', lit) * planetLight(); // a share of Earth's light on other planets (planets.js)
 }
 
 // Ice the planet settles toward at a global mean temperature. The warm equator opens first, at a mean of about
@@ -1664,7 +1664,7 @@ function logClimate() {
 // far it is). The old per-card `days` are gone from the data.
 const RESEARCH_S = 10;
 function advanceResearch(dt) {
-  for (const r of state.researching) r.done += (dt * perkMult('research', 1.15)) / RESEARCH_S;
+  for (const r of state.researching) r.done += (dt * perkMult('research', 1.15) * planetsLent().develop) / RESEARCH_S;
   const finished = state.researching.filter(r => r.done >= 1);
   if (!finished.length) return;
   state.researching = state.researching.filter(r => r.done < 1);
@@ -1728,7 +1728,7 @@ function simulate(dt) {
   // The surface cools once the moon is out; the basins fill once a comet has brought water, and that water
   // freezes over and holds until the player cracks it.
   if (has('crust')) state.crust = Math.min(1, state.crust + dt / COOL_S); // Crust developed: the surface sets
-  if (state.comets > 0) state.oceans = Math.min(1, state.oceans + dt / SEA_FILL_S);
+  if (state.comets > 0 && planetWet()) state.oceans = Math.min(1, state.oceans + dt / SEA_FILL_S);
   const iceGoal = thawed ? iceTarget(state.seaK - KELVIN + total('iceShift')) : state.oceans; // sea ice: by the sea
   state.ice +=
     (iceGoal - state.ice) * Math.min(1, dt * (gameWon('ice') ? (iceGoal > state.ice ? 0.003 : 0.006) : 0.02));

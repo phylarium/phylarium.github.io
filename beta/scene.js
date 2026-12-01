@@ -487,7 +487,7 @@ const Scene = (() => {
     coverLight = light;
     colors[COVER.DEEP] = mix(ramp(RAMPS.deep, t), BLOOM, oceanLife * 0.3);
     colors[COVER.SHALLOW] = mix(ramp(RAMPS.shallow, t), BLOOM, oceanLife * 0.45);
-    colors[COVER.BARE] = ramp(RAMPS.desert, t);
+    colors[COVER.BARE] = planetGround('bare', ramp(RAMPS.desert, t)); // another planet's ground (planets.js)
     Object.assign(colors, {
       [COVER.REEF]: REEF,
       [COVER.BLEACHED]: BLEACHED,
@@ -495,19 +495,19 @@ const Scene = (() => {
       [COVER.LAND_ICE]: LAND_ICE,
       [COVER.RIVER]: RIVER,
       [COVER.LAKE]: LAKE,
-      [COVER.MOUNTAIN]: MOUNTAIN,
-      [COVER.ROCK]: ROCK,
+      [COVER.MOUNTAIN]: planetGround('mountain', MOUNTAIN),
+      [COVER.ROCK]: planetGround('rock', ROCK),
       [COVER.TUNDRA]: TUNDRA,
       [COVER.WETLAND]: WETLAND,
       [COVER.FOREST]: FOREST,
       [COVER.GRASS]: GRASS,
       [COVER.SAVANNA]: SAVANNA,
-      [COVER.SAND]: SAND,
+      [COVER.SAND]: planetGround('sand', SAND),
       [COVER.FIRE]: FIRE,
       [COVER.BURNT]: BURNT,
       [COVER.LAVA]: LAVA,
       [COVER.MAGMA]: mix(MAGMA, MAGMA_BRIGHT, glowPulse),
-      [COVER.BASALT]: BASALT,
+      [COVER.BASALT]: planetGround('basalt', BASALT),
       [COVER.EMBER]: mix(EMBER, LAVA, glowPulse * 0.4),
       [COVER.FLOOD]: FLOOD,
       [COVER.RED_TIDE]: RED_TIDE,

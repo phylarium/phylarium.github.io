@@ -17,6 +17,7 @@
  * @property {() => void} erupt it announces itself
  * @property {() => void} asteroid it announces itself
  * @property {(id: string) => void} announce counts the disaster and tells the player
+ * @property {(id: string) => void} planet opens another planet as a world of its own
  */
 
 /** The effects whose own code tells the player. */
@@ -54,6 +55,17 @@ const killShare = (world, kill) => {
 };
 
 /**
+ * The effects that call the world's function of their name, and nothing more (a planet with the planet's id).
+ * @type {Readonly<Record<'gems' | 'erupt' | 'asteroid' | 'planet', (world: DisasterWorld, effect: any) => void>>}
+ */
+const CALLS = {
+  gems: world => world.gems(),
+  erupt: world => world.erupt(),
+  asteroid: world => world.asteroid(),
+  planet: (world, effect) => world.planet(effect.id),
+};
+
+/**
  * @param {DisasterWorld} world
  * @param {Effect} effect
  * @param {Spot | null | undefined} spot
@@ -79,7 +91,7 @@ const carryOut = (world, effect, spot) => {
     case 'patch':
       return world.write(effect.fields);
     default:
-      return world[effect.kind]();
+      return CALLS[effect.kind](world, effect);
   }
 };
 

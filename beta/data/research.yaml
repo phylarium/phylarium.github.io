@@ -5039,6 +5039,357 @@
   requires: [orbitalshipyard, fusiondrive, spacehabitat]
   needs: [people 3000000000]
 
+# ======== The other planets: the Moon and Mars ========
+# Each planet is a world of its own, opened by a card on Earth (data/planets.yaml: Moon Base opens the Moon, Mars
+# Base opens Mars). A card with `planet` shows only on that planet; Earth's cards have none, so they never show
+# there. The Moon is a mining outpost: what it mines helps the other planets of its system (src/core/planets).
+# Mars is terraformed: thicker air, warmth, the thaw (the ice game, as on Earth), seas, then life seeded into them.
+# What the cards do over time is in src/core/cards/planets.js; how many people each houses in src/core/planets.
+
+# ======== Book › Moon › Outpost ========
+
+- id: lunarhab
+  name: Habitat Modules
+  icon: lunarhab
+  tab: lunarbase
+  planet: moon
+
+- id: lunarsolar
+  name: Solar Arrays
+  icon: lunarsolar
+  tab: lunarbase
+  planet: moon
+  requires: [lunarhab]
+  needs: [people 1500]
+
+- id: lunarice
+  name: Polar Ice
+  icon: lunarice
+  tab: lunarbase
+  planet: moon
+  requires: [lunarhab]
+  needs: [people 1500]
+
+- id: lunaroxygen
+  name: Oxygen from Rock
+  icon: lunaroxygen
+  tab: lunarbase
+  planet: moon
+  requires: [lunarsolar]
+  needs: [people 2000]
+
+- id: lunarfarm
+  name: Moon Greenhouses
+  icon: lunarfarm
+  tab: lunarbase
+  planet: moon
+  requires: [lunarice, lunaroxygen]
+  needs: [people 3000]
+
+- id: lavatubes
+  name: Lava Tubes
+  icon: lavatubes
+  tab: lunarbase
+  planet: moon
+  requires: [lunarhab]
+  needs: [people 4000]
+
+- id: regolithbricks
+  name: Regolith Bricks
+  icon: regolithbricks
+  tab: lunarbase
+  planet: moon
+  requires: [lunarsolar]
+  needs: [people 2500]
+
+# ======== Book › Moon › Mining ========
+
+- id: regolithmining
+  name: Regolith Mining
+  icon: regolithmining
+  tab: lunarmining
+  planet: moon
+  requires: [regolithbricks]
+  needs: [people 5000]
+
+- id: ilmenite
+  name: Titanium Ore
+  icon: ilmenite
+  tab: lunarmining
+  planet: moon
+  requires: [regolithmining]
+  needs: [people 7000]
+
+- id: lunarsmelter
+  name: Lunar Smelter
+  icon: lunarsmelter
+  tab: lunarmining
+  planet: moon
+  requires: [ilmenite, lunarsolar]
+  needs: [people 9000]
+
+- id: lunarrareearths
+  name: Rare Metals
+  icon: lunarrareearths
+  tab: lunarmining
+  planet: moon
+  requires: [lunarsmelter]
+  needs: [people 12000]
+
+- id: helium3
+  name: Helium-3
+  icon: helium3
+  tab: lunarmining
+  planet: moon
+  requires: [regolithmining]
+  needs: [people 10000]
+
+# ======== Book › Moon › Launch site ========
+
+- id: fueldepot
+  name: Fuel Depot
+  icon: fueldepot
+  tab: lunarlaunch
+  planet: moon
+  requires: [lunarice, lunaroxygen]
+  needs: [people 8000]
+
+- id: massdriver
+  name: Mass Driver
+  icon: massdriver
+  tab: lunarlaunch
+  planet: moon
+  requires: [lunarsmelter]
+  needs: [people 15000]
+
+- id: farsidetelescope
+  name: Far Side Telescope
+  icon: farsidetelescope
+  tab: lunarlaunch
+  planet: moon
+  requires: [lunarsmelter]
+  needs: [people 12000]
+
+- id: lunarshipyard
+  name: Moon Shipyard
+  icon: lunarshipyard
+  tab: lunarlaunch
+  planet: moon
+  requires: [massdriver, lunarrareearths]
+  needs: [people 20000]
+
+- id: mooncity
+  name: Moon City
+  icon: mooncity
+  tab: lunarlaunch
+  planet: moon
+  requires: [lavatubes, lunarfarm, lunarshipyard]
+  needs: [people 30000]
+
+# ======== Book › Mars › Base ========
+
+- id: marsdomes
+  name: Habitat Domes
+  icon: marsdomes
+  tab: marscamp
+  planet: mars
+
+- id: marsice
+  name: Water from Ice
+  icon: marsice
+  tab: marscamp
+  planet: mars
+  requires: [marsdomes]
+  needs: [people 1500]
+
+- id: moxie
+  name: Oxygen Plant
+  icon: moxie
+  tab: marscamp
+  planet: mars
+  requires: [marsdomes]
+  needs: [people 1500]
+
+- id: marsgreenhouse
+  name: Mars Greenhouses
+  icon: marsgreenhouse
+  tab: marscamp
+  planet: mars
+  requires: [marsice, moxie]
+  needs: [people 2500]
+
+- id: marsbricks
+  name: Martian Bricks
+  icon: marsbricks
+  tab: marscamp
+  planet: mars
+  requires: [marsdomes]
+  needs: [people 2000]
+
+- id: marsshelters
+  name: Dust Shelters
+  icon: marsshelters
+  tab: marscamp
+  planet: mars
+  requires: [marsbricks]
+  needs: [people 3500]
+
+# ======== Book › Mars › Air ========
+
+- id: marspoles
+  name: Polar Cap Melt
+  icon: marspoles
+  tab: marsair
+  planet: mars
+  requires: [marsice]
+  needs: [people 4000]
+
+- id: ghgfactories
+  name: Greenhouse Factories
+  icon: ghgfactories
+  tab: marsair
+  planet: mars
+  requires: [marsbricks]
+  needs: [people 5000]
+  ch4: 0.05
+
+- id: marscomets
+  name: Comet Steering
+  icon: marscomets
+  tab: marsair
+  planet: mars
+  requires: [marspoles]
+  needs: [people 7000]
+
+- id: marsshield
+  name: Magnetic Shield
+  icon: marsshield
+  tab: marsair
+  planet: mars
+  requires: [ghgfactories]
+  needs: [people 9000]
+
+- id: marsnitrogen
+  name: Nitrogen Import
+  icon: marsnitrogen
+  tab: marsair
+  planet: mars
+  requires: [marsshield, marscomets]
+  needs: [people 14000]
+
+# ======== Book › Mars › Warmth ========
+
+- id: marsmirrors
+  name: Orbital Mirrors
+  icon: marsmirrors
+  tab: marswarm
+  planet: mars
+  requires: [marspoles]
+  needs: [people 6000]
+  sun: 2.5
+
+- id: darkdust
+  name: Dark Dust
+  icon: darkdust
+  tab: marswarm
+  planet: mars
+  requires: [marspoles]
+  needs: [people 6000]
+  albedo: -0.12
+
+- id: marsthaw
+  name: The Thaw
+  icon: marsthaw
+  tab: marswarm
+  planet: mars
+  requires: [marsmirrors, ghgfactories]
+  needs: [temp -20]
+
+# ======== Book › Mars › Water ========
+
+- id: marsrivers
+  name: Rivers Again
+  icon: marsrivers
+  tab: marswater
+  planet: mars
+  requires: [marsthaw]
+  needs: [temp 0]
+
+- id: marssea
+  name: Northern Sea
+  icon: marssea
+  tab: marswater
+  planet: mars
+  requires: [marsrivers]
+  needs: [water 20]
+
+- id: marsrain
+  name: Rain on Mars
+  icon: marsrain
+  tab: marswater
+  planet: mars
+  requires: [marssea]
+  needs: [water 35]
+
+# ======== Book › Mars › Life ========
+
+- id: marsmicrobes
+  name: Seed Microbes
+  icon: marsmicrobes
+  tab: marslife
+  planet: mars
+  requires: [marssea]
+  needs: [people 10000]
+
+- id: marslichen
+  name: Lichens
+  icon: marslichen
+  tab: marslife
+  planet: mars
+  requires: [marsmicrobes]
+  needs: [people 12000]
+
+- id: marsalgae
+  name: Algae Mats
+  icon: marsalgae
+  tab: marslife
+  planet: mars
+  requires: [marsmicrobes, marssea]
+  needs: [people 14000]
+
+- id: marsmoss
+  name: Mosses
+  icon: marsmoss
+  tab: marslife
+  planet: mars
+  requires: [marslichen]
+  needs: [people 16000]
+
+- id: genebank
+  name: Gene Bank
+  icon: genebank
+  tab: marslife
+  planet: mars
+  requires: [marsalgae]
+  needs: [people 18000]
+  evolveMult: {all: 3}
+
+- id: marsforest
+  name: First Forests
+  icon: marsforest
+  tab: marslife
+  planet: mars
+  requires: [marsmoss, genebank]
+  needs: [oxygen 2]
+
+- id: opensky
+  name: Open Sky
+  icon: opensky
+  tab: marslife
+  planet: mars
+  requires: [marsforest, marsnitrogen]
+  needs: [air 0.5]
+
 # ======== Lab › Mathematics ========
 # Mathematics with the first people (2026-11-21), in the order it was found: tally marks on bone (Lebombo and
 # Ishango bones, about 40,000 and 20,000 years ago); measures of grain and land with the first farms; clay tokens

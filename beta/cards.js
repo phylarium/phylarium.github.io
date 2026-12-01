@@ -25,6 +25,10 @@ const cardView = () => ({
   wetlandMethane: wetlandMethane(),
   species: state.species,
   daySeconds: DAY_S,
+  comets: state.comets,
+  strikes: state.strikes,
+  o2: state.o2,
+  airHelp: planetsLent().air, // planets.js
 });
 
 /**

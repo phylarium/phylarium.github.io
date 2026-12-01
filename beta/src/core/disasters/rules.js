@@ -30,7 +30,7 @@
  * dies. `burst`: bolts thrown fast. `spread`: water or fire over the land from a spot of that kind. `surge`: the
  * sea over a coast after a delay, heralded by a hurricane or a rolling tide; a surge that is `required` needs a
  * coast in view or the disaster does not happen. `show`: something for the eye only. `patch`: fields of the saved
- * state, given whole.
+ * state, given whole. `planet`: a card opens another planet, a world of its own (planets.js).
  * @typedef {{ kind: 'spell', name: Spell, seconds: number }
  *   | { kind: 'kill', who: 'land' | 'landAndReef', share: number }
  *   | { kind: 'plague', id: string, share: number }
@@ -41,7 +41,8 @@
  *   | { kind: 'gems' }
  *   | { kind: 'patch', fields: Readonly<Record<string, unknown>> }
  *   | { kind: 'erupt' }
- *   | { kind: 'asteroid' }} Effect
+ *   | { kind: 'asteroid' }
+ *   | { kind: 'planet', id: string }} Effect
  */
 /**
  * @typedef {object} DisasterRule

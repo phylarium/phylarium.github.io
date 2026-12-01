@@ -1,8 +1,7 @@
-// CORE: the rules of the world that have moved out of the old scripts, as the old scripts call them (see
+// CORE: the rules of the world that have moved out of the old scripts (the planets among them), as the old scripts call them (see
 // legacy.js, which puts it on their scope).
 import { runIn } from '../adapters/disaster-effects.js';
-import { CARD_BEHAVIOUR, cometsPerNight } from '../core/cards/behaviour.js';
-import { STEPS } from '../core/saves/steps.js';
+import { buildPlanets, CARDS, SAVES } from './core-cards.js';
 import { buildDisasters } from './core-disasters.js';
 import { LIFE } from './core-life.js';
 
@@ -12,8 +11,9 @@ import { LIFE } from './core-life.js';
  */
 export const buildCore = content =>
   Object.freeze({
-    cards: Object.freeze({ BEHAVIOUR: CARD_BEHAVIOUR, cometsPerNight }),
-    saves: Object.freeze({ STEPS }),
+    cards: CARDS,
+    saves: SAVES,
+    planets: buildPlanets(content.planets),
     effects: Object.freeze({ runIn }),
     life: LIFE,
     disasters: buildDisasters(content),

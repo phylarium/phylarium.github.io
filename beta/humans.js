@@ -14,6 +14,7 @@ const peopleView = () => ({
   grazers: shareOf('grazer'),
   green: Terrain.biomes().green,
   huts: villageHuts(), // village.js
+  habitat: planetHabitat(), // planets.js
 });
 /** How many people the planet feeds now. */
 const peopleCarried = () => CORE.life.carrying(peopleView());

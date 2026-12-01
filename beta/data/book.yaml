@@ -129,6 +129,22 @@ screens:
           - { id: rockets, name: Rockets, chapter: skies }
           - { id: spacefaring, name: Spacefaring, chapter: skies }
 
+      # The other planets (planets.yaml): a page each, shown only on that planet, where its cards are (2026-12-01).
+      - id: lunar
+        name: Moon
+        sections:
+          - { id: lunarbase, name: Outpost }
+          - { id: lunarmining, name: Mining }
+          - { id: lunarlaunch, name: Launch site }
+      - id: marsplanet
+        name: Mars
+        sections:
+          - { id: marscamp, name: Base }
+          - { id: marsair, name: Air }
+          - { id: marswarm, name: Warmth }
+          - { id: marswater, name: Water }
+          - { id: marslife, name: Life }
+
       # What has been found alive on the squares of the close-up: plants on one page, animals on the other.
       - id: flora
         name: Flora

@@ -7,6 +7,8 @@
 //
 // All three read a view of the world and nothing else. A card with nothing to say here needs no line.
 
+import { PLANET_BEHAVIOUR } from './planets.js';
+
 /** @typedef {import('../disasters/rules.js').Effect} Effect */
 /**
  * What a card may ask about the world.
@@ -28,6 +30,10 @@
  * @property {number} wetlandMethane ppm of methane a second from the wetlands
  * @property {Readonly<Record<string, number>>} species the share of its home each species fills
  * @property {number} daySeconds real seconds per day
+ * @property {number} comets comets caught
+ * @property {number} strikes lightning strikes so far
+ * @property {number} o2 oxygen in the air, percent
+ * @property {number} airHelp how much more the air cards of Mars do, with the Moon's Mass Driver (planets)
  */
 /** Fields of the saved state with their new values. @typedef {Readonly<Record<string, unknown>>} Patch */
 /**
@@ -54,6 +60,7 @@ const thaw = (gas, rate) => (view, dt) => {
 
 /** @type {Readonly<Record<string, CardBehaviour>>} */
 export const CARD_BEHAVIOUR = {
+  ...PLANET_BEHAVIOUR, // the cards of the Moon and Mars (planets.js)
   // The frozen air thaws: nitrogen first, then methane and carbon dioxide.
   thawN2: { tick: (view, dt) => ({ pressure: Math.min(1, view.pressure + THAW.n2 * dt) }) },
   thawCH4: { tick: thaw('ch4', THAW.ch4) },

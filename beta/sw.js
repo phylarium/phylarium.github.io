@@ -40,6 +40,7 @@ const ASSETS = [
   'src/adapters/scene-art/village-parts.js',
   'src/adapters/scene-art/village-scene.js',
   'src/adapters/tree-view.js',
+  'src/app/core-cards.js',
   'src/app/core-disasters.js',
   'src/app/core-incarnate.js',
   'src/app/core-life.js',
@@ -49,8 +50,10 @@ const ASSETS = [
   'src/content/content.js',
   'src/content/freeze.js',
   'src/content/needs.js',
+  'src/content/planets.js',
   'src/content/stories.js',
   'src/core/cards/behaviour.js',
+  'src/core/cards/planets.js',
   'src/core/disasters/odds.js',
   'src/core/disasters/rules.js',
   'src/core/humans/people.js',
@@ -68,6 +71,7 @@ const ASSETS = [
   'src/core/life/step.js',
   'src/core/life/tree-layout.js',
   'src/core/life/world.js',
+  'src/core/planets/planets.js',
   'src/core/saves/steps.js',
   `src/app/legacy.js${V}`,
   `sky.js${V}`,
@@ -76,6 +80,7 @@ const ASSETS = [
   `puzzles.js${V}`,
   `title.js${V}`,
   `cards.js${V}`,
+  `planets.js${V}`,
   `zone-temps.js${V}`,
   `ocean.js${V}`,
   `game.js${V}`,
@@ -113,6 +118,7 @@ const ASSETS = [
   `data/chapters.yaml${V}`,
   `data/biomes.yaml${V}`,
   `data/features.yaml${V}`,
+  `data/planets.yaml${V}`,
 ];
 
 // When each cache was made, kept in the cache itself, so the newest of the old ones can be told apart.

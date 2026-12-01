@@ -56,6 +56,7 @@ export const PEOPLE_SEED = 1000;
  * @property {number} grazers share of a full population of grazing mammals, the hunt's prey (0..1)
  * @property {number} green share of the land that is green, what gathering lives on (0..1)
  * @property {number} [huts] the level of the village's huts (village.js): each feeds a few more
+ * @property {number} [habitat] on another planet, the people its homes and food carry (src/core/planets)
  */
 
 /**
@@ -67,7 +68,8 @@ export const carrying = view => {
   const cards = Object.entries(FOOD).reduce((n, [id, k]) => (view.known.has(id) ? n * k : n), 1);
   const hunt = view.known.has('hunting') ? 1 + view.grazers : 1;
   const gather = view.known.has('gathering') ? 1 + 2 * view.green : 1;
-  return Math.min(MOST, base * cards * hunt * gather * (1 + HUT_FOOD * (view.huts ?? 0)));
+  const land = base * cards * hunt * gather * (1 + HUT_FOOD * (view.huts ?? 0));
+  return Math.min(MOST, Math.max(land, view.habitat ?? 0));
 };
 
 /**
