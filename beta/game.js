@@ -362,7 +362,7 @@ const MINIGAMES = {
     reward: evolveReward,
   },
   sunspots: { spot: 'sunspot', ready: () => seen('life') && sunUp(), need: 3, every: 8, reward: evolveReward },
-  moon: { ready: () => has('tides') && seen('thaw') && state.moonBorn, need: 1, reward: evolveReward },
+  moon: { ready: () => seen('thaw') && state.moonBorn, need: 1, reward: evolveReward }, // the drag finds Tides
   // Snow on a mountain: once Snow Cap is researched, turn the planet until a mountain is under a snowing cloud
   // (Scene.setMountainSnow). The snow stays as a cap on the peak, which brings Mountain Glaciers (needs one cap).
   river: {

@@ -437,13 +437,15 @@
 # Its disaster: a storm over the sea at high tide piles the water over the shore (Storm Surge). The algae of the
 # pools go on in the Life story Blooming seas.
 
-# Developed first: from then the moon can be dragged, and the tide follows it (the moon game). The first tide
-# pulled opens Tidal Pools; once those are developed, a tide leaves pools on the shore.
+# Found by doing: once the ice has thawed the moon can be dragged, and the tide follows it (the moon game). The
+# first tide pulled finds Tides and opens Tidal Pools; once those are developed, a tide leaves pools on the shore.
 - id: tides
   name: Tides
   icon: tide
   tab: sea
   after: thaw
+  auto: true # found by dragging the moon across the sky (the moon game, once the ice has thawed)
+  needs: [won moon]
   iceShift: 2
 
 - id: waves
