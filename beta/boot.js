@@ -33,6 +33,7 @@ const GAME_SCRIPTS = [
   'village.js',
   'play.js',
   'book.js',
+  'atombuild.js',
   'card-info.js',
   'addons.js',
   'menu-nav.js',

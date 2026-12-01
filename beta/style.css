@@ -405,6 +405,96 @@ body.in-menu #planet-bar,
 }
 
 /* Periodic table: 18 columns, lanthanides and actinides below a small gap. */
+/* The atom being built (atombuild.js), above the periodic table: shells round a nucleus, and the parts to tap. */
+.atom-build {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.atom-build.hidden {
+  display: none;
+}
+.bench {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+.bench .shell {
+  position: absolute;
+  left: calc(50% - var(--r));
+  top: calc(50% - var(--r));
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border: 2px dashed #c9b58c;
+  border-radius: 50%;
+}
+.bench.whole .shell {
+  border-color: var(--good);
+}
+.bench .bit {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.3);
+}
+.bench .bit.p {
+  background: #d83a2a;
+}
+.bench .bit.n {
+  background: #8a8a96;
+}
+.bench .bit.e {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: #3a6ad8;
+}
+/* Pulled in: from the button it was tapped on, gathering speed into its place. */
+.bench .bit.pulled {
+  animation: pull-in 0.35s cubic-bezier(0.6, 0, 1, 0.6);
+}
+@keyframes pull-in {
+  from {
+    transform: translate(var(--dx), var(--dy)) scale(2);
+  }
+}
+.bench .made {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--pixel-font);
+  font-size: 16px;
+  color: #fff;
+  text-shadow:
+    0 0 3px #000,
+    1px 1px 0 #000;
+  pointer-events: none;
+}
+.bench-parts {
+  display: flex;
+  gap: 10px;
+}
+.bench-part,
+.bench-clear {
+  width: 52px;
+  height: 52px;
+  background: #e9dcbd;
+  border: 2px solid #c9b58c;
+  box-shadow: 2px 2px 0 #c9b58c;
+  color: #3b2b1e;
+  font-size: 18px;
+}
+.bench-part img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
 .ptable {
   display: grid;
   grid-template-columns: repeat(18, 1fr);

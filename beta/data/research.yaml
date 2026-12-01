@@ -526,11 +526,33 @@
   needs: [water 10]
   ch4: 0.025
 
+# ======== Lab › Chemistry › Particles ========
+# The parts of an atom. Once Proton and Electron are developed, atoms are built on the Chemistry page (atombuild.js):
+# tap a proton, a neutron or an electron and it goes into place; hydrogen to neon are found only this way
+# (data/atoms.yaml `neutrons`). A proton and an electron make hydrogen; Neutron opens the rest.
+- id: proton
+  name: Proton
+  icon: proton
+  tab: particles
+  requires: [starlight]
+
+- id: electron
+  name: Electron
+  icon: electron
+  tab: particles
+  requires: [starlight]
+
+- id: neutron
+  name: Neutron
+  icon: neutron
+  tab: particles
+  requires: [proton, electron]
+  needs: [atom H]
+
 # ======== Science › Molecules ========
 # Chemistry as a puzzle (the Lab): a molecule shows once its atoms have been found, and is built from smaller
 # molecules, as in real reactions. Then the gas can be set free in Atmosphere (thawN2, thawCH4, thawCO2) once warm
-# enough. Hydrogen comes with the sun, carbon and oxygen with the first eruptions, nitrogen with the full set of
-# comets: so O₂, CO₂ (which is Volcanic Gas) and H₂O come first, N₂ and NH₃ last.
+# enough. The atoms they need are built first (Particles, above), so the molecules wait for them.
 #   H₂ = H + H             O₂ = O + O              N₂ = N + N
 #   CO₂ = C + O₂ (burning) H₂O = 2H₂ + O₂          CH₄ = C + 2H₂        NH₃ = N₂ + 3H₂
 #   O₃ = O₂ + O, made by sunlight once there is oxygen in the air (from life)
@@ -546,6 +568,7 @@
   requires: [cometsight]
   puzzle: reaction
   reaction: [H, H]
+  needs: [atom H]
 
 - id: mO2
   name: O₂
@@ -575,6 +598,7 @@
   puzzle: reaction
   reaction: [C, mO2]
   requires: [mO2]
+  needs: [atom C]
 
 - id: mH2O
   name: H₂O
@@ -594,6 +618,7 @@
   puzzle: reaction
   reaction: [C, mH2, mH2]
   requires: [mH2]
+  needs: [atom C]
 
 - id: mNH3
   name: NH₃

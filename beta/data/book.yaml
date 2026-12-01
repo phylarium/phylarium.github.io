@@ -164,6 +164,7 @@ screens:
       - id: chemistry
         name: Chemistry
         sections:
+          - { id: particles, name: Particles }
           - { id: elements, name: Periodic table }
           - { id: molecules, name: Molecules, chapter: stone }
       - id: physics

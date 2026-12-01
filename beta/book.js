@@ -408,7 +408,7 @@ function renderCategory(force = false, light = false) {
       if (light) continue;
       if (sec === 'world') renderWorld();
       else renderLife();
-    } else if (sec === 'elements') renderElements(force);
+    } else if (sec === 'elements') renderChemistry(force);
     else if (COLLECTION_BY_SECTION[sec]) renderCollection(COLLECTION_BY_SECTION[sec], force);
     else if (sec === 'signs') renderSigns(force);
     else if (sec === 'planets') renderPlanets(force);
@@ -675,7 +675,7 @@ function announce(text, x = innerWidth / 2, y = innerHeight * 0.62, cls = 'atom'
 }
 
 function discover(sym, x, y) {
-  if (state.atoms.includes(sym)) return;
+  if (state.atoms.includes(sym) || ATOMS[sym]?.neutrons !== undefined) return; // those are built (atombuild.js)
   state.atoms.push(sym);
 }
 
@@ -703,7 +703,7 @@ function bohrSvg(z) {
 // Found atoms show their symbol; the rest show only their atomic number, waiting to be found. The picked atom
 // shows its Bohr model and its text under the table.
 function renderElements(force) {
-  const root = $('#elements'),
+  const root = elementsRoot(), // under the atom being built (atombuild.js)
     key = state.atoms.join() + pickedAtom;
   if (!force && root.dataset.key === key) return;
   root.dataset.key = key;

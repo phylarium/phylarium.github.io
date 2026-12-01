@@ -4,6 +4,7 @@ import { runIn } from '../adapters/disaster-effects.js';
 import { buildPlanets, CARDS, SAVES } from './core-cards.js';
 import { buildDisasters } from './core-disasters.js';
 import { LIFE } from './core-life.js';
+import { atomOf, buildable, EMPTY, MOST, shells, withPart } from '../core/chemistry/build.js';
 
 /**
  * The rules the old scripts call, with what they need from the content already filled in.
@@ -16,6 +17,7 @@ export const buildCore = content =>
     planets: buildPlanets(content.planets),
     effects: Object.freeze({ runIn }),
     life: LIFE,
+    chemistry: Object.freeze({ atomOf, buildable, EMPTY, MOST, shells, withPart }),
     disasters: buildDisasters(content),
   });
 /** @typedef {ReturnType<typeof buildCore>} Core */

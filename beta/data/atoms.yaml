@@ -5,36 +5,65 @@
 #   name, how   shown in the periodic table once found
 #   comet   carried by comets, one chemical per comet: weight (how often, against the other comet atoms), color
 #           of its tail, and what the ice is. Real comets are mostly water ice, then carbon monoxide and dioxide,
-#           a little ammonia. The atom is found when the comet crashes (discover, main.js onCometTap).
+#           a little ammonia. The atom is found when the comet crashes (discover, main.js onCometTap), unless it
+#           is one that is built.
+#   neutrons    built in the lab (atombuild.js): from protons, neutrons and electrons, with this many neutrons
+#           (the usual kind). The first ten atoms, hydrogen to neon, are found only by building them.
 # When an atom is found otherwise is code: ATOM_FOUND in game.js. What a comet's atom does on impact: COMET_HIT.
 
 - id: H
   name: Hydrogen
-  how: The sun is a ball of hydrogen. Each tap squeezes its core hotter.
+  how: One proton and one electron. The sun is a ball of hydrogen.
+  neutrons: 0
   comet: { weight: 2, color: '#ffffff', ice: hydrogen }
 
 - id: He
   name: Helium
-  how: 'Ignition: the sun fuses hydrogen into helium.'
+  how: Two protons, two neutrons, two electrons. The sun fuses hydrogen into helium.
+  neutrons: 2
+
+- id: Li
+  name: Lithium
+  how: The lightest metal, made in the first minutes of the universe.
+  neutrons: 4
+
+- id: Be
+  name: Beryllium
+  how: A light, hard metal, split off heavier atoms by cosmic rays.
+  neutrons: 5
+
+- id: B
+  name: Boron
+  how: Made by cosmic rays too; it gives plants strong walls.
+  neutrons: 6
 
 - id: C
   name: Carbon
-  how: Breathed out by the first eruptions, as carbon dioxide; comets brought more as frozen carbon monoxide.
+  how: Six of each. The atom of life; comets bring it as frozen carbon monoxide.
+  neutrons: 6
   comet: { weight: 3, color: '#b0b0b0', ice: carbon monoxide }
 
 - id: 'N'
   name: Nitrogen
-  how: Crashed in with a comet, as frozen ammonia.
+  how: Most of the air; comets bring it as frozen ammonia.
+  neutrons: 7
   comet: { weight: 2, color: '#5a8aff', ice: ammonia }
 
 - id: O
   name: Oxygen
-  how: Vented by the first eruptions, in steam and carbon dioxide; comets brought more as water ice.
+  how: Eight of each. In water, rock and the air; comets bring it as water ice.
+  neutrons: 8
   comet: { weight: 4, color: '#8ad8ff', ice: water }
+
+- id: F
+  name: Fluorine
+  how: The most eager atom to join others; it hardens teeth.
+  neutrons: 10
 
 - id: Ne
   name: Neon
-  how: A noble gas in the air.
+  how: Ten of each, its shells full. A noble gas in the air.
+  neutrons: 10
 
 - id: Na
   name: Sodium

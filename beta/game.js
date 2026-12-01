@@ -123,7 +123,7 @@ const SECTION_UNLOCKED = {
   noble: () => false, // hidden until the noble gases have a use (issue #5)
   airlife: () => seen('flight'),
   life: () => seen('life'),
-  elements: () => state.atoms.length > 0,
+  elements: () => state.atoms.length > 0 || has('proton'), // the atoms are built here (atombuild.js)
   // A page of research opens once something on it is known or can be researched (filled in below), except where
   // a page waits for a moment of its own: the air comes with the Magnetic Field (and the Atmosphere page), the
   // stars and the comets with Visible light, which the fifth tapped star brings.
@@ -460,11 +460,8 @@ const ELEMENT_SHELLS = (
   .map(row => row.split(',').map(Number));
 
 // Atoms (data/atoms.yaml), and what on the planet reveals each one. Found atoms stay found.
-// Atoms with no entry here only arrive with comets.
+// Atoms with no entry here only arrive with comets, or are built (hydrogen to neon, atombuild.js).
 const ATOM_FOUND = {
-  H: () => state.ignition > 0,
-  He: () => state.ignition >= 1,
-  Ne: () => state.comets >= 1, // neon, krypton and xenon arrive with comets and stay
   Na: () => seen('ocean'),
   Mg: () => evolved('cyano') || isExtinct('cyano'),
   Al: () => has('plates'),
@@ -478,11 +475,7 @@ const ATOM_FOUND = {
   Fe: () => has('magnet'),
   Ni: () => has('magnet'),
   Cu: () => evolved('arthropod') || isExtinct('arthropod'),
-  Kr: () => state.comets >= 2,
-  // The first eruptions (Restless Earth) vent carbon dioxide and steam: carbon and oxygen. Comets bring carbon,
-  // nitrogen and oxygen too, one chemical each (COMET_ATOMS): those are found as they crash.
-  C: () => gameWon('cracks'),
-  O: () => gameWon('cracks'),
+  Kr: () => state.comets >= 2, // krypton and xenon arrive with comets and stay
   Xe: () => state.comets >= 3,
   Rn: () => has('plates'), // radon seeps from moving crust, from uranium
   U: () => has('plates'),

@@ -2405,6 +2405,10 @@ const SPRITES = {
   ],
   // Molecules: atoms as balls, bonds in grey.
   molN2: ['.uu....uu.', 'uwuugguwuu', 'uuuugguuuu', '.uu....uu.'],
+  // The parts of an atom (Lab › Particles): a proton (red, +), a neutron (grey) and an electron (blue, −).
+  proton: ['..rrrr..', '.rrwwrr.', 'rrrwwrrr', 'rwwwwwwr', 'rwwwwwwr', 'rrrwwrrr', '.rrwwrr.', '..rrrr..'],
+  neutron: ['..gggg..', '.gwggggg', 'gwgggggg', 'gggggggd', 'gggggggd', 'ggggggdd', '.ggggdd.', '..dddd..'],
+  electron: ['..uuuu..', '.uuuuuu.', 'uuuuuuuu', 'uwwwwwwu', 'uwwwwwwu', 'uuuuuuuu', '.uuuuuu.', '..uuuu..'],
   molH2: ['.ww..ww.', 'wwwggwww', 'wwwggwww', '.ww..ww.'],
   molNH3: ['ww....ww', 'ww.uu.ww', '..guug..', '.uuuuuu.', '..uuuu..', '...gg...', '...ww...', '...ww...'],
   rnaStrand: ['r.....', '.ryy..', '..r...', '..ul..', '...r..', '..yr..', '...r..', '..lu..', '..r...'],
