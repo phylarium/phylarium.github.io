@@ -30,26 +30,32 @@
   # From the first cell to the first humans walking upright.
   gate: [upright]
 
-# Planned chapters, not built yet.
+# The human era (the Anthroposphere and Technosphere pages, 2026-12-01).
 - id: hands
   name: Hands
-  # Early humans: fire, farming, cities, writing. One species now competes with all the others.
-  gate: []
+  # Early humans: fire, farming, cities, writing, metals, ships, clocks and lenses. One species now competes with
+  # all the others. It ends with the scientific method, the great voyages and the printing press.
+  gate: [scientificmethod, voyages, printing]
 
 - id: smoke
   name: Smoke
-  # Exploitation: coal, oil, the CO2 curve, the extinction wave, plastics. The player fights their own creation.
-  gate: []
+  # Exploitation: coal, steam, oil, electricity, the atom, computers, plastics, the extinction wave. The player
+  # fights their own creation. It ends once the climate models and the ozone hole show what it did.
+  gate: [climatemodels, ozonehole]
 
 - id: repair
   name: Repair
-  # Renewables, rewilding, carbon capture, treaties: a winning arc on Earth before leaving it.
-  gate: []
+  # Renewables, rewilding, carbon capture, treaties: a winning arc on Earth before leaving it. It ends with the
+  # climate treaty, rewilding and clean air.
+  gate: [parisagreement, rewilding, cleanair]
 
 - id: skies
   name: Sky again
-  # Space travel: new planets, each a fresh small terrarium with the first chapters compressed.
-  gate: []
+  # Space travel: rockets, the Moon, Mars, to the starship. Later: new planets, each a fresh small terrarium with
+  # the first chapters compressed.
+  gate: [starship]
+
+# Planned, not built yet.
 
 - id: mind
   name: Mind

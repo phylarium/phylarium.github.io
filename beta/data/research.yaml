@@ -959,6 +959,4086 @@
   requires: [villages]
   needs: [people 200000000]
 
+# ======== The human era: Anthroposphere and Technosphere ========
+# Five hundred cards from the first clothes to a starship (2026-12-01; plan in the design docs, Plan-Human-era).
+# The user asked for "the anthroposphere and technosphere 500 development items up to space ships". The
+# Anthroposphere page holds how people live (cities, beliefs, rule, trade, healing, science, modern life, food);
+# the Technosphere page holds what they make (metals, machines, building, ships, clocks and lenses, steam,
+# chemistry, electricity, oil, messages, computers, the atom, the waste, clean energy, mending, rockets).
+# The chapters of chapters.yaml carry them: Hands (to the scientific method and the great voyages), Smoke (the
+# machine age, to the climate models and the ozone hole), Repair (clean energy and mending, to the climate treaty)
+# and Sky again (rockets, to the starship). A card requires only cards of its own chapter or earlier. Each waits
+# for enough people (humans.js, src/core/humans/people.js): the hands cards by hand, the later ones along a ramp
+# per section, so the cards come as the people grow.
+
+# ======== Book › Anthroposphere › First people (chapter Hands) ========
+
+- id: clothing
+  name: Clothing
+  icon: clothing
+  tab: firstpeople
+  after: life
+  requires: [flint, hunting]
+  needs: [people 100000]
+
+- id: rope
+  name: Rope
+  icon: rope
+  tab: firstpeople
+  after: life
+  requires: [flint]
+  needs: [people 50000]
+
+- id: fishing
+  name: Fishing
+  icon: fishing
+  tab: firstpeople
+  after: life
+  requires: [spear]
+  needs: [people 200000]
+
+- id: storytelling
+  name: Storytelling
+  icon: storytelling
+  tab: firstpeople
+  after: life
+  requires: [language]
+  needs: [people 500000]
+
+- id: burial
+  name: Burial
+  icon: burial
+  tab: firstpeople
+  after: life
+  requires: [language]
+  needs: [people 300000]
+
+- id: flute
+  name: Bone Flute
+  icon: flute
+  tab: firstpeople
+  after: life
+  requires: [language]
+  needs: [people 500000]
+
+- id: dogs
+  name: Taming Dogs
+  icon: dogs
+  tab: firstpeople
+  after: life
+  requires: [hunting]
+  needs: [people 500000]
+
+- id: boneneedle
+  name: Bone Needle
+  icon: boneneedle
+  tab: firstpeople
+  after: life
+  requires: [clothing]
+  needs: [people 200000]
+
+- id: baskets
+  name: Baskets
+  icon: baskets
+  tab: firstpeople
+  after: life
+  requires: [rope, gathering]
+  needs: [people 200000]
+
+- id: bow
+  name: Bow and Arrow
+  icon: bow
+  tab: firstpeople
+  after: life
+  requires: [spear, rope]
+  needs: [people 300000]
+
+- id: dugout
+  name: Dugout Canoe
+  icon: dugout
+  tab: firstpeople
+  after: life
+  requires: [flint, fishing]
+  needs: [people 500000]
+
+- id: dance
+  name: Dance
+  icon: dance
+  tab: firstpeople
+  after: life
+  requires: [flute]
+  needs: [people 1000000]
+
+- id: beads
+  name: Beads
+  icon: beads
+  tab: firstpeople
+  after: life
+  requires: [boneneedle]
+  needs: [people 500000]
+
+- id: barter
+  name: Barter
+  icon: barter
+  tab: firstpeople
+  after: life
+  requires: [language, beads]
+  needs: [people 1000000]
+
+# ======== Book › Anthroposphere › Farming and villages (chapter Hands) ========
+
+- id: baking
+  name: Bread
+  icon: baking
+  tab: settling
+  after: life
+  requires: [farming, cooking]
+  needs: [people 5000000]
+
+- id: irrigation
+  name: Irrigation
+  icon: irrigation
+  tab: settling
+  after: life
+  requires: [farming, rivers]
+  needs: [people 5000000]
+
+- id: dairy
+  name: Milk and Cheese
+  icon: dairy
+  tab: settling
+  after: life
+  requires: [herding]
+  needs: [people 20000000]
+
+- id: granary
+  name: Granaries
+  icon: granary
+  tab: settling
+  after: life
+  requires: [farming, pottery]
+  needs: [people 20000000]
+
+- id: mudbrick
+  name: Mud Bricks
+  icon: mudbrick
+  tab: settling
+  after: life
+  requires: [huts]
+  needs: [people 20000000]
+
+- id: fermenting
+  name: Fermenting
+  icon: fermenting
+  tab: settling
+  after: life
+  requires: [pottery]
+  needs: [people 20000000]
+
+- id: orchards
+  name: Orchards
+  icon: orchards
+  tab: settling
+  after: life
+  requires: [farming]
+  needs: [people 20000000]
+
+- id: beekeeping
+  name: Beekeeping
+  icon: beekeeping
+  tab: settling
+  after: life
+  requires: [farming]
+  needs: [people 20000000]
+
+- id: horses
+  name: Riding Horses
+  icon: horses
+  tab: settling
+  after: life
+  requires: [herding]
+  needs: [people 30000000]
+
+- id: rice
+  name: Rice Paddies
+  icon: rice
+  tab: settling
+  after: life
+  requires: [irrigation]
+  needs: [people 40000000]
+
+- id: saltcuring
+  name: Salting Food
+  icon: saltcuring
+  tab: settling
+  after: life
+  requires: [fishing, pottery]
+  needs: [people 30000000]
+
+- id: terraces
+  name: Terraced Fields
+  icon: terraces
+  tab: settling
+  after: life
+  requires: [irrigation]
+  needs: [people 80000000]
+
+- id: towns
+  name: Towns
+  icon: towns
+  tab: settling
+  after: life
+  requires: [villages, granary]
+  needs: [people 80000000]
+
+- id: weaving
+  name: Weaving
+  icon: weaving
+  tab: settling
+  after: life
+  requires: [baskets, herding]
+  needs: [people 10000000]
+
+- id: silk
+  name: Silk
+  icon: silk
+  tab: settling
+  after: life
+  requires: [weaving]
+  needs: [people 50000000]
+
+# ======== Book › Anthroposphere › Cities and writing (chapter Hands) ========
+
+- id: cities
+  name: Cities
+  icon: cities
+  tab: cities
+  after: life
+  requires: [towns, mudbrick]
+  needs: [people 100000000]
+
+- id: writing
+  name: Writing
+  icon: writing
+  tab: cities
+  after: life
+  requires: [numerals, cities]
+  needs: [people 100000000]
+
+- id: kings
+  name: Kings
+  icon: kings
+  tab: cities
+  after: life
+  requires: [cities]
+  needs: [people 100000000]
+
+- id: walls
+  name: City Walls
+  icon: walls
+  tab: cities
+  after: life
+  requires: [cities]
+  needs: [people 100000000]
+
+- id: roads
+  name: Paved Roads
+  icon: roads
+  tab: cities
+  after: life
+  requires: [cities, wheel]
+  needs: [people 150000000]
+
+- id: scribes
+  name: Scribes
+  icon: scribes
+  tab: cities
+  after: life
+  requires: [writing]
+  needs: [people 100000000]
+
+- id: ink
+  name: Ink
+  icon: ink
+  tab: cities
+  after: life
+  requires: [writing]
+  needs: [people 100000000]
+
+- id: calendar
+  name: Calendar
+  icon: calendar
+  tab: cities
+  after: life
+  requires: [writing, moonphases]
+  needs: [people 100000000]
+
+- id: markets
+  name: Markets
+  icon: markets
+  tab: cities
+  after: life
+  requires: [cities, barter]
+  needs: [people 100000000]
+
+- id: alphabet
+  name: Alphabet
+  icon: alphabet
+  tab: cities
+  after: life
+  requires: [writing]
+  needs: [people 150000000]
+
+- id: laws
+  name: Written Laws
+  icon: laws
+  tab: cities
+  after: life
+  requires: [writing, kings]
+  needs: [people 150000000]
+
+- id: armies
+  name: Armies
+  icon: armies
+  tab: cities
+  after: life
+  requires: [kings, bronze]
+  needs: [people 150000000]
+
+- id: messengers
+  name: Messengers
+  icon: messengers
+  tab: cities
+  after: life
+  requires: [roads, writing]
+  needs: [people 150000000]
+
+- id: ciphers
+  name: Secret Codes
+  icon: ciphers
+  tab: cities
+  after: life
+  requires: [alphabet]
+  needs: [people 150000000]
+
+- id: money
+  name: Coins
+  icon: money
+  tab: cities
+  after: life
+  requires: [markets, casting]
+  needs: [people 150000000]
+
+- id: schools
+  name: Schools
+  icon: schools
+  tab: cities
+  after: life
+  requires: [scribes]
+  needs: [people 150000000]
+
+- id: taxes
+  name: Taxes
+  icon: taxes
+  tab: cities
+  after: life
+  requires: [money, kings]
+  needs: [people 150000000]
+
+- id: codex
+  name: Bound Books
+  icon: codex
+  tab: cities
+  after: life
+  requires: [paper, ink]
+  needs: [people 200000000]
+
+- id: palaces
+  name: Palaces
+  icon: palaces
+  tab: cities
+  after: life
+  requires: [kings, columns]
+  needs: [people 200000000]
+
+- id: libraries
+  name: Libraries
+  icon: libraries
+  tab: cities
+  after: life
+  requires: [schools, codex]
+  needs: [people 200000000]
+
+- id: empires
+  name: Empires
+  icon: empires
+  tab: cities
+  after: life
+  requires: [armies, roads, taxes]
+  needs: [people 200000000]
+
+- id: census
+  name: Census
+  icon: census
+  tab: cities
+  after: life
+  requires: [empires, arithmetic]
+  needs: [people 200000000]
+
+# ======== Book › Anthroposphere › Myths and thinkers (chapter Hands) ========
+
+- id: myths
+  name: Myths
+  icon: myths
+  tab: beliefs
+  after: life
+  requires: [storytelling]
+  needs: [people 1000000]
+
+- id: rituals
+  name: Rituals
+  icon: rituals
+  tab: beliefs
+  after: life
+  requires: [burial, dance]
+  needs: [people 1000000]
+
+- id: starlore
+  name: Star Lore
+  icon: starlore
+  tab: beliefs
+  after: life
+  requires: [myths]
+  needs: [people 2000000]
+
+- id: temples
+  name: Temples
+  icon: temples
+  tab: beliefs
+  after: life
+  requires: [rituals, cities]
+  needs: [people 100000000]
+
+- id: priests
+  name: Priests
+  icon: priests
+  tab: beliefs
+  after: life
+  requires: [temples]
+  needs: [people 100000000]
+
+- id: epics
+  name: Epic Poems
+  icon: epics
+  tab: beliefs
+  after: life
+  requires: [myths, writing]
+  needs: [people 150000000]
+
+- id: sculpture
+  name: Sculpture
+  icon: sculpture
+  tab: beliefs
+  after: life
+  requires: [temples, bronze]
+  needs: [people 150000000]
+
+- id: notation
+  name: Music Notation
+  icon: notation
+  tab: beliefs
+  after: life
+  requires: [flute, writing]
+  needs: [people 200000000]
+
+- id: philosophy
+  name: Philosophy
+  icon: philosophy
+  tab: beliefs
+  after: life
+  requires: [epics, proof]
+  needs: [people 200000000]
+
+- id: theatre
+  name: Theatre
+  icon: theatre
+  tab: beliefs
+  after: life
+  requires: [epics]
+  needs: [people 200000000]
+
+- id: mosaics
+  name: Mosaics
+  icon: mosaics
+  tab: beliefs
+  after: life
+  requires: [sculpture, glass]
+  needs: [people 200000000]
+
+- id: boardgames
+  name: Board Games
+  icon: boardgames
+  tab: beliefs
+  after: life
+  requires: [counting, markets]
+  needs: [people 150000000]
+
+- id: ethics
+  name: Ethics
+  icon: ethics
+  tab: beliefs
+  after: life
+  requires: [philosophy]
+  needs: [people 200000000]
+
+- id: logic
+  name: Logic
+  icon: logic
+  tab: beliefs
+  after: life
+  requires: [philosophy, proof]
+  needs: [people 200000000]
+
+- id: perspective
+  name: Perspective
+  icon: perspective
+  tab: beliefs
+  after: life
+  requires: [geometry, mosaics]
+  needs: [people 300000000]
+
+- id: histories
+  name: Histories
+  icon: histories
+  tab: beliefs
+  after: life
+  requires: [epics, libraries]
+  needs: [people 200000000]
+
+- id: monasteries
+  name: Monasteries
+  icon: monasteries
+  tab: beliefs
+  after: life
+  requires: [priests, libraries]
+  needs: [people 250000000]
+
+- id: universities
+  name: Universities
+  icon: universities
+  tab: beliefs
+  after: life
+  requires: [monasteries, logic]
+  needs: [people 300000000]
+
+- id: humanism
+  name: Humanism
+  icon: humanism
+  tab: beliefs
+  after: life
+  requires: [universities, printing]
+  needs: [people 400000000]
+
+- id: encyclopedia
+  name: Encyclopedia
+  icon: encyclopedia
+  tab: beliefs
+  after: life
+  requires: [printing, humanism]
+  needs: [people 400000000]
+
+# ======== Book › Anthroposphere › Rule and law (chapter Hands) ========
+
+- id: guilds
+  name: Guilds
+  icon: guilds
+  tab: rule
+  after: life
+  requires: [towns, markets]
+  needs: [people 250000000]
+
+- id: republic
+  name: Republic
+  icon: republic
+  tab: rule
+  after: life
+  requires: [laws, philosophy]
+  needs: [people 200000000]
+
+- id: democracy
+  name: Democracy
+  icon: democracy
+  tab: rule
+  after: life
+  requires: [republic, ethics]
+  needs: [people 200000000]
+
+- id: senate
+  name: Senate
+  icon: senate
+  tab: rule
+  after: life
+  requires: [republic]
+  needs: [people 200000000]
+
+- id: feudalism
+  name: Feudalism
+  icon: feudalism
+  tab: rule
+  after: life
+  requires: [empires]
+  needs: [people 250000000]
+
+- id: charter
+  name: Great Charter
+  icon: charter
+  tab: rule
+  after: life
+  requires: [feudalism, laws]
+  needs: [people 300000000]
+
+- id: parliament
+  name: Parliament
+  icon: parliament
+  tab: rule
+  after: life
+  requires: [charter]
+  needs: [people 300000000]
+
+# ======== Book › Anthroposphere › Trade and travel (chapter Hands) ========
+
+- id: harbors
+  name: Harbours
+  icon: harbors
+  tab: trade
+  after: life
+  requires: [cities, sailboats]
+  needs: [people 150000000]
+
+- id: maps
+  name: Maps
+  icon: maps
+  tab: trade
+  after: life
+  requires: [writing, geometry]
+  needs: [people 200000000]
+
+- id: caravans
+  name: Caravans
+  icon: caravans
+  tab: trade
+  after: life
+  requires: [markets, horses]
+  needs: [people 100000000]
+
+- id: lighthouses
+  name: Lighthouses
+  icon: lighthouses
+  tab: trade
+  after: life
+  requires: [harbors, stonework]
+  needs: [people 200000000]
+
+- id: silkroad
+  name: Silk Road
+  icon: silkroad
+  tab: trade
+  after: life
+  requires: [caravans, silk]
+  needs: [people 200000000]
+
+- id: banks
+  name: Banks
+  icon: banks
+  tab: trade
+  after: life
+  requires: [money, arithmetic]
+  needs: [people 200000000]
+
+- id: postal
+  name: Postal Service
+  icon: postal
+  tab: trade
+  after: life
+  requires: [messengers, paper]
+  needs: [people 300000000]
+
+- id: credit
+  name: Bills of Exchange
+  icon: credit
+  tab: trade
+  after: life
+  requires: [banks, paper]
+  needs: [people 300000000]
+
+- id: spices
+  name: Spice Trade
+  icon: spices
+  tab: trade
+  after: life
+  requires: [silkroad, caravels]
+  needs: [people 300000000]
+
+- id: voyages
+  name: Great Voyages
+  icon: voyages
+  tab: trade
+  after: life
+  requires: [caravels, compass, maps]
+  needs: [people 350000000]
+
+- id: circumnavigation
+  name: Around the World
+  icon: circumnavigation
+  tab: trade
+  after: life
+  requires: [voyages]
+  needs: [people 400000000]
+
+- id: insurance
+  name: Insurance
+  icon: insurance
+  tab: trade
+  after: life
+  requires: [credit, caravels]
+  needs: [people 400000000]
+
+- id: companies
+  name: Trading Companies
+  icon: companies
+  tab: trade
+  after: life
+  requires: [credit, galleons]
+  needs: [people 400000000]
+
+- id: stockmarket
+  name: Stock Exchange
+  icon: stockmarket
+  tab: trade
+  after: life
+  requires: [companies]
+  needs: [people 400000000]
+
+# ======== Book › Anthroposphere › Healers (chapter Hands) ========
+
+- id: herbs
+  name: Herbal Remedies
+  icon: herbs
+  tab: healing
+  after: life
+  requires: [gathering, language]
+  needs: [people 500000]
+
+- id: bonesetting
+  name: Bone Setting
+  icon: bonesetting
+  tab: healing
+  after: life
+  requires: [herbs]
+  needs: [people 1000000]
+
+- id: midwives
+  name: Midwives
+  icon: midwives
+  tab: healing
+  after: life
+  requires: [herbs, villages]
+  needs: [people 50000000]
+
+- id: trepanning
+  name: Skull Surgery
+  icon: trepanning
+  tab: healing
+  after: life
+  requires: [bonesetting]
+  needs: [people 2000000]
+
+- id: physicians
+  name: Physicians
+  icon: physicians
+  tab: healing
+  after: life
+  requires: [writing, herbs]
+  needs: [people 150000000]
+
+- id: hospitals
+  name: Hospitals
+  icon: hospitals
+  tab: healing
+  after: life
+  requires: [monasteries, physicians]
+  needs: [people 300000000]
+
+- id: anatomy
+  name: Anatomy
+  icon: anatomy
+  tab: healing
+  after: life
+  requires: [physicians, universities]
+  needs: [people 300000000]
+
+- id: quarantine
+  name: Quarantine
+  icon: quarantine
+  tab: healing
+  after: life
+  requires: [harbors, hospitals]
+  needs: [people 300000000]
+
+# ======== Book › Anthroposphere › Natural philosophy (chapter Hands) ========
+
+- id: optics
+  name: Optics
+  icon: optics
+  tab: naturalphil
+  after: life
+  requires: [glass, geometry]
+  needs: [people 250000000]
+
+- id: starcatalogue
+  name: Star Catalogue
+  icon: starcatalogue
+  tab: naturalphil
+  after: life
+  requires: [starlore, writing]
+  needs: [people 200000000]
+
+- id: microbes
+  name: Microbes
+  icon: microbes
+  tab: naturalphil
+  after: life
+  requires: [microscope]
+  needs: [people 400000000]
+
+- id: atomism
+  name: Atomism
+  icon: atomism
+  tab: naturalphil
+  after: life
+  requires: [philosophy]
+  needs: [people 200000000]
+
+- id: alchemy
+  name: Alchemy
+  icon: alchemy
+  tab: naturalphil
+  after: life
+  requires: [philosophy, kiln]
+  needs: [people 200000000]
+
+- id: heliocentrism
+  name: Sun at the Centre
+  icon: heliocentrism
+  tab: naturalphil
+  after: life
+  requires: [calendar, universities, starlore]
+  needs: [people 350000000]
+
+- id: scientificmethod
+  name: Scientific Method
+  icon: scientificmethod
+  tab: naturalphil
+  after: life
+  requires: [heliocentrism, optics, printing]
+  needs: [people 400000000]
+
+# ======== Book › Anthroposphere › Rights (chapter Smoke) ========
+
+- id: redcross
+  name: Red Cross
+  icon: redcross
+  tab: rights
+  after: life
+  requires: [hospitals, telegraph]
+  needs: [people 750000000]
+
+- id: constitution
+  name: Constitution
+  icon: constitution
+  tab: rights
+  after: life
+  requires: [parliament, encyclopedia]
+  needs: [people 500000000]
+
+- id: unions
+  name: Trade Unions
+  icon: unions
+  tab: rights
+  after: life
+  requires: [factories]
+  needs: [people 920000000]
+
+- id: billofrights
+  name: Bill of Rights
+  icon: billofrights
+  tab: rights
+  after: life
+  requires: [constitution]
+  needs: [people 580000000]
+
+- id: freepress
+  name: Free Press
+  icon: freepress
+  tab: rights
+  after: life
+  requires: [newspapers, constitution]
+  needs: [people 670000000]
+
+- id: abolition
+  name: End of Slavery
+  icon: abolition
+  tab: rights
+  after: life
+  requires: [billofrights]
+  needs: [people 830000000]
+
+- id: suffrage
+  name: Votes for All
+  icon: suffrage
+  tab: rights
+  after: life
+  requires: [abolition]
+  needs: [people 1080000000]
+
+- id: publicschools
+  name: Schools for All
+  icon: publicschools
+  tab: rights
+  after: life
+  requires: [suffrage, schools]
+  needs: [people 1170000000]
+
+- id: welfare
+  name: Welfare
+  icon: welfare
+  tab: rights
+  after: life
+  requires: [unions, suffrage]
+  needs: [people 1250000000]
+
+- id: unitednations
+  name: United Nations
+  icon: unitednations
+  tab: rights
+  after: life
+  requires: [suffrage, wireless]
+  needs: [people 1330000000]
+
+- id: childlabour
+  name: End of Child Labour
+  icon: childlabour
+  tab: rights
+  after: life
+  requires: [unions, publicschools]
+  needs: [people 1000000000]
+
+- id: humanrights
+  name: Human Rights
+  icon: humanrights
+  tab: rights
+  after: life
+  requires: [unitednations]
+  needs: [people 1420000000]
+
+- id: equalrights
+  name: Equal Rights
+  icon: equalrights
+  tab: rights
+  after: life
+  requires: [humanrights]
+  needs: [people 1500000000]
+
+# ======== Book › Anthroposphere › Trade of the world (chapter Smoke) ========
+
+- id: advertising
+  name: Advertising
+  icon: advertising
+  tab: commerce
+  after: life
+  requires: [newspapers]
+  needs: [people 600000000]
+
+- id: freetrade
+  name: Free Trade
+  icon: freetrade
+  tab: commerce
+  after: life
+  requires: [stockmarket, steamship]
+  needs: [people 750000000]
+
+- id: tourism
+  name: Tourism
+  icon: tourism
+  tab: commerce
+  after: life
+  requires: [railway, postal]
+  needs: [people 900000000]
+
+- id: containers
+  name: Shipping Containers
+  icon: containers
+  tab: commerce
+  after: life
+  requires: [crane, diesel, ironhull]
+  needs: [people 1200000000]
+
+- id: creditcards
+  name: Credit Cards
+  icon: creditcards
+  tab: commerce
+  after: life
+  requires: [banks, computer]
+  needs: [people 1350000000]
+
+- id: supermarkets
+  name: Supermarkets
+  icon: supermarkets
+  tab: commerce
+  after: life
+  requires: [refrigerator, trucks]
+  needs: [people 1050000000]
+
+- id: onlineshopping
+  name: Online Shopping
+  icon: onlineshopping
+  tab: commerce
+  after: life
+  requires: [web, creditcards]
+  needs: [people 1500000000]
+
+# ======== Book › Anthroposphere › Medicine (chapter Smoke) ========
+
+- id: inoculation
+  name: Inoculation
+  icon: inoculation
+  tab: medicine
+  after: life
+  requires: [hospitals, printing]
+  needs: [people 500000000]
+
+- id: vaccines
+  name: Vaccines
+  icon: vaccines
+  tab: medicine
+  after: life
+  requires: [inoculation, dairy]
+  needs: [people 540000000]
+
+- id: stethoscope
+  name: Stethoscope
+  icon: stethoscope
+  tab: medicine
+  after: life
+  requires: [anatomy]
+  needs: [people 590000000]
+
+- id: anesthesia
+  name: Anaesthesia
+  icon: anesthesia
+  tab: medicine
+  after: life
+  requires: [anatomy, acids]
+  needs: [people 630000000]
+
+- id: bloodtypes
+  name: Blood Types
+  icon: bloodtypes
+  tab: medicine
+  after: life
+  requires: [anatomy, microscope]
+  needs: [people 930000000]
+
+- id: dentistry
+  name: Dentistry
+  icon: dentistry
+  tab: medicine
+  after: life
+  requires: [anesthesia]
+  needs: [people 670000000]
+
+- id: germtheory
+  name: Germ Theory
+  icon: germtheory
+  tab: medicine
+  after: life
+  requires: [microbes, vaccines]
+  needs: [people 720000000]
+
+- id: xrays
+  name: X-Rays
+  icon: xrays
+  tab: medicine
+  after: life
+  requires: [lightbulb, photography]
+  needs: [people 890000000]
+
+- id: antiseptics
+  name: Antiseptics
+  icon: antiseptics
+  tab: medicine
+  after: life
+  requires: [germtheory]
+  needs: [people 760000000]
+
+- id: sewers
+  name: Sewers
+  icon: sewers
+  tab: medicine
+  after: life
+  requires: [germtheory, aqueducts]
+  needs: [people 800000000]
+
+- id: cleanwater
+  name: Clean Water
+  icon: cleanwater
+  tab: medicine
+  after: life
+  requires: [sewers]
+  needs: [people 850000000]
+
+- id: ambulances
+  name: Ambulances
+  icon: ambulances
+  tab: medicine
+  after: life
+  requires: [car, hospitals]
+  needs: [people 980000000]
+
+- id: insulin
+  name: Insulin
+  icon: insulin
+  tab: medicine
+  after: life
+  requires: [antiseptics, bloodtypes]
+  needs: [people 1020000000]
+
+- id: antibiotics
+  name: Antibiotics
+  icon: antibiotics
+  tab: medicine
+  after: life
+  requires: [germtheory, insulin]
+  needs: [people 1070000000]
+
+- id: polio
+  name: Polio Vaccine
+  icon: polio
+  tab: medicine
+  after: life
+  requires: [vaccines, antibiotics]
+  needs: [people 1110000000]
+
+- id: transplants
+  name: Organ Transplants
+  icon: transplants
+  tab: medicine
+  after: life
+  requires: [bloodtypes, antibiotics]
+  needs: [people 1150000000]
+
+- id: pacemaker
+  name: Pacemaker
+  icon: pacemaker
+  tab: medicine
+  after: life
+  requires: [transistor, transplants]
+  needs: [people 1200000000]
+
+- id: ultrasound
+  name: Ultrasound
+  icon: ultrasound
+  tab: medicine
+  after: life
+  requires: [sonar, transplants]
+  needs: [people 1240000000]
+
+- id: genome
+  name: Human Genome
+  icon: genome
+  tab: medicine
+  after: life
+  requires: [dnahelix, computer]
+  needs: [people 1330000000]
+
+- id: lifespan
+  name: Long Lives
+  icon: lifespan
+  tab: medicine
+  after: life
+  requires: [cleanwater, antibiotics, polio]
+  needs: [people 1500000000]
+
+- id: mri
+  name: MRI Scanner
+  icon: mri
+  tab: medicine
+  after: life
+  requires: [computer, ultrasound]
+  needs: [people 1280000000]
+
+- id: genetherapy
+  name: Gene Therapy
+  icon: genetherapy
+  tab: medicine
+  after: life
+  requires: [genome]
+  needs: [people 1370000000]
+
+- id: mrna
+  name: mRNA Vaccines
+  icon: mrna
+  tab: medicine
+  after: life
+  requires: [genome, polio]
+  needs: [people 1410000000]
+
+- id: prosthetics
+  name: Bionic Limbs
+  icon: prosthetics
+  tab: medicine
+  after: life
+  requires: [transplants, microchip]
+  needs: [people 1460000000]
+
+# ======== Book › Anthroposphere › Science (chapter Smoke) ========
+
+- id: spectroscopy
+  name: Spectroscopy
+  icon: spectroscopy
+  tab: science
+  after: life
+  requires: [prism, lenses]
+  needs: [people 710000000]
+
+- id: celltheory
+  name: Cell Theory
+  icon: celltheory
+  tab: science
+  after: life
+  requires: [microbes]
+  needs: [people 580000000]
+
+- id: oxygenfound
+  name: Discovering Oxygen
+  icon: oxygenfound
+  tab: science
+  after: life
+  requires: [acids, barometer]
+  needs: [people 530000000]
+
+- id: periodictable
+  name: Periodic Table
+  icon: periodictable
+  tab: science
+  after: life
+  requires: [acids, oxygenfound]
+  needs: [people 840000000]
+
+- id: lawsofmotion
+  name: Laws of Motion
+  icon: lawsofmotion
+  tab: science
+  after: life
+  requires: [scientificmethod, pendulum]
+  needs: [people 400000000]
+
+- id: taxonomy
+  name: Naming Species
+  icon: taxonomy
+  tab: science
+  after: life
+  requires: [scientificmethod, printing]
+  needs: [people 620000000]
+
+- id: gravitation
+  name: Gravitation
+  icon: gravitation
+  tab: science
+  after: life
+  requires: [lawsofmotion, telescope]
+  needs: [people 440000000]
+
+- id: calculus
+  name: Calculus
+  icon: calculus
+  tab: science
+  after: life
+  requires: [lawsofmotion, algebra]
+  needs: [people 490000000]
+
+- id: deeptime
+  name: Deep Time
+  icon: deeptime
+  tab: science
+  after: life
+  requires: [taxonomy, scientificmethod]
+  needs: [people 660000000]
+
+- id: radioactivity
+  name: Radioactivity
+  icon: radioactivity
+  tab: science
+  after: life
+  requires: [xrays, periodictable]
+  needs: [people 1060000000]
+
+- id: naturalselection
+  name: Natural Selection
+  icon: naturalselection
+  tab: science
+  after: life
+  requires: [deeptime, circumnavigation]
+  needs: [people 750000000]
+
+- id: thermodynamics
+  name: Thermodynamics
+  icon: thermodynamics
+  tab: science
+  after: life
+  requires: [steamengine, calculus]
+  needs: [people 880000000]
+
+- id: emtheory
+  name: Electromagnetism
+  icon: emtheory
+  tab: science
+  after: life
+  requires: [battery, calculus]
+  needs: [people 930000000]
+
+- id: atommodel
+  name: Inside the Atom
+  icon: atommodel
+  tab: science
+  after: life
+  requires: [radioactivity]
+  needs: [people 1100000000]
+
+- id: genetics
+  name: Heredity
+  icon: genetics
+  tab: science
+  after: life
+  requires: [naturalselection, microscope]
+  needs: [people 800000000]
+
+- id: ecology
+  name: Ecology
+  icon: ecology
+  tab: science
+  after: life
+  requires: [naturalselection]
+  needs: [people 970000000]
+
+- id: greenhouse
+  name: Greenhouse Effect
+  icon: greenhouse
+  tab: science
+  after: life
+  requires: [thermodynamics]
+  needs: [people 1020000000]
+
+- id: relativity
+  name: Relativity
+  icon: relativity
+  tab: science
+  after: life
+  requires: [emtheory, gravitation]
+  needs: [people 1150000000]
+
+- id: quantum
+  name: Quantum Theory
+  icon: quantum
+  tab: science
+  after: life
+  requires: [atommodel, emtheory]
+  needs: [people 1190000000]
+
+- id: radiotelescope
+  name: Radio Telescope
+  icon: radiotelescope
+  tab: science
+  after: life
+  requires: [wireless, telescope]
+  needs: [people 1240000000]
+
+- id: expanding
+  name: Expanding Universe
+  icon: expanding
+  tab: science
+  after: life
+  requires: [relativity, photography]
+  needs: [people 1280000000]
+
+- id: dnahelix
+  name: Double Helix
+  icon: dnahelix
+  tab: science
+  after: life
+  requires: [genetics, xrays]
+  needs: [people 1410000000]
+
+- id: keeling
+  name: Keeling Curve
+  icon: keeling
+  tab: science
+  after: life
+  requires: [greenhouse, ecology]
+  needs: [people 1460000000]
+
+- id: bigbangtheory
+  name: Big Bang Theory
+  icon: bigbangtheory
+  tab: science
+  after: life
+  requires: [expanding, radiotelescope]
+  needs: [people 1320000000]
+
+- id: movingcontinents
+  name: Moving Continents
+  icon: movingcontinents
+  tab: science
+  after: life
+  requires: [deeptime, sonar]
+  needs: [people 1370000000]
+
+- id: climatemodels
+  name: Climate Models
+  icon: climatemodels
+  tab: science
+  after: life
+  requires: [keeling, microchip]
+  needs: [people 1500000000]
+
+# ======== Book › Anthroposphere › Modern life (chapter Smoke) ========
+
+- id: newspapers
+  name: Newspapers
+  icon: newspapers
+  tab: modern
+  after: life
+  requires: [printing, postal]
+  needs: [people 500000000]
+
+- id: novels
+  name: Novels
+  icon: novels
+  tab: modern
+  after: life
+  requires: [printing, theatre]
+  needs: [people 580000000]
+
+- id: photography
+  name: Photography
+  icon: photography
+  tab: modern
+  after: life
+  requires: [optics, acids]
+  needs: [people 810000000]
+
+- id: museums
+  name: Museums
+  icon: museums
+  tab: modern
+  after: life
+  requires: [encyclopedia]
+  needs: [people 650000000]
+
+- id: cinema
+  name: Cinema
+  icon: cinema
+  tab: modern
+  after: life
+  requires: [photography, lightbulb]
+  needs: [people 1120000000]
+
+- id: paidholidays
+  name: Paid Holidays
+  icon: paidholidays
+  tab: modern
+  after: life
+  requires: [unions, railway]
+  needs: [people 960000000]
+
+- id: recordedmusic
+  name: Records
+  icon: recordedmusic
+  tab: modern
+  after: life
+  requires: [phonograph]
+  needs: [people 1040000000]
+
+- id: animation
+  name: Cartoons
+  icon: animation
+  tab: modern
+  after: life
+  requires: [cinema]
+  needs: [people 1190000000]
+
+- id: publiclibraries
+  name: Public Libraries
+  icon: publiclibraries
+  tab: modern
+  after: life
+  requires: [libraries, publicschools]
+  needs: [people 730000000]
+
+- id: football
+  name: Football
+  icon: football
+  tab: modern
+  after: life
+  requires: [publicschools, rubber]
+  needs: [people 880000000]
+
+- id: videogames
+  name: Video Games
+  icon: videogames
+  tab: modern
+  after: life
+  requires: [computer, television]
+  needs: [people 1270000000]
+
+- id: openknowledge
+  name: Free Encyclopedia
+  icon: openknowledge
+  tab: modern
+  after: life
+  requires: [web, encyclopedia]
+  needs: [people 1350000000]
+
+- id: streaming
+  name: Streaming
+  icon: streaming
+  tab: modern
+  after: life
+  requires: [web, recordedmusic]
+  needs: [people 1420000000]
+
+- id: socialmedia
+  name: Social Media
+  icon: socialmedia
+  tab: modern
+  after: life
+  requires: [smartphones]
+  needs: [people 1500000000]
+
+# ======== Book › Anthroposphere › Feeding billions (chapter Smoke) ========
+
+- id: fishfarms
+  name: Fish Farms
+  icon: fishfarms
+  tab: food
+  after: life
+  requires: [fishing, irrigation]
+  needs: [people 1010000000]
+
+- id: selectivebreeding
+  name: Selective Breeding
+  icon: selectivebreeding
+  tab: food
+  after: life
+  requires: [herding, croprotation]
+  needs: [people 520000000]
+
+- id: seeddrill
+  name: Seed Drill
+  icon: seeddrill
+  tab: food
+  after: life
+  requires: [plough, gears]
+  needs: [people 400000000]
+
+- id: canning
+  name: Canned Food
+  icon: canning
+  tab: food
+  after: life
+  requires: [steamengine]
+  needs: [people 640000000]
+
+- id: pasteurization
+  name: Pasteurisation
+  icon: pasteurization
+  tab: food
+  after: life
+  requires: [germtheory]
+  needs: [people 770000000]
+
+- id: dripirrigation
+  name: Drip Irrigation
+  icon: dripirrigation
+  tab: food
+  after: life
+  requires: [irrigation, plastics]
+  needs: [people 1260000000]
+
+- id: refrigeratedships
+  name: Refrigerated Ships
+  icon: refrigeratedships
+  tab: food
+  after: life
+  requires: [refrigerator, steamship]
+  needs: [people 890000000]
+
+- id: hybridcrops
+  name: Hybrid Crops
+  icon: hybridcrops
+  tab: food
+  after: life
+  requires: [genetics, selectivebreeding]
+  needs: [people 1130000000]
+
+- id: soilscience
+  name: Soil Science
+  icon: soilscience
+  tab: food
+  after: life
+  requires: [ammonia, ecology]
+  needs: [people 1380000000]
+
+- id: droughtcrops
+  name: Drought-Proof Crops
+  icon: droughtcrops
+  tab: food
+  after: life
+  requires: [hybridcrops, genome]
+  needs: [people 1500000000]
+
+# ======== Book › Technosphere › Metals (chapter Hands) ========
+
+- id: charcoal
+  name: Charcoal
+  icon: charcoal
+  tab: metals
+  after: life
+  requires: [fire, kiln]
+  needs: [people 20000000]
+
+- id: copper
+  name: Copper
+  icon: copper
+  tab: metals
+  after: life
+  requires: [kiln]
+  needs: [people 20000000]
+
+- id: gold
+  name: Gold
+  icon: gold
+  tab: metals
+  after: life
+  requires: [copper]
+  needs: [people 30000000]
+
+- id: smelting
+  name: Smelting
+  icon: smelting
+  tab: metals
+  after: life
+  requires: [copper, charcoal]
+  needs: [people 30000000]
+
+- id: bronze
+  name: Bronze
+  icon: bronze
+  tab: metals
+  after: life
+  requires: [smelting]
+  needs: [people 50000000]
+
+- id: bellows
+  name: Bellows
+  icon: bellows
+  tab: metals
+  after: life
+  requires: [smelting]
+  needs: [people 60000000]
+
+- id: casting
+  name: Casting
+  icon: casting
+  tab: metals
+  after: life
+  requires: [bronze]
+  needs: [people 60000000]
+
+- id: mining
+  name: Mines
+  icon: mining
+  tab: metals
+  after: life
+  requires: [bronze]
+  needs: [people 60000000]
+
+- id: ironwork
+  name: Iron
+  icon: ironwork
+  tab: metals
+  after: life
+  requires: [bronze, bellows]
+  needs: [people 100000000]
+
+- id: forge
+  name: Blacksmiths
+  icon: forge
+  tab: metals
+  after: life
+  requires: [ironwork]
+  needs: [people 100000000]
+
+- id: wiredrawing
+  name: Wire
+  icon: wiredrawing
+  tab: metals
+  after: life
+  requires: [forge]
+  needs: [people 150000000]
+
+- id: horseshoes
+  name: Horseshoes
+  icon: horseshoes
+  tab: metals
+  after: life
+  requires: [forge, horses]
+  needs: [people 150000000]
+
+- id: steel
+  name: Steel
+  icon: steel
+  tab: metals
+  after: life
+  requires: [forge]
+  needs: [people 200000000]
+
+# ======== Book › Technosphere › Crafts and machines (chapter Hands) ========
+
+- id: kiln
+  name: Kilns
+  icon: kiln
+  tab: crafts
+  after: life
+  requires: [pottery]
+  needs: [people 20000000]
+
+- id: potterswheel
+  name: "Potter's Wheel"
+  icon: potterswheel
+  tab: crafts
+  after: life
+  requires: [pottery]
+  needs: [people 20000000]
+
+- id: plough
+  name: Plough
+  icon: plough
+  tab: crafts
+  after: life
+  requires: [farming, herding]
+  needs: [people 10000000]
+
+- id: lever
+  name: Lever
+  icon: lever
+  tab: crafts
+  after: life
+  requires: [flint, measuring]
+  needs: [people 50000000]
+
+- id: wheel
+  name: Wheel
+  icon: wheel
+  tab: crafts
+  after: life
+  requires: [potterswheel]
+  needs: [people 40000000]
+
+- id: glass
+  name: Glass
+  icon: glass
+  tab: crafts
+  after: life
+  requires: [kiln]
+  needs: [people 60000000]
+
+- id: pulley
+  name: Pulley
+  icon: pulley
+  tab: crafts
+  after: life
+  requires: [lever, rope]
+  needs: [people 80000000]
+
+- id: screw
+  name: Screw
+  icon: screw
+  tab: crafts
+  after: life
+  requires: [lever, geometry]
+  needs: [people 200000000]
+
+- id: horsecollar
+  name: Horse Collar
+  icon: horsecollar
+  tab: crafts
+  after: life
+  requires: [plough, horses]
+  needs: [people 200000000]
+
+- id: croprotation
+  name: Crop Rotation
+  icon: croprotation
+  tab: crafts
+  after: life
+  requires: [plough]
+  needs: [people 250000000]
+
+- id: cart
+  name: Carts
+  icon: cart
+  tab: crafts
+  after: life
+  requires: [wheel, herding]
+  needs: [people 50000000]
+
+- id: loom
+  name: Loom
+  icon: loom
+  tab: crafts
+  after: life
+  requires: [weaving]
+  needs: [people 20000000]
+
+- id: papyrus
+  name: Papyrus
+  icon: papyrus
+  tab: crafts
+  after: life
+  requires: [writing]
+  needs: [people 100000000]
+
+- id: chariot
+  name: Chariots
+  icon: chariot
+  tab: crafts
+  after: life
+  requires: [cart, horses, bronze]
+  needs: [people 100000000]
+
+- id: gears
+  name: Gears
+  icon: gears
+  tab: crafts
+  after: life
+  requires: [wheel, bronze]
+  needs: [people 150000000]
+
+- id: stirrups
+  name: Stirrups
+  icon: stirrups
+  tab: crafts
+  after: life
+  requires: [horses, bronze]
+  needs: [people 200000000]
+
+- id: spinningwheel
+  name: Spinning Wheel
+  icon: spinningwheel
+  tab: crafts
+  after: life
+  requires: [loom]
+  needs: [people 250000000]
+
+- id: paper
+  name: Paper
+  icon: paper
+  tab: crafts
+  after: life
+  requires: [papyrus]
+  needs: [people 150000000]
+
+- id: crane
+  name: Cranes
+  icon: crane
+  tab: crafts
+  after: life
+  requires: [pulley, gears]
+  needs: [people 200000000]
+
+- id: waterwheel
+  name: Water Wheel
+  icon: waterwheel
+  tab: crafts
+  after: life
+  requires: [gears, rivers]
+  needs: [people 200000000]
+
+- id: windmill
+  name: Windmill
+  icon: windmill
+  tab: crafts
+  after: life
+  requires: [gears, wind]
+  needs: [people 200000000]
+
+- id: locks
+  name: Locks and Keys
+  icon: locks
+  tab: crafts
+  after: life
+  requires: [ironwork, gears]
+  needs: [people 250000000]
+
+- id: gristmill
+  name: Grain Mill
+  icon: gristmill
+  tab: crafts
+  after: life
+  requires: [waterwheel]
+  needs: [people 200000000]
+
+- id: kites
+  name: Kites
+  icon: kites
+  tab: crafts
+  after: life
+  requires: [silk, paper]
+  needs: [people 200000000]
+
+- id: fireworks
+  name: Fireworks
+  icon: fireworks
+  tab: crafts
+  after: life
+  requires: [alchemy, paper]
+  needs: [people 300000000]
+
+# ======== Book › Technosphere › Building (chapter Hands) ========
+
+- id: firedbricks
+  name: Fired Bricks
+  icon: firedbricks
+  tab: building
+  after: life
+  requires: [kiln, mudbrick]
+  needs: [people 60000000]
+
+- id: tiles
+  name: Roof Tiles
+  icon: tiles
+  tab: building
+  after: life
+  requires: [kiln, houses]
+  needs: [people 100000000]
+
+- id: chimneys
+  name: Chimneys
+  icon: chimneys
+  tab: building
+  after: life
+  requires: [firedbricks]
+  needs: [people 250000000]
+
+- id: windows
+  name: Glass Windows
+  icon: windows
+  tab: building
+  after: life
+  requires: [glass, firedbricks]
+  needs: [people 250000000]
+
+- id: stonework
+  name: Dressed Stone
+  icon: stonework
+  tab: building
+  after: life
+  requires: [bronze, mudbrick]
+  needs: [people 60000000]
+
+- id: columns
+  name: Columns
+  icon: columns
+  tab: building
+  after: life
+  requires: [stonework]
+  needs: [people 100000000]
+
+- id: mortar
+  name: Mortar
+  icon: mortar
+  tab: building
+  after: life
+  requires: [kiln, stonework]
+  needs: [people 100000000]
+
+- id: pyramids
+  name: Pyramids
+  icon: pyramids
+  tab: building
+  after: life
+  requires: [stonework, geometry, kings]
+  needs: [people 200000000]
+
+- id: arches
+  name: Arches
+  icon: arches
+  tab: building
+  after: life
+  requires: [columns]
+  needs: [people 200000000]
+
+- id: concrete
+  name: Concrete
+  icon: concrete
+  tab: building
+  after: life
+  requires: [mortar, volcano]
+  needs: [people 200000000]
+
+- id: aqueducts
+  name: Aqueducts
+  icon: aqueducts
+  tab: building
+  after: life
+  requires: [arches, concrete]
+  needs: [people 200000000]
+
+- id: domes
+  name: Domes
+  icon: domes
+  tab: building
+  after: life
+  requires: [arches, concrete]
+  needs: [people 200000000]
+
+- id: bridges
+  name: Stone Bridges
+  icon: bridges
+  tab: building
+  after: life
+  requires: [arches, roads]
+  needs: [people 200000000]
+
+- id: plumbing
+  name: Plumbing
+  icon: plumbing
+  tab: building
+  after: life
+  requires: [aqueducts]
+  needs: [people 250000000]
+
+- id: castles
+  name: Castles
+  icon: castles
+  tab: building
+  after: life
+  requires: [walls, feudalism]
+  needs: [people 300000000]
+
+- id: cathedrals
+  name: Cathedrals
+  icon: cathedrals
+  tab: building
+  after: life
+  requires: [arches, glass, monasteries]
+  needs: [people 300000000]
+
+# ======== Book › Technosphere › Ships (chapter Hands) ========
+
+- id: sailboats
+  name: Sailboats
+  icon: sailboats
+  tab: ships
+  after: life
+  requires: [dugout, weaving]
+  needs: [people 50000000]
+
+- id: astrolabe
+  name: Astrolabe
+  icon: astrolabe
+  tab: ships
+  after: life
+  requires: [starlore, geometry]
+  needs: [people 250000000]
+
+- id: tar
+  name: Tar
+  icon: tar
+  tab: ships
+  after: life
+  requires: [charcoal, sailboats]
+  needs: [people 80000000]
+
+- id: galleys
+  name: Galleys
+  icon: galleys
+  tab: ships
+  after: life
+  requires: [sailboats]
+  needs: [people 100000000]
+
+- id: rudder
+  name: Rudder
+  icon: rudder
+  tab: ships
+  after: life
+  requires: [galleys]
+  needs: [people 200000000]
+
+- id: compass
+  name: Compass
+  icon: compassIcon
+  tab: ships
+  after: life
+  requires: [ironwork, magnet]
+  needs: [people 200000000]
+
+- id: canals
+  name: Canals
+  icon: canals
+  tab: ships
+  after: life
+  requires: [irrigation, waterwheel]
+  needs: [people 200000000]
+
+- id: caravels
+  name: Caravels
+  icon: caravels
+  tab: ships
+  after: life
+  requires: [rudder, compass, tar]
+  needs: [people 300000000]
+
+- id: galleons
+  name: Galleons
+  icon: galleons
+  tab: ships
+  after: life
+  requires: [caravels]
+  needs: [people 350000000]
+
+# ======== Book › Technosphere › Clocks and lenses (chapter Hands) ========
+
+- id: abacus
+  name: Abacus
+  icon: abacus
+  tab: instruments
+  after: life
+  requires: [arithmetic]
+  needs: [people 100000000]
+
+- id: lenses
+  name: Lenses
+  icon: lenses
+  tab: instruments
+  after: life
+  requires: [optics]
+  needs: [people 250000000]
+
+- id: spectacles
+  name: Spectacles
+  icon: spectacles
+  tab: instruments
+  after: life
+  requires: [lenses]
+  needs: [people 300000000]
+
+- id: telescope
+  name: Telescope
+  icon: telescope
+  tab: instruments
+  after: life
+  requires: [lenses]
+  needs: [people 300000000]
+
+- id: microscope
+  name: Microscope
+  icon: microscope
+  tab: instruments
+  after: life
+  requires: [lenses]
+  needs: [people 300000000]
+
+- id: sundial
+  name: Sundial
+  icon: sundial
+  tab: instruments
+  after: life
+  requires: [calendar, geometry]
+  needs: [people 150000000]
+
+- id: mechcalc
+  name: Calculating Machine
+  icon: mechcalc
+  tab: instruments
+  after: life
+  requires: [gears, arithmetic]
+  needs: [people 400000000]
+
+- id: waterclock
+  name: Water Clock
+  icon: waterclock
+  tab: instruments
+  after: life
+  requires: [sundial, pottery]
+  needs: [people 150000000]
+
+- id: movabletype
+  name: Movable Type
+  icon: movabletype
+  tab: instruments
+  after: life
+  requires: [casting, paper]
+  needs: [people 300000000]
+
+- id: mechclock
+  name: Mechanical Clock
+  icon: mechclock
+  tab: instruments
+  after: life
+  requires: [gears, waterclock]
+  needs: [people 300000000]
+
+- id: printing
+  name: Printing Press
+  icon: printing
+  tab: instruments
+  after: life
+  requires: [movabletype, screw]
+  needs: [people 300000000]
+
+- id: thermometer
+  name: Thermometer
+  icon: thermometer
+  tab: instruments
+  after: life
+  requires: [glass, alchemy]
+  needs: [people 350000000]
+
+- id: barometer
+  name: Barometer
+  icon: barometer
+  tab: instruments
+  after: life
+  requires: [thermometer]
+  needs: [people 350000000]
+
+- id: pendulum
+  name: Pendulum Clock
+  icon: pendulum
+  tab: instruments
+  after: life
+  requires: [mechclock]
+  needs: [people 400000000]
+
+# ======== Book › Technosphere › Coal and steam (chapter Smoke) ========
+
+- id: coal
+  name: Coal Mining
+  icon: coal
+  tab: steam
+  after: life
+  requires: [mining]
+  needs: [people 400000000]
+
+- id: coke
+  name: Coke
+  icon: coke
+  tab: steam
+  after: life
+  requires: [coal, kiln]
+  needs: [people 430000000]
+
+- id: spinningjenny
+  name: Spinning Jenny
+  icon: spinningjenny
+  tab: steam
+  after: life
+  requires: [spinningwheel, waterwheel]
+  needs: [people 490000000]
+
+- id: gaslight
+  name: Gas Lights
+  icon: gaslight
+  tab: steam
+  after: life
+  requires: [coke]
+  needs: [people 650000000]
+
+- id: steamengine
+  name: Steam Engine
+  icon: steamengine
+  tab: steam
+  after: life
+  requires: [coal, casting, barometer]
+  needs: [people 460000000]
+
+- id: powerloom
+  name: Power Loom
+  icon: powerloom
+  tab: steam
+  after: life
+  requires: [loom, steamengine]
+  needs: [people 520000000]
+
+- id: locomotive
+  name: Locomotive
+  icon: locomotive
+  tab: steam
+  after: life
+  requires: [steamengine]
+  needs: [people 580000000]
+
+- id: machinetools
+  name: Machine Tools
+  icon: machinetools
+  tab: steam
+  after: life
+  requires: [steamengine, screw]
+  needs: [people 680000000]
+
+- id: factories
+  name: Factories
+  icon: factories
+  tab: steam
+  after: life
+  requires: [steamengine, powerloom]
+  needs: [people 550000000]
+
+- id: railway
+  name: Railways
+  icon: railway
+  tab: steam
+  after: life
+  requires: [locomotive, bridges]
+  needs: [people 620000000]
+
+- id: interchangeable
+  name: Interchangeable Parts
+  icon: interchangeable
+  tab: steam
+  after: life
+  requires: [machinetools]
+  needs: [people 710000000]
+
+- id: sewingmachine
+  name: Sewing Machine
+  icon: sewingmachine
+  tab: steam
+  after: life
+  requires: [machinetools, boneneedle]
+  needs: [people 740000000]
+
+- id: bicycle
+  name: Bicycle
+  icon: bicycle
+  tab: steam
+  after: life
+  requires: [machinetools, rubber]
+  needs: [people 770000000]
+
+- id: assemblyline
+  name: Assembly Line
+  icon: assemblyline
+  tab: steam
+  after: life
+  requires: [interchangeable, electricmotor]
+  needs: [people 800000000]
+
+# ======== Book › Technosphere › Steel and alloys (chapter Smoke) ========
+
+- id: blastfurnace
+  name: Blast Furnace
+  icon: blastfurnace
+  tab: metals2
+  after: life
+  requires: [coke, steel]
+  needs: [people 500000000]
+
+- id: bessemer
+  name: Mass-Made Steel
+  icon: bessemer
+  tab: metals2
+  after: life
+  requires: [blastfurnace]
+  needs: [people 590000000]
+
+- id: girders
+  name: Steel Girders
+  icon: girders
+  tab: metals2
+  after: life
+  requires: [bessemer]
+  needs: [people 670000000]
+
+- id: cables
+  name: Steel Cables
+  icon: cables
+  tab: metals2
+  after: life
+  requires: [bessemer, wiredrawing]
+  needs: [people 760000000]
+
+- id: aluminium
+  name: Aluminium
+  icon: aluminium
+  tab: metals2
+  after: life
+  requires: [dynamo, periodictable]
+  needs: [people 840000000]
+
+- id: stainless
+  name: Stainless Steel
+  icon: stainless
+  tab: metals2
+  after: life
+  requires: [bessemer, periodictable]
+  needs: [people 930000000]
+
+- id: titanium
+  name: Titanium
+  icon: titanium
+  tab: metals2
+  after: life
+  requires: [aluminium]
+  needs: [people 1010000000]
+
+- id: superalloys
+  name: Superalloys
+  icon: superalloys
+  tab: metals2
+  after: life
+  requires: [titanium]
+  needs: [people 1100000000]
+
+# ======== Book › Technosphere › Cities of steel (chapter Smoke) ========
+
+- id: streetlights
+  name: Street Lights
+  icon: streetlights
+  tab: building2
+  after: life
+  requires: [gaslight]
+  needs: [people 600000000]
+
+- id: reinforced
+  name: Reinforced Concrete
+  icon: reinforced
+  tab: building2
+  after: life
+  requires: [concrete, bessemer]
+  needs: [people 830000000]
+
+- id: elevator
+  name: Elevator
+  icon: elevator
+  tab: building2
+  after: life
+  requires: [steamengine, cables]
+  needs: [people 680000000]
+
+- id: suspension
+  name: Suspension Bridges
+  icon: suspension
+  tab: building2
+  after: life
+  requires: [cables, bridges]
+  needs: [people 900000000]
+
+- id: dams
+  name: Dams
+  icon: dams
+  tab: building2
+  after: life
+  requires: [reinforced]
+  needs: [people 1130000000]
+
+- id: skyscrapers
+  name: Skyscrapers
+  icon: skyscrapers
+  tab: building2
+  after: life
+  requires: [girders, elevator]
+  needs: [people 750000000]
+
+- id: tunnels
+  name: Tunnels
+  icon: tunnels
+  tab: building2
+  after: life
+  requires: [dynamite, railway]
+  needs: [people 980000000]
+
+- id: subway
+  name: Underground Railway
+  icon: subway
+  tab: building2
+  after: life
+  requires: [railway, sewers]
+  needs: [people 1050000000]
+
+- id: airconditioning
+  name: Air Conditioning
+  icon: airconditioning
+  tab: building2
+  after: life
+  requires: [refrigerator]
+  needs: [people 1200000000]
+
+# ======== Book › Technosphere › Steamships (chapter Smoke) ========
+
+- id: sextant
+  name: Sextant
+  icon: sextant
+  tab: ships2
+  after: life
+  requires: [astrolabe, telescope]
+  needs: [people 400000000]
+
+- id: chronometer
+  name: Marine Chronometer
+  icon: chronometer
+  tab: ships2
+  after: life
+  requires: [pendulum, sextant]
+  needs: [people 490000000]
+
+- id: steamship
+  name: Steamships
+  icon: steamship
+  tab: ships2
+  after: life
+  requires: [steamengine, galleons]
+  needs: [people 580000000]
+
+- id: propeller
+  name: Propeller
+  icon: propeller
+  tab: ships2
+  after: life
+  requires: [steamship, screw]
+  needs: [people 670000000]
+
+- id: ironhull
+  name: Iron Hulls
+  icon: ironhull
+  tab: ships2
+  after: life
+  requires: [steamship, bessemer]
+  needs: [people 760000000]
+
+- id: tankers
+  name: Oil Tankers
+  icon: tankers
+  tab: ships2
+  after: life
+  requires: [ironhull, oilwells]
+  needs: [people 1020000000]
+
+- id: submarine
+  name: Submarine
+  icon: submarine
+  tab: ships2
+  after: life
+  requires: [ironhull, diesel]
+  needs: [people 840000000]
+
+- id: icebreakers
+  name: Icebreakers
+  icon: icebreakers
+  tab: ships2
+  after: life
+  requires: [ironhull, diesel]
+  needs: [people 1110000000]
+
+- id: trawlers
+  name: Trawlers
+  icon: trawlers
+  tab: ships2
+  after: life
+  requires: [diesel, ironhull]
+  needs: [people 1200000000]
+
+- id: sonar
+  name: Sonar
+  icon: sonar
+  tab: ships2
+  after: life
+  requires: [submarine, wireless]
+  needs: [people 930000000]
+
+# ======== Book › Technosphere › Chemistry (chapter Smoke) ========
+
+- id: acids
+  name: Acids
+  icon: acids
+  tab: chemistry
+  after: life
+  requires: [alchemy, glass]
+  needs: [people 500000000]
+
+- id: soap
+  name: Soap
+  icon: soap
+  tab: chemistry
+  after: life
+  requires: [acids]
+  needs: [people 550000000]
+
+- id: dyes
+  name: Synthetic Dyes
+  icon: dyes
+  tab: chemistry
+  after: life
+  requires: [coke, acids]
+  needs: [people 590000000]
+
+- id: dynamite
+  name: Dynamite
+  icon: dynamite
+  tab: chemistry
+  after: life
+  requires: [acids, mining]
+  needs: [people 640000000]
+
+- id: rubber
+  name: Rubber
+  icon: rubber
+  tab: chemistry
+  after: life
+  requires: [acids, voyages]
+  needs: [people 690000000]
+
+- id: fertilizer
+  name: Fertiliser
+  icon: fertilizer
+  tab: chemistry
+  after: life
+  requires: [acids, croprotation]
+  needs: [people 730000000]
+
+- id: electrolysis
+  name: Electrolysis
+  icon: electrolysis
+  tab: chemistry
+  after: life
+  requires: [battery, acids]
+  needs: [people 780000000]
+
+- id: plastics
+  name: Plastics
+  icon: plastics
+  tab: chemistry
+  after: life
+  requires: [refinery, acids]
+  needs: [people 870000000]
+
+- id: pesticides
+  name: Pesticides
+  icon: pesticides
+  tab: chemistry
+  after: life
+  requires: [acids, refinery]
+  needs: [people 970000000]
+
+- id: detergents
+  name: Detergents
+  icon: detergents
+  tab: chemistry
+  after: life
+  requires: [soap, refinery]
+  needs: [people 1010000000]
+
+- id: catalysts
+  name: Catalysts
+  icon: catalysts
+  tab: chemistry
+  after: life
+  requires: [periodictable, refinery]
+  needs: [people 1060000000]
+
+- id: nylon
+  name: Nylon
+  icon: nylon
+  tab: chemistry
+  after: life
+  requires: [plastics]
+  needs: [people 920000000]
+
+- id: silicon
+  name: Pure Silicon
+  icon: silicon
+  tab: chemistry
+  after: life
+  requires: [electrolysis, catalysts]
+  needs: [people 1110000000]
+
+- id: fibreglass
+  name: Fibreglass
+  icon: fibreglass
+  tab: chemistry
+  after: life
+  requires: [glass, plastics]
+  needs: [people 1150000000]
+
+- id: carbonfibre
+  name: Carbon Fibre
+  icon: carbonfibre
+  tab: chemistry
+  after: life
+  requires: [nylon]
+  needs: [people 1200000000]
+
+- id: ammonia
+  name: Ammonia from Air
+  icon: ammonia
+  tab: chemistry
+  after: life
+  requires: [fertilizer, thermodynamics]
+  needs: [people 830000000]
+
+# ======== Book › Technosphere › Electricity (chapter Smoke) ========
+
+- id: battery
+  name: Battery
+  icon: battery
+  tab: electricity
+  after: life
+  requires: [acids, lightning]
+  needs: [people 600000000]
+
+- id: electromagnet
+  name: Electromagnet
+  icon: electromagnet
+  tab: electricity
+  after: life
+  requires: [battery, compass]
+  needs: [people 630000000]
+
+- id: electricmotor
+  name: Electric Motor
+  icon: electricmotor
+  tab: electricity
+  after: life
+  requires: [electromagnet]
+  needs: [people 660000000]
+
+- id: dynamo
+  name: Dynamo
+  icon: dynamo
+  tab: electricity
+  after: life
+  requires: [electromagnet, steamengine]
+  needs: [people 690000000]
+
+- id: lightbulb
+  name: Light Bulb
+  icon: lightbulb
+  tab: electricity
+  after: life
+  requires: [dynamo, glass]
+  needs: [people 710000000]
+
+- id: powerstation
+  name: Power Station
+  icon: powerstation
+  tab: electricity
+  after: life
+  requires: [dynamo, coal]
+  needs: [people 740000000]
+
+- id: transformer
+  name: Transformer
+  icon: transformer
+  tab: electricity
+  after: life
+  requires: [electromagnet, dynamo]
+  needs: [people 770000000]
+
+- id: hydro
+  name: Hydro Power
+  icon: hydro
+  tab: electricity
+  after: life
+  requires: [dams, dynamo]
+  needs: [people 860000000]
+
+- id: washingmachine
+  name: Washing Machine
+  icon: washingmachine
+  tab: electricity
+  after: life
+  requires: [electricmotor, plumbing]
+  needs: [people 910000000]
+
+- id: ac
+  name: Alternating Current
+  icon: ac
+  tab: electricity
+  after: life
+  requires: [powerstation, transformer]
+  needs: [people 800000000]
+
+- id: vacuumtubes
+  name: Vacuum Tubes
+  icon: vacuumtubes
+  tab: electricity
+  after: life
+  requires: [lightbulb]
+  needs: [people 940000000]
+
+- id: neonsigns
+  name: Neon Signs
+  icon: neonsigns
+  tab: electricity
+  after: life
+  requires: [lightbulb]
+  needs: [people 970000000]
+
+- id: trams
+  name: Trams
+  icon: trams
+  tab: electricity
+  after: life
+  requires: [electricmotor, railway]
+  needs: [people 1000000000]
+
+- id: grid
+  name: Power Grid
+  icon: grid
+  tab: electricity
+  after: life
+  requires: [ac, cables]
+  needs: [people 830000000]
+
+- id: refrigerator
+  name: Refrigerator
+  icon: refrigerator
+  tab: electricity
+  after: life
+  requires: [electricmotor, thermodynamics]
+  needs: [people 890000000]
+
+# ======== Book › Technosphere › Oil and engines (chapter Smoke) ========
+
+- id: oilwells
+  name: Oil Wells
+  icon: oilwells
+  tab: oil
+  after: life
+  requires: [steamengine, mining]
+  needs: [people 600000000]
+
+- id: refinery
+  name: Refinery
+  icon: refinery
+  tab: oil
+  after: life
+  requires: [oilwells, acids]
+  needs: [people 640000000]
+
+- id: kerosene
+  name: Kerosene Lamps
+  icon: kerosene
+  tab: oil
+  after: life
+  requires: [refinery]
+  needs: [people 670000000]
+
+- id: asphalt
+  name: Asphalt
+  icon: asphalt
+  tab: oil
+  after: life
+  requires: [refinery]
+  needs: [people 710000000]
+
+- id: combustion
+  name: Combustion Engine
+  icon: combustion
+  tab: oil
+  after: life
+  requires: [refinery, machinetools]
+  needs: [people 740000000]
+
+- id: airships
+  name: Airships
+  icon: airships
+  tab: oil
+  after: life
+  requires: [aluminium, mH2]
+  needs: [people 1020000000]
+
+- id: diesel
+  name: Diesel Engine
+  icon: diesel
+  tab: oil
+  after: life
+  requires: [combustion]
+  needs: [people 780000000]
+
+- id: car
+  name: Motor Car
+  icon: car
+  tab: oil
+  after: life
+  requires: [combustion, rubber]
+  needs: [people 810000000]
+
+- id: chainsaw
+  name: Chainsaw
+  icon: chainsaw
+  tab: oil
+  after: life
+  requires: [combustion, steel]
+  needs: [people 850000000]
+
+- id: airplane
+  name: Aeroplane
+  icon: airplane
+  tab: oil
+  after: life
+  requires: [combustion, kites]
+  needs: [people 990000000]
+
+- id: tractor
+  name: Tractor
+  icon: tractor
+  tab: oil
+  after: life
+  requires: [diesel, plough]
+  needs: [people 880000000]
+
+- id: trucks
+  name: Trucks
+  icon: trucks
+  tab: oil
+  after: life
+  requires: [diesel, car]
+  needs: [people 920000000]
+
+- id: highways
+  name: Highways
+  icon: highways
+  tab: oil
+  after: life
+  requires: [car, asphalt, reinforced]
+  needs: [people 950000000]
+
+- id: helicopter
+  name: Helicopter
+  icon: helicopter
+  tab: oil
+  after: life
+  requires: [airplane]
+  needs: [people 1060000000]
+
+- id: jetengine
+  name: Jet Engine
+  icon: jetengine
+  tab: oil
+  after: life
+  requires: [airplane, thermodynamics]
+  needs: [people 1090000000]
+
+- id: greenrevolution
+  name: Green Revolution
+  icon: greenrevolution
+  tab: oil
+  after: life
+  requires: [tractor, ammonia, pesticides]
+  needs: [people 1200000000]
+
+- id: airliners
+  name: Airliners
+  icon: airliners
+  tab: oil
+  after: life
+  requires: [jetengine, radar]
+  needs: [people 1130000000]
+
+- id: airports
+  name: Airports
+  icon: airports
+  tab: oil
+  after: life
+  requires: [airliners]
+  needs: [people 1160000000]
+
+# ======== Book › Technosphere › Messages (chapter Smoke) ========
+
+- id: semaphore
+  name: Signal Towers
+  icon: semaphore
+  tab: messages
+  after: life
+  requires: [telescope, messengers]
+  needs: [people 500000000]
+
+- id: telegraph
+  name: Telegraph
+  icon: telegraph
+  tab: messages
+  after: life
+  requires: [battery, electromagnet]
+  needs: [people 570000000]
+
+- id: morse
+  name: Morse Code
+  icon: morse
+  tab: messages
+  after: life
+  requires: [telegraph]
+  needs: [people 630000000]
+
+- id: seacable
+  name: Undersea Cable
+  icon: seacable
+  tab: messages
+  after: life
+  requires: [telegraph, steamship, rubber]
+  needs: [people 700000000]
+
+- id: telephone
+  name: Telephone
+  icon: telephone
+  tab: messages
+  after: life
+  requires: [telegraph]
+  needs: [people 770000000]
+
+- id: phonograph
+  name: Phonograph
+  icon: phonograph
+  tab: messages
+  after: life
+  requires: [machinetools, telephone]
+  needs: [people 830000000]
+
+- id: tapes
+  name: Magnetic Tape
+  icon: tapes
+  tab: messages
+  after: life
+  requires: [phonograph, plastics]
+  needs: [people 1100000000]
+
+- id: wireless
+  name: Radio
+  icon: wireless
+  tab: messages
+  after: life
+  requires: [vacuumtubes, emtheory]
+  needs: [people 900000000]
+
+- id: television
+  name: Television
+  icon: television
+  tab: messages
+  after: life
+  requires: [wireless, cinema]
+  needs: [people 970000000]
+
+- id: radar
+  name: Radar
+  icon: radar
+  tab: messages
+  after: life
+  requires: [wireless]
+  needs: [people 1030000000]
+
+- id: transistor
+  name: Transistor
+  icon: transistor
+  tab: messages
+  after: life
+  requires: [silicon, quantum, vacuumtubes]
+  needs: [people 1170000000]
+
+- id: lasers
+  name: Lasers
+  icon: lasers
+  tab: messages
+  after: life
+  requires: [quantum]
+  needs: [people 1230000000]
+
+- id: fibreoptics
+  name: Fibre Optics
+  icon: fibreoptics
+  tab: messages
+  after: life
+  requires: [lasers, glass]
+  needs: [people 1300000000]
+
+- id: cellphones
+  name: Mobile Phones
+  icon: cellphones
+  tab: messages
+  after: life
+  requires: [microchip, wireless]
+  needs: [people 1370000000]
+
+- id: touchscreen
+  name: Touchscreens
+  icon: touchscreen
+  tab: messages
+  after: life
+  requires: [microchip]
+  needs: [people 1430000000]
+
+- id: smartphones
+  name: Smartphones
+  icon: smartphones
+  tab: messages
+  after: life
+  requires: [cellphones, web, touchscreen]
+  needs: [people 1500000000]
+
+# ======== Book › Technosphere › Computers (chapter Smoke) ========
+
+- id: binary
+  name: Binary
+  icon: binary
+  tab: computing
+  after: life
+  requires: [logic, mechcalc]
+  needs: [people 610000000]
+
+- id: boolean
+  name: Logic Gates
+  icon: boolean
+  tab: computing
+  after: life
+  requires: [binary, electromagnet]
+  needs: [people 670000000]
+
+- id: punchcards
+  name: Punch Cards
+  icon: punchcards
+  tab: computing
+  after: life
+  requires: [powerloom]
+  needs: [people 500000000]
+
+- id: analyticalengine
+  name: Analytical Engine
+  icon: analyticalengine
+  tab: computing
+  after: life
+  requires: [punchcards, mechcalc]
+  needs: [people 560000000]
+
+- id: computer
+  name: Computer
+  icon: computerIcon
+  tab: computing
+  after: life
+  requires: [vacuumtubes, boolean, analyticalengine]
+  needs: [people 720000000]
+
+- id: programming
+  name: Programming
+  icon: programming
+  tab: computing
+  after: life
+  requires: [computer]
+  needs: [people 780000000]
+
+- id: encryption
+  name: Encryption
+  icon: encryption
+  tab: computing
+  after: life
+  requires: [ciphers, computer]
+  needs: [people 830000000]
+
+- id: microchip
+  name: Microchip
+  icon: microchip
+  tab: computing
+  after: life
+  requires: [transistor]
+  needs: [people 890000000]
+
+- id: microprocessor
+  name: Microprocessor
+  icon: microprocessor
+  tab: computing
+  after: life
+  requires: [microchip, programming]
+  needs: [people 940000000]
+
+- id: internet
+  name: Internet
+  icon: internet
+  tab: computing
+  after: life
+  requires: [microchip, telephone, programming]
+  needs: [people 1110000000]
+
+- id: supercomputers
+  name: Supercomputers
+  icon: supercomputers
+  tab: computing
+  after: life
+  requires: [microprocessor]
+  needs: [people 1000000000]
+
+- id: pc
+  name: Home Computer
+  icon: pc
+  tab: computing
+  after: life
+  requires: [microprocessor]
+  needs: [people 1060000000]
+
+- id: email
+  name: Email
+  icon: email
+  tab: computing
+  after: life
+  requires: [internet]
+  needs: [people 1170000000]
+
+- id: opensource
+  name: Open Source
+  icon: opensource
+  tab: computing
+  after: life
+  requires: [programming, internet]
+  needs: [people 1330000000]
+
+- id: robots
+  name: Industrial Robots
+  icon: robots
+  tab: computing
+  after: life
+  requires: [microprocessor, assemblyline]
+  needs: [people 1440000000]
+
+- id: web
+  name: World Wide Web
+  icon: web
+  tab: computing
+  after: life
+  requires: [internet, pc]
+  needs: [people 1220000000]
+
+- id: printing3d
+  name: 3D Printing
+  icon: printing3d
+  tab: computing
+  after: life
+  requires: [robots, plastics]
+  needs: [people 1500000000]
+
+- id: searchengines
+  name: Search Engines
+  icon: searchengines
+  tab: computing
+  after: life
+  requires: [web]
+  needs: [people 1280000000]
+
+- id: cloud
+  name: Cloud Computing
+  icon: cloudIcon
+  tab: computing
+  after: life
+  requires: [web, supercomputers]
+  needs: [people 1390000000]
+
+# ======== Book › Technosphere › The atom (chapter Smoke) ========
+
+- id: carbondating
+  name: Carbon Dating
+  icon: carbondating
+  tab: atom
+  after: life
+  requires: [radioactivity, deeptime]
+  needs: [people 800000000]
+
+- id: fission
+  name: Splitting the Atom
+  icon: fission
+  tab: atom
+  after: life
+  requires: [atommodel]
+  needs: [people 860000000]
+
+- id: reactor
+  name: Nuclear Reactor
+  icon: reactor
+  tab: atom
+  after: life
+  requires: [fission]
+  needs: [people 910000000]
+
+- id: accelerators
+  name: Particle Accelerators
+  icon: accelerators
+  tab: atom
+  after: life
+  requires: [fission, transformer]
+  needs: [people 1080000000]
+
+- id: cryogenics
+  name: Liquid Air
+  icon: cryogenics
+  tab: atom
+  after: life
+  requires: [refrigerator]
+  needs: [people 1130000000]
+
+- id: atomicclock
+  name: Atomic Clock
+  icon: atomicclock
+  tab: atom
+  after: life
+  requires: [quantum, chronometer]
+  needs: [people 1240000000]
+
+- id: nuclearpower
+  name: Nuclear Power
+  icon: nuclearpower
+  tab: atom
+  after: life
+  requires: [reactor, grid]
+  needs: [people 970000000]
+
+- id: isotopes
+  name: Medical Isotopes
+  icon: isotopes
+  tab: atom
+  after: life
+  requires: [reactor, xrays]
+  needs: [people 1020000000]
+
+- id: superconductors
+  name: Superconductors
+  icon: superconductors
+  tab: atom
+  after: life
+  requires: [cryogenics, quantum]
+  needs: [people 1190000000]
+
+- id: fusionresearch
+  name: Fusion Research
+  icon: fusionresearch
+  tab: atom
+  after: life
+  requires: [accelerators, superconductors]
+  needs: [people 1300000000]
+
+# ======== Book › Technosphere › Smoke and waste (chapter Smoke) ========
+
+- id: smog
+  name: Smog
+  icon: smog
+  tab: smokewaste
+  after: life
+  requires: [factories, coal]
+  needs: [people 700000000]
+
+- id: acidrain
+  name: Acid Rain
+  icon: acidrain
+  tab: smokewaste
+  after: life
+  requires: [smog, acids]
+  needs: [people 770000000]
+
+- id: oilspills
+  name: Oil Spills
+  icon: oilspills
+  tab: smokewaste
+  after: life
+  requires: [tankers]
+  needs: [people 1170000000]
+
+- id: leadpetrol
+  name: Leaded Petrol
+  icon: leadpetrol
+  tab: smokewaste
+  after: life
+  requires: [car]
+  needs: [people 830000000]
+
+- id: clearcutting
+  name: Clear-Cutting
+  icon: clearcutting
+  tab: smokewaste
+  after: life
+  requires: [chainsaw]
+  needs: [people 970000000]
+
+- id: dustbowl
+  name: Dust Bowl
+  icon: dustbowl
+  tab: smokewaste
+  after: life
+  requires: [tractor]
+  needs: [people 900000000]
+
+- id: stripmining
+  name: Strip Mining
+  icon: stripmining
+  tab: smokewaste
+  after: life
+  requires: [dynamite, trucks]
+  needs: [people 1030000000]
+
+- id: overfishing
+  name: Overfishing
+  icon: overfishing
+  tab: smokewaste
+  after: life
+  requires: [trawlers]
+  needs: [people 1100000000]
+
+- id: extinctionwave
+  name: Extinction Wave
+  icon: extinctionwave
+  tab: smokewaste
+  after: life
+  requires: [ecology, clearcutting, overfishing]
+  needs: [people 1500000000]
+
+- id: landfills
+  name: Landfills
+  icon: landfills
+  tab: smokewaste
+  after: life
+  requires: [supermarkets, trucks]
+  needs: [people 1230000000]
+
+- id: ozonehole
+  name: Ozone Hole
+  icon: ozonehole
+  tab: smokewaste
+  after: life
+  requires: [refrigerator, keeling]
+  needs: [people 1430000000]
+
+- id: plasticwaste
+  name: Plastic Waste
+  icon: plasticwaste
+  tab: smokewaste
+  after: life
+  requires: [plastics, landfills]
+  needs: [people 1300000000]
+
+- id: microplastics
+  name: Microplastics
+  icon: microplastics
+  tab: smokewaste
+  after: life
+  requires: [plasticwaste, microscope]
+  needs: [people 1370000000]
+
+# ======== Book › Technosphere › Clean energy (chapter Repair) ========
+
+- id: geothermal
+  name: Geothermal Power
+  icon: geothermal
+  tab: cleanenergy
+  after: life
+  requires: [volcano, oilwells]
+  needs: [people 1630000000]
+
+- id: tidalpower
+  name: Tidal Power
+  icon: tidalpower
+  tab: cleanenergy
+  after: life
+  requires: [tides, dams]
+  needs: [people 1700000000]
+
+- id: bikelanes
+  name: Cycle Lanes
+  icon: bikelanes
+  tab: cleanenergy
+  after: life
+  requires: [bicycle]
+  needs: [people 2170000000]
+
+- id: windturbines
+  name: Wind Turbines
+  icon: windturbines
+  tab: cleanenergy
+  after: life
+  requires: [windmill, carbonfibre]
+  needs: [people 1570000000]
+
+- id: solarcells
+  name: Solar Cells
+  icon: solarcells
+  tab: cleanenergy
+  after: life
+  requires: [transistor]
+  needs: [people 1500000000]
+
+- id: led
+  name: LED Lights
+  icon: led
+  tab: cleanenergy
+  after: life
+  requires: [transistor, lightbulb]
+  needs: [people 1830000000]
+
+- id: lithium
+  name: Lithium Batteries
+  icon: lithium
+  tab: cleanenergy
+  after: life
+  requires: [battery, microchip]
+  needs: [people 1770000000]
+
+- id: heatpumps
+  name: Heat Pumps
+  icon: heatpumps
+  tab: cleanenergy
+  after: life
+  requires: [refrigerator, solarcells]
+  needs: [people 1970000000]
+
+- id: greenhydrogen
+  name: Green Hydrogen
+  icon: greenhydrogen
+  tab: cleanenergy
+  after: life
+  requires: [electrolysis, solarcells, windturbines]
+  needs: [people 2370000000]
+
+- id: electriccars
+  name: Electric Cars
+  icon: electriccars
+  tab: cleanenergy
+  after: life
+  requires: [lithium, car]
+  needs: [people 1900000000]
+
+- id: smartgrid
+  name: Smart Grid
+  icon: smartgrid
+  tab: cleanenergy
+  after: life
+  requires: [grid, internet]
+  needs: [people 2030000000]
+
+- id: passivehouses
+  name: Passive Houses
+  icon: passivehouses
+  tab: cleanenergy
+  after: life
+  requires: [heatpumps, windows]
+  needs: [people 2230000000]
+
+- id: electricplanes
+  name: Electric Planes
+  icon: electricplanes
+  tab: cleanenergy
+  after: life
+  requires: [lithium, airliners]
+  needs: [people 2430000000]
+
+- id: highspeedrail
+  name: High-Speed Rail
+  icon: highspeedrail
+  tab: cleanenergy
+  after: life
+  requires: [trams, smartgrid]
+  needs: [people 2100000000]
+
+- id: greenroofs
+  name: Green Roofs
+  icon: greenroofs
+  tab: cleanenergy
+  after: life
+  requires: [passivehouses]
+  needs: [people 2300000000]
+
+- id: fusionpower
+  name: Fusion Power
+  icon: fusionpower
+  tab: cleanenergy
+  after: life
+  requires: [fusionresearch, supercomputers]
+  needs: [people 2500000000]
+
+# ======== Book › Technosphere › Mending the planet (chapter Repair) ========
+
+- id: scrubbers
+  name: Smokestack Scrubbers
+  icon: scrubbers
+  tab: mending
+  after: life
+  requires: [acidrain]
+  needs: [people 1550000000]
+
+- id: catalytic
+  name: Catalytic Converter
+  icon: catalytic
+  tab: mending
+  after: life
+  requires: [catalysts, leadpetrol]
+  needs: [people 1600000000]
+
+- id: reforestation
+  name: Planting Forests
+  icon: reforestation
+  tab: mending
+  after: life
+  requires: [clearcutting]
+  needs: [people 1850000000]
+
+- id: cleanair
+  name: Clean Air
+  icon: cleanair
+  tab: mending
+  after: life
+  requires: [scrubbers, catalytic]
+  needs: [people 1650000000]
+
+- id: nationalparks
+  name: National Parks
+  icon: nationalparks
+  tab: mending
+  after: life
+  requires: [ecology]
+  needs: [people 1750000000]
+
+- id: organicfarming
+  name: Organic Farming
+  icon: organicfarming
+  tab: mending
+  after: life
+  requires: [pesticides, ecology]
+  needs: [people 2050000000]
+
+- id: marinereserves
+  name: Protected Seas
+  icon: marinereserves
+  tab: mending
+  after: life
+  requires: [overfishing, nationalparks]
+  needs: [people 1800000000]
+
+- id: rewilding
+  name: Rewilding
+  icon: rewilding
+  tab: mending
+  after: life
+  requires: [nationalparks, extinctionwave]
+  needs: [people 1900000000]
+
+- id: seedvault
+  name: Seed Vault
+  icon: seedvault
+  tab: mending
+  after: life
+  requires: [cryogenics, organicfarming]
+  needs: [people 2100000000]
+
+- id: recycling
+  name: Recycling
+  icon: recycling
+  tab: mending
+  after: life
+  requires: [landfills]
+  needs: [people 1500000000]
+
+- id: montreal
+  name: Ozone Treaty
+  icon: montreal
+  tab: mending
+  after: life
+  requires: [ozonehole, unitednations]
+  needs: [people 1700000000]
+
+- id: coralnurseries
+  name: Coral Gardens
+  icon: coralnurseries
+  tab: mending
+  after: life
+  requires: [marinereserves]
+  needs: [people 1950000000]
+
+- id: speciesrescue
+  name: Species Rescue
+  icon: speciesrescue
+  tab: mending
+  after: life
+  requires: [rewilding, genome]
+  needs: [people 2000000000]
+
+- id: verticalfarms
+  name: Vertical Farms
+  icon: verticalfarms
+  tab: mending
+  after: life
+  requires: [led, greenrevolution]
+  needs: [people 2150000000]
+
+- id: desalination
+  name: Desalination
+  icon: desalination
+  tab: mending
+  after: life
+  requires: [solarcells, cleanwater]
+  needs: [people 2250000000]
+
+- id: labmeat
+  name: Grown Meat
+  icon: labmeat
+  tab: mending
+  after: life
+  requires: [genetherapy, verticalfarms]
+  needs: [people 2200000000]
+
+- id: carboncapture
+  name: Carbon Capture
+  icon: carboncapture
+  tab: mending
+  after: life
+  requires: [climatemodels, catalysts]
+  needs: [people 2450000000]
+
+- id: parisagreement
+  name: Climate Treaty
+  icon: parisagreement
+  tab: mending
+  after: life
+  requires: [climatemodels, montreal]
+  needs: [people 2500000000]
+
+- id: repairable
+  name: Right to Repair
+  icon: repairable
+  tab: mending
+  after: life
+  requires: [recycling, opensource]
+  needs: [people 2350000000]
+
+- id: circulareconomy
+  name: Circular Economy
+  icon: circulareconomy
+  tab: mending
+  after: life
+  requires: [repairable]
+  needs: [people 2400000000]
+
+- id: citizenscience
+  name: Citizen Science
+  icon: citizenscience
+  tab: mending
+  after: life
+  requires: [socialmedia, ecology]
+  needs: [people 2300000000]
+
+# ======== Book › Technosphere › Rockets (chapter Skies) ========
+
+- id: liquidrocket
+  name: Liquid-Fuel Rocket
+  icon: liquidrocket
+  tab: rockets
+  after: life
+  requires: [fireworks, cryogenics]
+  needs: [people 1500000000]
+
+- id: multistage
+  name: Multistage Rockets
+  icon: multistage
+  tab: rockets
+  after: life
+  requires: [liquidrocket]
+  needs: [people 1560000000]
+
+- id: spaceport
+  name: Spaceport
+  icon: spaceport
+  tab: rockets
+  after: life
+  requires: [multistage]
+  needs: [people 1620000000]
+
+- id: satellite
+  name: First Satellite
+  icon: satellite
+  tab: rockets
+  after: life
+  requires: [multistage, wireless]
+  needs: [people 1680000000]
+
+- id: weathersats
+  name: Weather Satellites
+  icon: weathersats
+  tab: rockets
+  after: life
+  requires: [satellite, climatemodels]
+  needs: [people 1740000000]
+
+- id: satellitetv
+  name: Satellite TV
+  icon: satellitetv
+  tab: rockets
+  after: life
+  requires: [satellite, television]
+  needs: [people 1790000000]
+
+- id: gps
+  name: Satellite Navigation
+  icon: gps
+  tab: rockets
+  after: life
+  requires: [satellite, atomicclock]
+  needs: [people 1850000000]
+
+- id: spaceflight
+  name: A Person in Space
+  icon: spaceflight
+  tab: rockets
+  after: life
+  requires: [satellite]
+  needs: [people 1910000000]
+
+- id: probes
+  name: Space Probes
+  icon: probes
+  tab: rockets
+  after: life
+  requires: [satellite, microchip]
+  needs: [people 2320000000]
+
+- id: spacesuit
+  name: Spacesuits
+  icon: spacesuit
+  tab: rockets
+  after: life
+  requires: [spaceflight, nylon]
+  needs: [people 1970000000]
+
+- id: grandtour
+  name: Grand Tour
+  icon: grandtour
+  tab: rockets
+  after: life
+  requires: [probes]
+  needs: [people 2380000000]
+
+- id: cometlander
+  name: Comet Lander
+  icon: cometlander
+  tab: rockets
+  after: life
+  requires: [probes, famous]
+  needs: [people 2440000000]
+
+- id: sunprobe
+  name: Sun Probe
+  icon: sunprobe
+  tab: rockets
+  after: life
+  requires: [probes, solarwind]
+  needs: [people 2500000000]
+
+- id: spacewalk
+  name: Spacewalk
+  icon: spacewalk
+  tab: rockets
+  after: life
+  requires: [spacesuit]
+  needs: [people 2030000000]
+
+- id: docking
+  name: Docking
+  icon: docking
+  tab: rockets
+  after: life
+  requires: [spacewalk, computer]
+  needs: [people 2090000000]
+
+- id: moonlanding
+  name: Moon Landing
+  icon: moonlanding
+  tab: rockets
+  after: life
+  requires: [docking]
+  needs: [people 2150000000]
+
+- id: lunarrover
+  name: Moon Buggy
+  icon: lunarrover
+  tab: rockets
+  after: life
+  requires: [moonlanding]
+  needs: [people 2210000000]
+
+- id: earthrise
+  name: Earthrise
+  icon: earthrise
+  tab: rockets
+  after: life
+  requires: [moonlanding, photography]
+  needs: [people 2260000000]
+
+# ======== Book › Technosphere › Spacefaring (chapter Skies) ========
+
+- id: marsrover
+  name: Mars Rover
+  icon: marsrover
+  tab: spacefaring
+  after: life
+  requires: [probes, robots]
+  needs: [people 2640000000]
+
+- id: iondrive
+  name: Ion Drive
+  icon: iondrive
+  tab: spacefaring
+  after: life
+  requires: [probes, accelerators]
+  needs: [people 2690000000]
+
+- id: solarsail
+  name: Solar Sail
+  icon: solarsail
+  tab: spacefaring
+  after: life
+  requires: [probes, solarwind]
+  needs: [people 2720000000]
+
+- id: fusiondrive
+  name: Fusion Drive
+  icon: fusiondrive
+  tab: spacefaring
+  after: life
+  requires: [fusionpower, iondrive]
+  needs: [people 2940000000]
+
+- id: spacestation
+  name: Space Station
+  icon: spacestation
+  tab: spacefaring
+  after: life
+  requires: [docking]
+  needs: [people 2500000000]
+
+- id: shuttle
+  name: Space Shuttle
+  icon: shuttle
+  tab: spacefaring
+  after: life
+  requires: [docking, carbonfibre]
+  needs: [people 2560000000]
+
+- id: spacemedicine
+  name: Space Medicine
+  icon: spacemedicine
+  tab: spacefaring
+  after: life
+  requires: [spacestation]
+  needs: [people 2530000000]
+
+- id: spacetelescope
+  name: Space Telescope
+  icon: spacetelescope
+  tab: spacefaring
+  after: life
+  requires: [shuttle, telescope]
+  needs: [people 2580000000]
+
+- id: reusable
+  name: Reusable Rockets
+  icon: reusable
+  tab: spacefaring
+  after: life
+  requires: [shuttle, supercomputers]
+  needs: [people 2670000000]
+
+- id: exoplanets
+  name: Other Worlds
+  icon: exoplanets
+  tab: spacefaring
+  after: life
+  requires: [spacetelescope]
+  needs: [people 2610000000]
+
+- id: spacetourism
+  name: Space Tourism
+  icon: spacetourism
+  tab: spacefaring
+  after: life
+  requires: [reusable, tourism]
+  needs: [people 2750000000]
+
+- id: moonbase
+  name: Moon Base
+  icon: moonbase
+  tab: spacefaring
+  after: life
+  requires: [reusable, printing3d]
+  needs: [people 2780000000]
+
+- id: asteroidmining
+  name: Asteroid Mining
+  icon: asteroidmining
+  tab: spacefaring
+  after: life
+  requires: [moonbase, robots]
+  needs: [people 2810000000]
+
+- id: spacefarms
+  name: Space Farms
+  icon: spacefarms
+  tab: spacefaring
+  after: life
+  requires: [verticalfarms, moonbase]
+  needs: [people 2830000000]
+
+- id: marsbase
+  name: Mars Base
+  icon: marsbase
+  tab: spacefaring
+  after: life
+  requires: [moonbase, marsrover, spacefarms]
+  needs: [people 2860000000]
+
+- id: orbitalshipyard
+  name: Orbital Shipyard
+  icon: orbitalshipyard
+  tab: spacefaring
+  after: life
+  requires: [asteroidmining, spacestation]
+  needs: [people 2920000000]
+
+- id: terraforming
+  name: Terraforming
+  icon: terraforming
+  tab: spacefaring
+  after: life
+  requires: [marsbase, carboncapture]
+  needs: [people 2890000000]
+
+- id: spacehabitat
+  name: Space Habitat
+  icon: spacehabitat
+  tab: spacefaring
+  after: life
+  requires: [orbitalshipyard, spacefarms]
+  needs: [people 2970000000]
+
+- id: starship
+  name: Starship
+  icon: starship
+  tab: spacefaring
+  after: life
+  requires: [orbitalshipyard, fusiondrive, spacehabitat]
+  needs: [people 3000000000]
+
 # ======== Lab › Mathematics ========
 # Mathematics with the first people (2026-11-21), in the order it was found: tally marks on bone (Lebombo and
 # Ishango bones, about 40,000 and 20,000 years ago); measures of grain and land with the first farms; clay tokens

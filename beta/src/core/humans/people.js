@@ -4,7 +4,11 @@
 
 /** How many the first band of Homo erectus can grow to, and Homo sapiens, before any card. */
 const BASE = Object.freeze({ erectus: 1e5, sapiens: 1e6 });
-/** How much each card multiplies the food: a number, or more with the grazers to hunt and the green to gather. */
+/**
+ * How much each card multiplies the food: a number, or more with the grazers to hunt and the green to gather. From
+ * Irrigation on (the human era's 500 cards, 2026-12-01) farming and health cards carry the billions the later cards
+ * wait for: about 2 billion by the end of Hands, past 3 billion for the rockets.
+ */
 const FOOD = Object.freeze({
   fire: 2,
   cooking: 1.3,
@@ -17,7 +21,25 @@ const FOOD = Object.freeze({
   pottery: 1.2,
   villages: 2,
   houses: 1.5,
+  irrigation: 1.3,
+  plough: 1.3,
+  croprotation: 1.2,
+  rice: 1.2,
+  seeddrill: 1.1,
+  fertilizer: 1.3,
+  canning: 1.1,
+  cleanwater: 1.3,
+  vaccines: 1.2,
+  antibiotics: 1.2,
+  ammonia: 1.5,
+  tractor: 1.2,
+  greenrevolution: 1.5,
+  hybridcrops: 1.2,
+  verticalfarms: 1.2,
+  desalination: 1.2,
 });
+/** The most people the planet carries, whatever the cards. */
+const MOST = 1e10;
 /** How much more food each level of huts in the village brings. */
 const HUT_FOOD = 0.05;
 /** Growth per second while there is room: ten times as many in about four minutes. */
@@ -45,7 +67,7 @@ export const carrying = view => {
   const cards = Object.entries(FOOD).reduce((n, [id, k]) => (view.known.has(id) ? n * k : n), 1);
   const hunt = view.known.has('hunting') ? 1 + view.grazers : 1;
   const gather = view.known.has('gathering') ? 1 + 2 * view.green : 1;
-  return base * cards * hunt * gather * (1 + HUT_FOOD * (view.huts ?? 0));
+  return Math.min(MOST, base * cards * hunt * gather * (1 + HUT_FOOD * (view.huts ?? 0)));
 };
 
 /**

@@ -92,6 +92,42 @@ screens:
         sections:
           - { id: firstpeople, name: First people, chapter: hands }
           - { id: settling, name: Farming and villages, chapter: hands }
+          - { id: cities, name: Cities and writing, chapter: hands }
+          - { id: beliefs, name: Myths and thinkers, chapter: hands }
+          - { id: rule, name: Rule and law, chapter: hands }
+          - { id: trade, name: Trade and travel, chapter: hands }
+          - { id: healing, name: Healers, chapter: hands }
+          - { id: naturalphil, name: Natural philosophy, chapter: hands }
+          - { id: rights, name: Rights, chapter: smoke }
+          - { id: commerce, name: Trade of the world, chapter: smoke }
+          - { id: medicine, name: Medicine, chapter: smoke }
+          - { id: science, name: Science, chapter: smoke }
+          - { id: modern, name: Modern life, chapter: smoke }
+          - { id: food, name: Feeding billions, chapter: smoke }
+      # Tools and machines, from the first metals to the starship: the technosphere (2026-12-01).
+      - id: technosphere
+        name: Technosphere
+        sections:
+          - { id: metals, name: Metals, chapter: hands }
+          - { id: crafts, name: Crafts and machines, chapter: hands }
+          - { id: building, name: Building, chapter: hands }
+          - { id: ships, name: Ships, chapter: hands }
+          - { id: instruments, name: Clocks and lenses, chapter: hands }
+          - { id: steam, name: Coal and steam, chapter: smoke }
+          - { id: metals2, name: Steel and alloys, chapter: smoke }
+          - { id: building2, name: Cities of steel, chapter: smoke }
+          - { id: ships2, name: Steamships, chapter: smoke }
+          - { id: chemistry, name: Chemistry, chapter: smoke }
+          - { id: electricity, name: Electricity, chapter: smoke }
+          - { id: oil, name: Oil and engines, chapter: smoke }
+          - { id: messages, name: Messages, chapter: smoke }
+          - { id: computing, name: Computers, chapter: smoke }
+          - { id: atom, name: The atom, chapter: smoke }
+          - { id: smokewaste, name: Smoke and waste, chapter: smoke }
+          - { id: cleanenergy, name: Clean energy, chapter: repair }
+          - { id: mending, name: Mending the planet, chapter: repair }
+          - { id: rockets, name: Rockets, chapter: skies }
+          - { id: spacefaring, name: Spacefaring, chapter: skies }
 
       # What has been found alive on the squares of the close-up: plants on one page, animals on the other.
       - id: flora
