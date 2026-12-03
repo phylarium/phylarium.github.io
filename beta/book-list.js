@@ -108,3 +108,16 @@ const renderTab = (/** @type {string} */ tab, force = false) => {
   }
   updateTab(tab, root);
 };
+
+/** A tap on a card that can be developed: start it, or open its puzzle (an ultra's). */
+const choose = (/** @type {CardEntry} */ e) => {
+  const { item } = e;
+  if (e.kind !== 'research') return;
+  if (item.puzzle) return void (puzzleReady(item) && openPuzzle(item));
+  if (!canResearch(item)) return;
+  // oxlint-disable-next-line fp/no-mutating-methods -- the saved list of cards being developed, shared with the game
+  state.researching.push({ id: item.id, done: 0 });
+  buzz(10);
+  recalc();
+  renderCategory();
+};

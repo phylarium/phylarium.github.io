@@ -192,7 +192,7 @@ Scene.onCometTap((x, y) => {
   }
   const sym = state.cometAtom || cometAtom();
   cometImpact(sym);
-  discover(sym, x, y);
+  discover(sym);
   state.aerosols = Math.min(1, state.aerosols + COMET_DUST);
   state.comets++;
   findColor('orange', x, y);
