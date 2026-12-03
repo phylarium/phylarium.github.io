@@ -25,14 +25,15 @@ const tabKeys = {};
 // The section a research shows in: its tab, a poster or a page of the science book.
 const sectionOf = u => u.tab;
 
-// The next step: research that cannot be started yet, one step past what can (everything it requires is done or
-// is itself open). So an ultra shows only once its disaster does.
+// The next step, a padlock and ???: one step past what can be started (all it requires is done or open). A card
+// held back by anything else (an event, a story, a chapter) stays hidden, so an ultra shows only after its disaster.
 const researchNext = u =>
   !u.auto &&
-  !u.hidden &&
   !has(u.id) &&
   !researchVisible(u) &&
   tabReached(u.tab) &&
+  chainOpen({ ...u, requires: [] }) &&
+  cardReached(u) &&
   (u.requires || []).every(id => has(id) || researchVisible(RESEARCH_BY_ID[id]));
 
 // A page lists what is found on it (every research known), the research that can be started now, and the next
@@ -62,7 +63,7 @@ function renderTab(tab, force = false) {
       const li = document.createElement('li');
       li.className = 'item';
       li.innerHTML = `
-        <div class="icon">${spriteImg(e.item.icon)}</div>
+        <div class="icon">${spriteImg(e.kind === 'locked' ? 'lock' : e.item.icon)}</div>
         <div class="info"><div class="name"></div><div class="desc"></div><div class="meta"></div></div>
         <div class="side"><div class="count"></div><div class="cost"></div><div class="verb"></div></div>`;
       if (e.kind === 'research') li.addEventListener('click', () => choose(e));
@@ -107,13 +108,11 @@ function updateTab(tab, root) {
         q('.cost').textContent = '';
       }
     } else if (e.kind === 'locked') {
-      // The next step: switched off, with the research it still requires ahead of its other conditions.
-      li.className = `item locked${marks(item)}`;
-      q('.name').textContent = bookName(item);
+      // The next step: a padlock and ???, with the research it still requires.
+      li.setAttribute('class', `item locked${marks(item)}`);
+      q('.name').replaceChildren('???');
       q('.verb').replaceChildren('Develop');
-      const waits = (item.requires || []).filter(id => !has(id)).map(id => RESEARCH_BY_ID[id].name);
-      q('.meta').textContent = [...waits, needsText(item)].filter(Boolean).join(' · ');
-      q('.cost').textContent = '';
+      q('.meta').replaceChildren(requiresText(item));
     } else if (e.kind === 'discover') {
       li.setAttribute('class', 'item discover'); // found by doing something in the world, not by a tap here
       q('.name').replaceChildren(bookName(item));
@@ -901,9 +900,11 @@ function renderClimate(sec) {
 
 // The computer's login: the password is a hex color, guessed like Wordle. Each try is marked slot by slot, a
 // digit in its place, a digit in the password elsewhere, or not in it. Logging in finds green: the password is
-// pure green, #00ff00, and the terminal lights up in it.
+// pure green, #00ff00, and the terminal lights up in it. The keys are a num pad: letters on top and down the right.
 const LOGIN_CODE = '00ff00',
-  LOGIN_KEYS = '0123456789abcdef';
+  LOGIN_PAD = [...'abc', 'del', ...'789d456e123f0', 'enter'];
+const loginKey = (/** @type {string} */ k) =>
+  `<button class="login-key ${k.length > 1 ? k : ''}" data-key="${k}">${{ del: '←', enter: 'LOGIN' }[k] ?? k}</button>`;
 let loginTry = '',
   loginRows = /** @type {string[]} */ ([]);
 function loginMarks(guess) {
@@ -934,9 +935,7 @@ function renderLogin() {
       .join('')}</div>`;
   root.innerHTML = `<p class="login-text">PHYLARIUM OS<br>login: root</p>
     <div class="login-rows">${loginRows.map(g => row(g, loginMarks(g))).join('')}${row(loginTry, null)}</div>
-    <div class="login-keys">${[...LOGIN_KEYS].map(k => `<button class="login-key" data-key="${k}">${k}</button>`).join('')}
-      <button class="login-key del" data-key="del">←</button>
-      <button class="login-key enter" data-key="enter">LOGIN</button></div>`;
+    <div class="login-keys">${LOGIN_PAD.map(loginKey).join('')}</div>`;
   root.querySelectorAll('.login-key').forEach(b =>
     b.addEventListener('click', e => {
       const key = /** @type {HTMLElement} */ (b).dataset.key;

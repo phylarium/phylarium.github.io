@@ -705,7 +705,8 @@ body.in-menu #planet-bar,
 .item.affordable:active {
   transform: translate(2px, 2px);
 }
-.item.mystery {
+.item.mystery,
+.item.locked {
   opacity: 0.55;
 }
 .locked-by {
@@ -3137,12 +3138,12 @@ details.chapter.unknown > summary::before {
 }
 .login-keys {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 4px;
-  max-width: 320px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  max-width: 240px;
 }
 .login-key {
-  padding: 8px 0;
+  padding: 12px 0;
   font-family: var(--pixel-font);
   font-size: 12px;
   color: var(--text);
@@ -3151,10 +3152,13 @@ details.chapter.unknown > summary::before {
   border-radius: 4px;
 }
 .login-key.del {
+  font-size: 16px;
+}
+.login-key[data-key='0'],
+.login-key.enter {
   grid-column: span 2;
 }
 .login-key.enter {
-  grid-column: span 6;
   color: var(--accent);
 }
 /* The glass: the head and the panel share one dark pane with rounded corners. */

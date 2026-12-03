@@ -49,3 +49,9 @@ const needsText = item =>
       return k.now ? `${k.label(n[1])} (now ${k.show(k.now())})` : k.label(n[1]);
     })
     .join(' · ');
+
+/** What a locked card still requires, by name. @param {any} item */
+const requiresText = item => {
+  const waits = (item.requires || []).filter((/** @type {string} */ id) => !has(id));
+  return waits.length ? `Requires ${waits.map((/** @type {string} */ id) => RESEARCH_BY_ID[id]?.name).join(', ')}` : '';
+};
