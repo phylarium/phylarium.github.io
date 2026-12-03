@@ -66,3 +66,4 @@ const startUpdate = () => {
     });
 };
 updateEl('update-btn').addEventListener('click', startUpdate);
+updateEl('menu-update-btn').addEventListener('click', startUpdate); // the start menu's Update

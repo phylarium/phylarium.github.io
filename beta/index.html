@@ -105,15 +105,20 @@
 
     <div id="menu" class="hidden" role="dialog" aria-labelledby="menu-title">
       <canvas id="title-sky" class="title-sky" aria-hidden="true"></canvas>
-      <button id="title-screen" class="title-screen">
+      <div id="title-screen" class="title-screen">
         <h1 id="menu-title" class="title-word">Phylarium</h1>
-        <span class="title-tap">Tap to continue</span>
-      </button>
+        <nav class="title-menu">
+          <button id="play-btn" type="button">Play as guest</button>
+          <button id="signin-btn" type="button" data-mode="signin">Sign in</button>
+          <button id="signup-btn" type="button" data-mode="create">Create account</button>
+          <button id="you-btn" type="button" class="hidden"></button>
+          <button id="menu-update-btn" type="button">Update</button>
+        </nav>
+      </div>
       <div id="world-pick" class="world-pick hidden">
         <ul id="menu-worlds" class="world-grid"></ul>
       </div>
       <p id="menu-version" class="menu-version"></p>
-      <button id="account-btn" class="account-btn" type="button">Sign in</button>
       <div id="account" class="account hidden" role="dialog" aria-labelledby="account-title">
         <div class="account-box">
           <button class="account-close" type="button" aria-label="Close">✕</button>

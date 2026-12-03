@@ -1,6 +1,6 @@
 'use strict';
 
-// Signing in, on the start screen: a button at the top right opens a small panel. The player types an email, the
+// Signing in, on the start screen: Sign in and Create account open a small panel. The player types an email, the
 // accounts server (tools/accounts/server.mjs) mails a code and a link, and either one signs in; the first sign-in
 // makes the account. The session is kept on this device under one key for every channel. Keeping the worlds'
 // saves on the server comes next; for now an account only signs in and out.
@@ -12,7 +12,7 @@ const ACCOUNT_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
 const ACCOUNT_KEY = 'phylarium-account';
 
 /** @typedef {{ session: string, email: string }} Account */
-/** @typedef {{ step: 'email' | 'code' | 'in', email: string, note: string, busy: boolean }} AccountView */
+/** @typedef {{ step: 'email' | 'code' | 'in', mode: 'signin' | 'create', email: string, note: string, busy: boolean }} AccountView */
 
 /** The account this device is signed in to, if any. @returns {Account | null} */
 const accountNow = () => {
@@ -71,20 +71,27 @@ const accountHtml = v => {
         placeholder="123456" aria-label="Code">${note}
       <button type="submit" class="account-go" data-do="code"${off}>Sign in</button>
       <button type="button" class="account-back" data-do="again">Use another email</button>`;
-  return `<h2 id="account-title">Sign in</h2><p>Sign in or create an account with your email.</p>
+  const [title, what] =
+    v.mode === 'create'
+      ? ['Create account', "We'll email you a code to confirm it."]
+      : ['Sign in', "We'll email you a code."];
+  return `<h2 id="account-title">${title}</h2><p>${what}</p>
     <input class="account-input" name="email" type="email" autocomplete="email" value="${esc(v.email)}"
       placeholder="you@example.com" aria-label="Email">${note}
     <button type="submit" class="account-go" data-do="email"${off}>Send code</button>`;
 };
 
 // oxlint-disable-next-line fp/no-let -- the panel's step, changed by the player and the server's answers
-let accountView = /** @type {AccountView} */ ({ step: 'email', email: '', note: '', busy: false });
+let accountView = /** @type {AccountView} */ ({ step: 'email', mode: 'signin', email: '', note: '', busy: false });
 
-/** The button on the start screen and the panel, drawn for the account and step there are now. */
+/** The start menu's buttons and the panel, drawn for the account and step there are now. */
 const drawAccount = (/** @type {Partial<AccountView>} */ change = {}) => {
   const account = accountNow();
   accountView = { ...accountView, ...change, ...(account ? { step: 'in', email: account.email } : {}) };
-  $('#account-btn').replaceChildren(account ? `✓ ${account.email.split('@')[0]}` : 'Sign in');
+  $('#play-btn').replaceChildren(account ? 'Play' : 'Play as guest');
+  $('#you-btn').replaceChildren(account ? `✓ ${account.email.split('@')[0]}` : '');
+  ['#signin-btn', '#signup-btn'].map(b => $(b).classList.toggle('hidden', !!account));
+  $('#you-btn').classList.toggle('hidden', !account);
   const form = $('#account-form');
   form.replaceChildren();
   form.insertAdjacentHTML('afterbegin', accountHtml(accountView));
@@ -97,6 +104,7 @@ const keepSession = r => {
     // oxlint-disable-next-line fp/no-mutating-methods -- the session kept on the device, the one write of it
     store.set(ACCOUNT_KEY, JSON.stringify({ session: r.body.session, email: r.body.email }));
   drawAccount(r.status === 200 ? { note: '', busy: false } : { note: accountTrouble(r.status), busy: false });
+  $('#account').classList.toggle('hidden', r.status === 200); // signed in: back to the menu, which says so
 };
 
 /** What a press in the panel does. @param {string} what @param {FormData} data */
@@ -128,10 +136,12 @@ const finishLink = () => {
   askAccounts('POST', '/signin/finish', { token }).then(keepSession);
 };
 
-$('#account-btn').addEventListener('click', () => {
-  $('#account').classList.remove('hidden');
-  drawAccount({ note: '' });
-});
+['#signin-btn', '#signup-btn', '#you-btn'].map(b =>
+  $(b).addEventListener('click', () => {
+    $('#account').classList.remove('hidden');
+    drawAccount({ note: '', step: 'email', mode: $(b).getAttribute('data-mode') === 'create' ? 'create' : 'signin' });
+  }),
+);
 $('#account').addEventListener('click', (/** @type {MouseEvent} */ e) => {
   const t = /** @type {HTMLElement} */ (e.target);
   if (t.id === 'account' || t.closest('.account-close')) $('#account').classList.toggle('hidden', true);

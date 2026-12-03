@@ -1224,17 +1224,28 @@ h3 {
     transform: translateY(-6px);
   }
 }
-.title-tap {
-  font-family: var(--pixel-font);
-  font-size: 11px;
-  color: #fff;
-  text-shadow: 2px 2px 0 #1a3a70;
-  animation: blink 1.4s steps(2) infinite;
+/* The start menu's buttons under the title: Play, signing in, Update. */
+.title-menu {
+  display: grid;
+  gap: 12px;
+  width: min(260px, 100% - 32px);
 }
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
+.title-menu button {
+  padding: 14px 12px;
+  overflow: hidden;
+  font-family: var(--pixel-font);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+  background: rgba(8, 12, 40, 0.8);
+  border: 2px solid var(--line);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+}
+.title-menu #play-btn {
+  color: #1a1206;
+  background: var(--accent);
+  border-color: #5a2a00;
 }
 
 /* The footer of the start menu: the version, with "beta" on the beta. Taps pass through it to the title. */
@@ -1252,23 +1263,7 @@ h3 {
   pointer-events: none;
 }
 
-/* Signing in (account.js): a button at the top right of the start menu, and a panel over the menu. */
-.account-btn {
-  position: absolute;
-  top: calc(12px + env(safe-area-inset-top));
-  right: 12px;
-  z-index: 2;
-  max-width: 45vw;
-  overflow: hidden;
-  padding: 8px 12px;
-  font-family: var(--pixel-font);
-  font-size: 10px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--text);
-  background: rgba(8, 12, 40, 0.75);
-  border: 2px solid var(--line);
-}
+/* Signing in (account.js): a panel over the start menu. */
 .account {
   position: absolute;
   inset: 0;
@@ -1348,7 +1343,7 @@ h3 {
   position: absolute;
   inset: 0;
   overflow-y: auto;
-  padding: calc(60px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); /* under the sign-in button */
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
   background: rgba(8, 12, 40, 0.6);
   animation: appear 0.4s;
 }

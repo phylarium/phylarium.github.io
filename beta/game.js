@@ -1170,7 +1170,7 @@ function closeTitle() {
 
 // Wired at boot, once the DOM helpers exist.
 function setupMenu() {
-  $('#title-screen').addEventListener('click', closeTitle);
+  $('#play-btn').addEventListener('click', closeTitle);
 
   // A long press on a world shows its Delete button; a tap anywhere else hides it again.
   /** @type {number | undefined} */
