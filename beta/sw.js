@@ -107,6 +107,7 @@ const ASSETS = [
   `incarnate.js${V}`,
   `tile-zoom.js${V}`,
   `village-view.js${V}`,
+  `account.js${V}`,
   `main.js${V}`,
   `update.js${V}`,
   `data/book.yaml${V}`,

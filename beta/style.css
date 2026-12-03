@@ -1252,12 +1252,103 @@ h3 {
   pointer-events: none;
 }
 
+/* Signing in (account.js): a button at the top right of the start menu, and a panel over the menu. */
+.account-btn {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 2;
+  max-width: 45vw;
+  overflow: hidden;
+  padding: 8px 12px;
+  font-family: var(--pixel-font);
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+  background: rgba(8, 12, 40, 0.75);
+  border: 2px solid var(--line);
+}
+.account {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(4, 6, 20, 0.7);
+}
+.account-box {
+  position: relative;
+  width: min(340px, 100%);
+  padding: 20px 18px 18px;
+  color: var(--text);
+  background: #14122a;
+  border: 2px solid var(--line);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+}
+.account-form {
+  display: grid;
+  gap: 12px;
+}
+.account-form h2 {
+  margin: 0;
+  font-family: var(--pixel-font);
+  font-size: 13px;
+  font-weight: normal;
+  color: var(--accent);
+}
+.account-form p {
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.account-form .account-note {
+  color: var(--bad);
+}
+.account-input {
+  width: 100%;
+  padding: 10px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--text);
+  background: #0b0a1c;
+  border: 2px solid var(--line);
+}
+.account-go {
+  padding: 12px;
+  font-family: var(--pixel-font);
+  font-size: 11px;
+  color: #1a1206;
+  background: var(--accent);
+  border: 0;
+}
+.account-go:disabled {
+  opacity: 0.5;
+}
+.account-back {
+  padding: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+.account-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 6px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
 /* The worlds: square pictures, two to a row on a phone, newest first; the last square starts a new one. */
 .world-pick {
   position: absolute;
   inset: 0;
   overflow-y: auto;
-  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  padding: calc(60px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); /* under the sign-in button */
   background: rgba(8, 12, 40, 0.6);
   animation: appear 0.4s;
 }
