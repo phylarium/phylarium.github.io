@@ -245,9 +245,6 @@ function grantSeenColors() {
 let currentCat = 'book'; // the book, or what else is open behind a button (climate, lab, game)
 let bookOpen = false;
 
-// The book is one run of pages, swiped left and right (data/book.yaml `chapters`): each chapter's research pages
-// (what is found on them) and card collections, under the chapter's name. The other things behind buttons (the
-// computer, the lab, the settings) are the hidden subjects of book.yaml, as before.
 // The book and the lab are each one run of pages, swiped left and right (data/book.yaml `pages`): a page is one
 // sphere (Space, Atmosphere, Geosphere, Ocean, Life, Stories; Chemistry and Physics in the lab) with its research
 // sections (what is found on them) and its card collections stacked down it. The other things behind buttons (the
@@ -273,11 +270,10 @@ const NIGHT_POSTERS = new Set([
   ...DATA.collections.filter(c => c.section && c.night).map(c => c.section),
   ...BOOK_SECTIONS.filter(sec => sec.night).map(sec => sec.id),
 ]);
-// A page: its name at the top, then each of its sections as a part with its own heading.
+// A page: each of its sections (its name is the book's title while it is open) as a part with its own heading.
 function pageHtml(page) {
   return `
       <section class="poster-slide" data-page="${page.name}"><div class="poster page-notes"><div class="page-body">
-        <h3 class="page-title">${page.name}</h3>
         ${page.sections
           .map(
             sec => `<section class="section part${NIGHT_POSTERS.has(sec) ? ' night' : ''}" data-section="${sec}">
@@ -300,13 +296,15 @@ function buildTrack(cat) {
     const t = /** @type {HTMLElement} */ (e.target);
     if (t.classList.contains('poster-slide')) closeBook();
   });
-  // The page the book was left open at is remembered.
+  // The page open is the book's title, and the page the book was left open at is remembered.
   const track = /** @type {HTMLElement} */ (div.querySelector('.poster-track'));
   track.addEventListener('scroll', () => {
     const slides = [...track.querySelectorAll('.poster-slide:not(.hidden)')],
       k = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
     const slide = /** @type {HTMLElement | undefined} */ (slides[k]);
-    if (slide && bookOpen && currentCat === 'book' && cat === 'book') state.bookPage = slide.dataset.page || null;
+    if (!slide || !bookOpen || currentCat !== cat) return;
+    $('#book-title').replaceChildren(slide.getAttribute('data-page') ?? ''); // the page open names the book
+    if (cat === 'book') state.bookPage = slide.dataset.page || null;
   });
   $('#book').appendChild(div);
 }
@@ -457,6 +455,7 @@ function showPage(cat, name, smooth = false) {
     slides.findIndex(s => /** @type {HTMLElement} */ (s).dataset.page === page),
   );
   track.scrollTo({ left: k * track.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
+  $('#book-title').replaceChildren(slides[k]?.getAttribute('data-page') ?? '');
 }
 
 // The book covers the whole screen, so taps meant for the book never reach the planet.

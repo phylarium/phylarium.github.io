@@ -2393,16 +2393,6 @@ details.chapter.unknown > summary::before {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
-.page-title {
-  margin: 0 0 14px;
-  font-family: var(--body-font);
-  font-size: clamp(24px, 7vw, 34px);
-  font-weight: normal;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 3px;
-  color: inherit;
-}
 .part + .part {
   margin-top: 22px;
 }
@@ -2430,9 +2420,6 @@ details.chapter.unknown > summary::before {
   box-shadow:
     8px 8px 0 rgba(0, 0, 0, 0.55),
     0 14px 48px rgba(0, 0, 0, 0.8);
-}
-#cat-book .page-title {
-  color: var(--accent);
 }
 #cat-book .part-title {
   color: var(--muted);
