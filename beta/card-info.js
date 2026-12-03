@@ -34,3 +34,18 @@ const cardInfo = (c, it) => {
     .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
     .join('')}</dl>`;
 };
+
+/**
+ * What a card waits for, as a line of text (book.js): met conditions get a tick, unmet ones show where the planet
+ * is now.
+ * @param {{ needs?: [string, any][] }} item
+ */
+const needsText = item =>
+  (item.needs || [])
+    .map(n => {
+      const k = /** @type {any} */ (NEEDS)[n[0]];
+      if (needMet(n)) return `✓ ${k.label(n[1])}`;
+      if (k.progress) return `${k.label(n[1])} (now ${k.progress(n[1])})`;
+      return k.now ? `${k.label(n[1])} (now ${k.show(k.now())})` : k.label(n[1]);
+    })
+    .join(' · ');

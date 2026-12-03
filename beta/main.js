@@ -97,8 +97,8 @@ Scene.onZoneTap((zone, x, y) => {
 // Swiping the planet spins it. At full spin the planet throws off a blob of molten rock, the moon, and the
 // spin locks for good: days begin.
 function spinBy(amount) {
-  // The planet can be spun once Rotation is developed (Man in a Red Cloak).
-  if (state.spinLocked || inCinema() || !has('rotation')) return;
+  // The planet can be spun once Magma is developed; the first turn finds Rotation (Man in a Red Cloak).
+  if (state.spinLocked || inCinema() || !has('lava')) return;
   state.spin = Math.min(1, state.spin + amount * SPIN_PER_SCREEN);
   if (state.spin >= 1) {
     state.spinLocked = true;

@@ -36,28 +36,18 @@ const researchNext = u =>
   (u.requires || []).every(id => has(id) || researchVisible(RESEARCH_BY_ID[id]));
 
 // A page lists what is found on it (every research known), the research that can be started now, and the next
-// step after that: shown by name but switched off until what it requires is done (since 2026-11-13; from
-// 2026-11-10 a page showed no next step at all).
+// step after that: shown by name but switched off until what it requires is done.
 function tabEntries(tab) {
   const entries = [];
   const listed = RESEARCH;
   for (const u of listed) if (u.tab === tab && has(u.id)) entries.push({ kind: 'researched', item: u }); // every step stays
   for (const u of listed)
-    if (u.tab === tab && !has(u.id) && !u.auto && researchVisible(u)) entries.push({ kind: 'research', item: u });
+    // what can be developed now, and what is found by doing (`auto`: Discover, no tap)
+    if (u.tab === tab && !has(u.id) && !u.invisible && researchVisible(u))
+      entries.push({ kind: u.auto ? 'discover' : 'research', item: u });
   for (const u of listed) if (u.tab === tab && researchNext(u)) entries.push({ kind: 'locked', item: u, next: true });
   return entries;
 }
-
-// What a research waits for, as a line of text: met conditions get a tick, unmet ones show where the planet is now.
-const needsText = item =>
-  (item.needs || [])
-    .map(n => {
-      const k = NEEDS[n[0]];
-      if (needMet(n)) return `✓ ${k.label(n[1])}`;
-      if (k.progress) return `${k.label(n[1])} (now ${k.progress(n[1])})`;
-      return k.now ? `${k.label(n[1])} (now ${k.show(k.now())})` : k.label(n[1]);
-    })
-    .join(' · ');
 
 function renderTab(tab, force = false) {
   const root = $(`#${tab}`);
@@ -74,7 +64,7 @@ function renderTab(tab, force = false) {
       li.innerHTML = `
         <div class="icon">${spriteImg(e.item.icon)}</div>
         <div class="info"><div class="name"></div><div class="desc"></div><div class="meta"></div></div>
-        <div class="side"><div class="count"></div><div class="cost"></div></div>`;
+        <div class="side"><div class="count"></div><div class="cost"></div><div class="verb"></div></div>`;
       if (e.kind === 'research') li.addEventListener('click', () => choose(e));
       e.li = li;
       list.appendChild(li);
@@ -91,24 +81,24 @@ const bookName = u => (u.title ? `${u.title} ${u.name}` : u.name);
 const parentReady = s => pop(s.parent) >= 0.5 * Math.min(1, habitat(SPECIES_BY_ID[s.parent]));
 const opened = s => !s.research || has(s.research);
 
+// A card's marks for its kind: an ultra and a disaster card look different.
+const marks = item => `${item.ultra ? ' ultra' : ''}${item.disaster ? ' disaster' : ''}`;
 function updateTab(tab, root) {
   for (const e of root._entries || []) {
     const { item, li } = e,
       q = s => li.querySelector(s);
     if (e.kind === 'researched') {
       // What is found: its icon and name, nothing live (the computer has the figures).
-      li.className = `item researched${item.ultra ? ' ultra' : ''}${item.disaster ? ' disaster' : ''}`;
+      li.className = `item researched${marks(item)}`;
       q('.name').textContent = bookName(item);
       q('.cost').textContent = '';
     } else if (e.kind === 'research') {
       li.className =
-        'item' +
-        ((item.puzzle ? puzzleReady(item) : canResearch(item)) ? ' affordable' : '') +
-        (item.ultra ? ' ultra' : '') +
-        (item.disaster ? ' disaster' : '');
+        'item' + ((item.puzzle ? puzzleReady(item) : canResearch(item)) ? ' affordable' : '') + marks(item);
       const running = researchingNow(item.id),
         active = !!running;
-      q('.name').textContent = `${active ? 'Developing' : 'Develop'} ${bookName(item)}`;
+      q('.name').textContent = bookName(item);
+      q('.verb').replaceChildren(active ? '' : 'Develop');
       if (running) {
         q('.meta').innerHTML = `<div class="meter"><i style="width:${pct(running.done)}"></i></div>`;
         q('.cost').textContent = pct(running.done);
@@ -118,11 +108,16 @@ function updateTab(tab, root) {
       }
     } else if (e.kind === 'locked') {
       // The next step: switched off, with the research it still requires ahead of its other conditions.
-      li.className = `item locked${item.ultra ? ' ultra' : ''}${item.disaster ? ' disaster' : ''}`;
-      q('.name').textContent = `Develop ${bookName(item)}`;
+      li.className = `item locked${marks(item)}`;
+      q('.name').textContent = bookName(item);
+      q('.verb').replaceChildren('Develop');
       const waits = (item.requires || []).filter(id => !has(id)).map(id => RESEARCH_BY_ID[id].name);
       q('.meta').textContent = [...waits, needsText(item)].filter(Boolean).join(' · ');
       q('.cost').textContent = '';
+    } else if (e.kind === 'discover') {
+      li.setAttribute('class', 'item discover'); // found by doing something in the world, not by a tap here
+      q('.name').replaceChildren(bookName(item));
+      q('.verb').replaceChildren('Discover');
     }
   }
 }

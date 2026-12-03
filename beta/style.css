@@ -836,6 +836,22 @@ body.in-menu #planet-bar,
 .item .side {
   text-align: right;
 }
+/* What a card not yet found asks for, at its right: Develop (a tap), or Discover (found by doing). */
+.item .verb {
+  font-family: var(--pixel-font);
+  font-size: 9px;
+  color: var(--muted);
+}
+.item.affordable .verb {
+  color: var(--good);
+}
+.item.discover {
+  opacity: 0.8;
+  border-style: dashed;
+}
+.item.discover .verb {
+  color: var(--accent);
+}
 .item .count {
   font-family: var(--pixel-font);
   font-size: 16px;

@@ -5607,13 +5607,16 @@
   icon: magma
   tab: core
 
-# Developing Rotation opens the spin game: swipe the planet until the spin locks and the moon flies out. The spin
-# locking is the Fire chapter's gate for this story (chapters.yaml).
+# Found by doing: once Magma is developed the planet can be swiped, and the first turn finds Rotation (the spin
+# game: swipe until the spin locks and the moon flies out). The spin locking is the Fire chapter's gate for this
+# story (chapters.yaml).
 - id: rotation
   name: Rotation
   icon: rotation
   tab: core
   requires: [lava]
+  auto: true # found by swiping the planet round (the spin game, once Magma is developed)
+  needs: [spin 3]
 
 # The young Earth was molten through. Developing Crust starts the cooling: the surface sets into rock in about a
 # minute (COOL_S), and Cracks waits for it (`cooled 1`). Crust ends the Fire chapter.
