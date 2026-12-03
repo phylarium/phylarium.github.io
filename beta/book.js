@@ -15,9 +15,6 @@ const el = {
 
 const spriteImg = id => `<img class="sprite" src="${Sprites.icon(id)}" alt="">`;
 
-// Each tab is rebuilt only when its list of visible entries changes; otherwise only text updates.
-const tabKeys = {};
-
 // Research is done on the pages of the book: a research whose tab is a section
 // is a layer there, tapped to research, instead of a card in a tab's list. The few that stay in the science book
 // (the comets; the gases that thaw by themselves) fill in on a
@@ -25,101 +22,9 @@ const tabKeys = {};
 // The section a research shows in: its tab, a poster or a page of the science book.
 const sectionOf = u => u.tab;
 
-// The next step, a padlock and ???: one step past what can be started (all it requires is done or open). A card
-// held back by anything else (an event, a story, a chapter) stays hidden, so an ultra shows only after its disaster.
-const researchNext = u =>
-  !u.auto &&
-  !has(u.id) &&
-  !researchVisible(u) &&
-  tabReached(u.tab) &&
-  chainOpen({ ...u, requires: [] }) &&
-  cardReached(u) &&
-  (u.requires || []).every(id => has(id) || researchVisible(RESEARCH_BY_ID[id]));
-
-// A page lists what is found on it (every research known), the research that can be started now, and the next
-// step after that: shown by name but switched off until what it requires is done.
-function tabEntries(tab) {
-  const entries = [];
-  const listed = RESEARCH;
-  for (const u of listed) if (u.tab === tab && has(u.id)) entries.push({ kind: 'researched', item: u }); // every step stays
-  for (const u of listed)
-    // what can be developed now, and what is found by doing (`auto`: Discover, no tap)
-    if (u.tab === tab && !has(u.id) && !u.invisible && researchVisible(u))
-      entries.push({ kind: u.auto ? 'discover' : 'research', item: u });
-  for (const u of listed) if (u.tab === tab && researchNext(u)) entries.push({ kind: 'locked', item: u, next: true });
-  return entries;
-}
-
-function renderTab(tab, force = false) {
-  const root = $(`#${tab}`);
-  if (!root || tab === 'world' || tab === 'life') return;
-  const entries = tabEntries(tab);
-  const key = `${state.happened.length}|${has('volcano')}|${has('magnet')}|${state.eruptions > 0}|${state.spinLocked}|${entries.map(e => e.kind + e.item.id).join()}`;
-  if (force || tabKeys[tab] !== key) {
-    tabKeys[tab] = key;
-    root.innerHTML = '<ul class="list"></ul>';
-    const list = root.querySelector('.list');
-    for (const e of entries) {
-      const li = document.createElement('li');
-      li.className = 'item';
-      li.innerHTML = `
-        <div class="icon">${spriteImg(e.kind === 'locked' ? 'lock' : e.item.icon)}</div>
-        <div class="info"><div class="name"></div><div class="desc"></div><div class="meta"></div></div>
-        <div class="side"><div class="count"></div><div class="cost"></div><div class="verb"></div></div>`;
-      if (e.kind === 'research') li.addEventListener('click', () => choose(e));
-      e.li = li;
-      list.appendChild(li);
-    }
-    root._entries = entries;
-  }
-  updateTab(tab, root);
-}
-
-// A research node's name in the book, its title first when it has one: "Water H₂O".
-const bookName = u => (u.title ? `${u.title} ${u.name}` : u.name);
-
 // A parent is ready once it is established: half a full population, or half of what its home allows if smaller.
 const parentReady = s => pop(s.parent) >= 0.5 * Math.min(1, habitat(SPECIES_BY_ID[s.parent]));
 const opened = s => !s.research || has(s.research);
-
-// A card's marks for its kind: an ultra and a disaster card look different.
-const marks = item => `${item.ultra ? ' ultra' : ''}${item.disaster ? ' disaster' : ''}`;
-function updateTab(tab, root) {
-  for (const e of root._entries || []) {
-    const { item, li } = e,
-      q = s => li.querySelector(s);
-    if (e.kind === 'researched') {
-      // What is found: its icon and name, nothing live (the computer has the figures).
-      li.className = `item researched${marks(item)}`;
-      q('.name').textContent = bookName(item);
-      q('.cost').textContent = '';
-    } else if (e.kind === 'research') {
-      li.className =
-        'item' + ((item.puzzle ? puzzleReady(item) : canResearch(item)) ? ' affordable' : '') + marks(item);
-      const running = researchingNow(item.id),
-        active = !!running;
-      q('.name').textContent = bookName(item);
-      q('.verb').replaceChildren(active ? '' : 'Develop');
-      if (running) {
-        q('.meta').innerHTML = `<div class="meter"><i style="width:${pct(running.done)}"></i></div>`;
-        q('.cost').textContent = pct(running.done);
-      } else {
-        q('.meta').textContent = needsText(item);
-        q('.cost').textContent = '';
-      }
-    } else if (e.kind === 'locked') {
-      // The next step: a padlock and ???, with the research it still requires.
-      li.setAttribute('class', `item locked${marks(item)}`);
-      q('.name').replaceChildren('???');
-      q('.verb').replaceChildren('Develop');
-      q('.meta').replaceChildren(requiresText(item));
-    } else if (e.kind === 'discover') {
-      li.setAttribute('class', 'item discover'); // found by doing something in the world, not by a tap here
-      q('.name').replaceChildren(bookName(item));
-      q('.verb').replaceChildren('Discover');
-    }
-  }
-}
 
 /* ================= Researching and evolving ================= */
 
@@ -898,67 +803,6 @@ function renderClimate(sec) {
   }
 }
 
-// The computer's login: the password is a hex color, guessed like Wordle. Each try is marked slot by slot, a
-// digit in its place, a digit in the password elsewhere, or not in it. Logging in finds green: the password is
-// pure green, #00ff00, and the terminal lights up in it. The keys are a num pad: letters on top and down the right.
-const LOGIN_CODE = '00ff00',
-  LOGIN_PAD = [...'abc', 'del', ...'789d456e123f0', 'enter'];
-const loginKey = (/** @type {string} */ k) =>
-  `<button class="login-key ${k.length > 1 ? k : ''}" data-key="${k}">${{ del: '←', enter: 'LOGIN' }[k] ?? k}</button>`;
-let loginTry = '',
-  loginRows = /** @type {string[]} */ ([]);
-function loginMarks(guess) {
-  const marks = Array(6).fill('miss'),
-    left = [...LOGIN_CODE];
-  for (let k = 0; k < 6; k++)
-    if (guess[k] === LOGIN_CODE[k]) {
-      marks[k] = 'hit';
-      left[k] = '';
-    }
-  for (let k = 0; k < 6; k++) {
-    if (marks[k] === 'hit') continue;
-    const i = left.indexOf(guess[k]);
-    if (i >= 0) {
-      marks[k] = 'near';
-      left[i] = '';
-    }
-  }
-  return marks;
-}
-function renderLogin() {
-  const root = $('#login');
-  $('#cat-climate').classList.toggle('locked', !state.terminalIn);
-  if (state.terminalIn) return void (root.innerHTML = '');
-  const row = (guess, marks) =>
-    `<div class="login-row">#${[...Array(6).keys()]
-      .map(k => `<span class="login-slot ${marks ? marks[k] : ''}">${guess[k] || '_'}</span>`)
-      .join('')}</div>`;
-  root.innerHTML = `<p class="login-text">PHYLARIUM OS<br>login: root</p>
-    <div class="login-rows">${loginRows.map(g => row(g, loginMarks(g))).join('')}${row(loginTry, null)}</div>
-    <div class="login-keys">${LOGIN_PAD.map(loginKey).join('')}</div>`;
-  root.querySelectorAll('.login-key').forEach(b =>
-    b.addEventListener('click', e => {
-      const key = /** @type {HTMLElement} */ (b).dataset.key;
-      if (key === 'del') loginTry = loginTry.slice(0, -1);
-      else if (key === 'enter') {
-        if (loginTry.length < 6) return;
-        loginRows.push(loginTry);
-        if (loginTry === LOGIN_CODE) {
-          state.terminalIn = true;
-          loginTry = '';
-          loginRows = [];
-          findColor('green', e.clientX, e.clientY);
-          buzz([20, 40, 20]);
-          save();
-          renderCategory(true);
-          return;
-        }
-        loginTry = '';
-      } else if (loginTry.length < 6) loginTry += key;
-      renderLogin();
-    }),
-  );
-}
 // The terminal's status line, in its header: the date once there are days, the time played before that.
 function terminalStatus() {
   $('#book-time').textContent = state.spinLocked ? dateText(true) : fmtTime(state.time);
