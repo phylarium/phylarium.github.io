@@ -2161,7 +2161,7 @@ const Scene = (() => {
     crack: 10,
     ice: 20,
     meteorite: 15,
-    gem: 15,
+    gem: 1e9, // stays until found: no new earthquake comes while it waits (gems.js)
     treasure: 20,
   };
   let meteorT = 0;

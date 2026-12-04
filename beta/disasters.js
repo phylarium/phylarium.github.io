@@ -33,6 +33,7 @@ const disasterView = () => ({
   controls: Object.fromEntries(CONTROLS.map(card => [card.id, controlMult(card.id) ?? 1])),
   calm: perkMult('calm', 0.8),
   crowded: crowdedAnimal(),
+  gemWaiting: !!state.gemWaiting,
 });
 /** The animal that has filled its home the most (90% or more of a full population), if any. */
 function crowdedAnimal() {
@@ -67,10 +68,8 @@ const WORLD = {
   burst: strikes => {
     stormBurst = strikes;
   },
-  // The fault opens: gems glint in the crack for a while (gemTick in play.js).
-  gems: () => {
-    gemRush = GEM_RUSH_S;
-  },
+  // The fault opens: a gem waits in the crack until found (quakeGem in gems.js).
+  gems: () => quakeGem(),
   erupt: () => {
     erupt(-1, true);
   },

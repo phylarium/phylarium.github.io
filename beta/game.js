@@ -566,6 +566,7 @@ const freshState = () => ({
   rn: 0, // noble gases that change over time: helium and argon in ppm, radon in atoms per liter
   ash: 0, // ash from eruptions on the ice
   eruptions: 0,
+  gemWaiting: false, // an earthquake left a gem not found yet; no new quake comes until it is
   spent: 0, // volcanoes that erupted themselves empty or were closed by rain: mountains now
   gasTaps: 0, // gas clouds a tapped volcano has breathed out
   impact: false, // the asteroid that ended the dinosaurs has struck
@@ -577,8 +578,7 @@ const freshState = () => ({
   /** @type {{ a: number, alt: number, w: number, speed: number, rain: number, storm: boolean }[]} */
   cloudList: [], // the clouds in the sky: angle round the planet, height, width, speed, rains left, storm
   rains: 0, // rains tapped out of clouds
-  /** @type {{ u: number, v: number, fills: number, soup: number }[]} */
-  pools: [], // the tidal pools on the coast: texel, water left, soup struck into them
+  pools: /** @type {{ u: number, v: number, fills: number, soup: number }[]} */ ([]), // tidal pools: texel, water, soup
   poolsMade: 0, // tidal pools the tide has left so far
   soup: 0,
   evolving: /** @type {{ id: string, done: number } | null} */ (null), // the species evolving now

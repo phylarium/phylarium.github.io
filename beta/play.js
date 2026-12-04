@@ -338,7 +338,7 @@ Scene.onPlay((kind, x, y, band) => {
   }
   if (kind === 'band') return collect('bands', x, y, band);
   if (kind === 'meteorite') return collect('meteorites', x, y) || evolveReward(x, y);
-  if (kind === 'gem') return collect('gems', x, y) || evolveReward(x, y);
+  if (kind === 'gem') return findGem(x, y) || evolveReward(x, y);
   if (kind === 'treasure') return collect('rocks', x, y) || evolveReward(x, y);
   if (kind === 'crack') return crackTap(x, y);
   playHit(PLAY_OF[kind], x, y);
@@ -364,17 +364,6 @@ function bandTick(dt) {
     Scene.glimmer(id, g.where(), g.seconds);
     return;
   }
-}
-
-// Gems of the plates: once Gemstones is developed, gems glint a while where an earthquake split the ground. Volcanic
-// rocks: once Rocks is developed, now and then an eruption leaves one glinting (see erupt; its spot is `treasure`).
-// About two gems glint per earthquake, so the set takes a few quakes.
-const GEM_RUSH_S = 15;
-let gemRush = 0;
-function gemTick(dt) {
-  gemRush = Math.max(0, gemRush - dt);
-  if (gemRush > 0 && has('gemstone') && !setDone('gems') && Scene.spotCount('gem') === 0 && Math.random() < dt / 5)
-    Scene.spawnSpot('gem');
 }
 
 // The snowflake that grows at an air temperature (°C), from the Snowflakes collection's `temp` ranges.

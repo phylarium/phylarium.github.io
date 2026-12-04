@@ -24,6 +24,7 @@
  * @property {Readonly<Record<string, number>>} controls how hard each dial of the computer drives its disasters
  * @property {number} calm what the Calm boosts leave of the odds
  * @property {string | null} crowded the animal that has filled its home, the most crowded, if any
+ * @property {boolean} [gemWaiting] the gem the last earthquake left is still waiting to be found
  */
 /**
  * What a disaster does, as data. `spell`: it lasts for some seconds. `kill`: a share of every species of a kind
@@ -117,8 +118,10 @@ export const DISASTER_RULES = {
       },
     ],
   },
-  // The ground shakes, gems glint in the crack for a while, and a tsunami follows where there is a coast.
+  // The ground shakes, a gem is left in the crack, and a tsunami follows where there is a coast. No new
+  // earthquake comes while that gem waits to be found.
   earthquake: {
+    when: view => !view.gemWaiting,
     strike: (_view, random) => [
       { kind: 'show', what: 'shake', value: 2.5 },
       { kind: 'gems' },

@@ -5755,7 +5755,7 @@
   requires: [collision]
   needs: [land 35]
 
-# Once Gemstones is developed, an earthquake leaves gems to find in the opened ground (the Gems of the plates set,
+# Once Gemstones is developed, each earthquake leaves a gem to find in the opened ground (the Gems of the plates set,
 # which shows inside this card). A loose card on the plates page.
 - id: gemstone
   name: Gemstones

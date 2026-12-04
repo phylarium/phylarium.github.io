@@ -32,6 +32,7 @@ const GAME_SCRIPTS = [
   'humans.js',
   'village.js',
   'play.js',
+  'gems.js',
   'book-list.js',
   'book.js',
   'book-dots.js',

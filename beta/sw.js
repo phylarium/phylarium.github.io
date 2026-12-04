@@ -89,6 +89,7 @@ const ASSETS = [
   `humans.js${V}`,
   `village.js${V}`,
   `play.js${V}`,
+  `gems.js${V}`,
   `book-list.js${V}`,
   `book.js${V}`,
   `book-dots.js${V}`,

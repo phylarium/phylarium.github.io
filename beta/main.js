@@ -256,7 +256,6 @@ function resetSession() {
   Object.keys(hudShown).forEach(k => delete hudShown[k]);
   cometNight = -1;
   lastDisaster = -1e9;
-  gemRush = 0;
   stormBurst = 0;
   wasDry = false;
   splashQueue.length = 0;

@@ -81,7 +81,8 @@
     - { id: granite, name: Granite, sign: Deep, icon: rockGranite, color: '#f0a0d0', how: 'Magma that cooled slowly deep underground, so its crystals grew large enough to see. The continents are built on it.' }
     - { id: geode, name: Geode, sign: SiO₂, icon: trGeode, color: '#b07aff', how: 'A gas bubble in cooled lava, slowly lined with crystals by water seeping through. (SiO₂)' }
 
-# Once Gemstones is developed, an earthquake leaves gems glinting where the ground split open (gemTick in play.js);
+# Once Gemstones is developed, each earthquake leaves one gem where the ground split open; it stays until found,
+# and no earthquake comes while it waits (quakeGem in gems.js);
 # the set shows inside the Gemstones card. The fourteen are the user's list (2026-11-16).
 - id: gems
   name: Gemstones
