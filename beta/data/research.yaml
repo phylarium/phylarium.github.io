@@ -95,7 +95,6 @@
   icon: tilt
   tab: year
   requires: [moonphases]
-  needs: [days 30]
   dieOff: 0.5
 
 # The seasons, one by one around the year: a steady tilt gives each part of the planet its spring, summer,
@@ -106,20 +105,17 @@
   icon: seasonSpring
   tab: year
   requires: [tilt]
-  needs: [days 60]
 
 - id: summer
   name: Summer
   icon: seasonSummer
   tab: year
   requires: [spring]
-  needs: [days 90]
 
 - id: autumn
   name: Autumn
   icon: seasonAutumn
   tab: year
-  needs: [days 120]
   requires: [summer]
 
 - id: winter
@@ -127,7 +123,6 @@
   icon: seasonWinter
   tab: year
   requires: [autumn]
-  needs: [days 150]
 
 - id: eclipse
   name: Eclipse
@@ -144,8 +139,7 @@
   name: Minimoon
   icon: minimoon
   tab: moon
-  requires: [moonphases]
-  needs: [comets 20]
+  requires: [moonphases, cometsight]
 
 # ======== Space › Stars ========
 # A cow on the road (the Milky Way), the first story: stars twinkle in the dark, one at a time, and each tapped
@@ -247,14 +241,13 @@
   icon: alignment
   tab: wanderers
   requires: [wanderers]
-  needs: [planets 5]
 
 - id: rogue
   name: Rogue Planet
   icon: roguePlanet
   tab: wanderers
   requires: [alignment]
-  needs: [planets 9, night]
+  needs: [night]
 
 # The stars show their colors with Starlight (Star Colors, once between, was dropped on 2026-11-11).
 - id: nebulae
@@ -262,7 +255,7 @@
   icon: nebula
   tab: stars
   requires: [starsight]
-  needs: [signs 3, night]
+  needs: [night]
 
 
 - id: supernova
@@ -271,7 +264,7 @@
   tab: stars
   disaster: true
   requires: [nebulae]
-  needs: [signs 6, night]
+  needs: [night]
 
 - id: milkyway
   name: Milky Way
@@ -329,7 +322,7 @@
   icon: soil
   tab: meadow
   after: ozone
-  needs: [plants 1, done rivers]
+  needs: [evolved moss, done rivers]
   evolveMult: {ground: 2}
 
 # Rich Soil waits for a story of its own (the user, 2026-11-13: a home once there are biomes for new creatures); for
@@ -344,7 +337,7 @@
   evolveMult: {ground: 1.5}
   after: thaw
   requires: [supereruption]
-  needs: [set rocks, rains 10]
+  needs: [set rocks, done rain]
 
 - id: grass
   name: Grasslands
@@ -352,7 +345,7 @@
   tab: meadow
   after: ozone
   requires: [soil]
-  needs: [plants 2]
+  needs: [evolved fern]
   evolveMult: {ground: 1.5}
 
 - id: forests
@@ -361,18 +354,17 @@
   tab: meadow
   after: ozone
   requires: [grass]
-  needs: [plants 3]
   evolveMult: {ground: 1.5}
 
-# A forest under storms that never end: only the weather dial on high keeps that many storm clouds in the sky
-# (the pacing bot, which taps clouds, peaks at 3 or 4 on medium and 5 on high; 7 was never reached, 2026-11-18).
+# A forest under storms that never end: it waits for the weather dial's card and a warm planet. (It used to need
+# five storm clouds at once, which only the dial on high gave; counts like that were taken out on 2026-12-04.)
 - id: rainforest
   name: Rainforest
   icon: rainforest
   tab: meadow
   after: ozone
   requires: [forests, weather]
-  needs: [stormclouds 5, temp 18]
+  needs: [temp 18]
   evolveMult: {ground: 1.5}
 
 - id: wetlands
@@ -410,7 +402,7 @@
   tab: meadow
   after: ozone
   requires: [forests]
-  needs: [desert 10, plants 2]
+  needs: [desert 10]
 
 - id: drought
   name: Drought
@@ -473,7 +465,7 @@
   after: thaw
   disaster: true
   requires: [pools]
-  needs: [stormclouds 2, water 20]
+  needs: [done rain, water 20]
 
 - id: blooms
   name: Algal Blooms
@@ -5691,7 +5683,6 @@
   tab: volcanoes
   after: sunlit
   requires: [eruption]
-  needs: [eruptions 3]
 
 - id: supervolcano
   name: Supervolcanoes
@@ -5699,7 +5690,6 @@
   tab: volcanoes
   after: sunlit
   requires: [eruption]
-  needs: [eruptions 5]
   volcanoes: 15
   eruptionSize: 2.5
 
@@ -5710,7 +5700,6 @@
   after: sunlit
   disaster: true
   requires: [supervolcano]
-  needs: [eruptions 15]
 
 - id: plates
   name: Plate Tectonics
@@ -5785,7 +5774,6 @@
   after: life
   disaster: true
   requires: [volcanism]
-  needs: [eruptions 10]
 
 # Islands over a hot spot in the mantle, one after another as the plate slides: only the volcanism dial on high
 # pumps out CO₂ this fast (medium peaks at about 270 ppm/s).
@@ -5813,7 +5801,6 @@
   tab: volcanoes
   after: thaw
   requires: [hotsprings]
-  needs: [eruptions 5]
 
 # Where the air under a cloud is below freezing, it snows instead of rains. Snow piled on the peaks becomes glaciers.
 - id: snow
@@ -5822,7 +5809,6 @@
   tab: ice
   after: thaw
   requires: [rain]
-  needs: [rains 3]
 
 # A disaster on the snow branch, a chapter of The water cycle: once known, a snowstorm strikes now and then while
 # there is ice and a storm cloud. For a while every storm cloud snows and the land life dies back (its rule in
@@ -5934,7 +5920,6 @@
   tab: rivers
   after: thaw
   requires: [waterfall]
-  needs: [rains 30]
 
 - id: oxbow
   name: Oxbow Lakes
@@ -5942,7 +5927,6 @@
   tab: rivers
   after: thaw
   requires: [lakes]
-  needs: [flowing 3]
   evolveMult: {ground: 1.1}
 
 # ======== Atmosphere › Atmosphere ========
@@ -5998,10 +5982,10 @@
 # Research first, then the world: each card of the water cycle is developed by hand, and only then does the world do
 # what the card names. What the world has done so far (`needs`) opens the next card.
 #   Evaporation  a tap on the lit sun sends a ray onto the planet, and open water under it steams (the shine game)
-#   Clouds       after four rays: from then a ray's steam gathers into a cloud, and the sun makes clouds by itself
+#   Clouds       after the first ray: from then a ray's steam gathers into a cloud, and the sun makes clouds by itself
 #   Rain         once two clouds have met and made a storm cloud: from then a storm cloud rains, tapped or by itself
-#   Snow         after three rains: from then a storm cloud in freezing air snows
-#   Lightning    after three rains: from then every third tap on a storm cloud strikes, and storm clouds strike alone
+#   Snow         after Rain: from then a storm cloud in freezing air snows
+#   Lightning    after Rain: from then every third tap on a storm cloud strikes, and storm clouds strike alone
 - id: evap
   name: Evaporation
   icon: steam
@@ -6015,7 +5999,7 @@
   tab: water
   after: thaw
   requires: [evap]
-  needs: [rays 4]
+  needs: [rays 1]
 
 - id: rain
   name: Rain
@@ -6041,7 +6025,6 @@
   tab: storms
   after: thaw
   requires: [rain]
-  needs: [rains 3]
 
 - id: earthquake
   name: Earthquake
@@ -6102,7 +6085,6 @@
   after: storms
   disaster: true
   requires: [lightning]
-  needs: [strikes 10]
   lightning: 0.4
   boltMult: 2
 
@@ -6122,7 +6104,6 @@
   tab: storms
   after: storms
   requires: [thunderstorm]
-  needs: [strikes 30]
 
 - id: monsoon
   name: Monsoon
@@ -6148,7 +6129,6 @@
   after: life
   disaster: true
   requires: [cometsight]
-  needs: [comets 10]
 
 # Ten famous comets come in all, rare among the ordinary ones once Famous Comets is known. The last one brings
 # the Meteor Shower (the comet story itself was dropped on 2026-11-11: its chapters only counted the comets caught).

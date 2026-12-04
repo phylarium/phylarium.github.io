@@ -337,7 +337,7 @@ const MINIGAMES = {
   moonlit: { opens: 'moon', ready: () => has('moonphases') && state.moonBorn, need: 1, reward: evolveReward },
   comets: { won: () => state.comets > 0, try: () => has('starlight') }, // Comets can be researched there
   // The sun warms the open sea: once Evaporation is researched, a tap on the lit sun sends a ray at the water,
-  // which steams. The steam of the rays gathers into the first cloud (Clouds needs four rays).
+  // which steams. The steam of the rays gathers into the first cloud (Clouds needs the first ray).
   shine: { ready: () => has('evap') && has('ignition'), need: 1, reward: evolveReward },
   // Crack the sea ice: the thaw, the first ocean (the event `thaw`). It opens no story.
   ice: {
