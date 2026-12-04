@@ -74,6 +74,7 @@ const ASSETS = [
   'src/core/life/world.js',
   'src/core/planets/planets.js',
   'src/core/saves/steps.js',
+  'src/core/tree/reach.js',
   `src/app/legacy.js${V}`,
   `sky.js${V}`,
   `hurricane.js${V}`,
