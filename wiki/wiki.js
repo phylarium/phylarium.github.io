@@ -3,7 +3,7 @@
 // A read-only wiki of the game's content: one page per file in data/, with the sprites the game uses,
 // so missing or shared icons are easy to spot. Pages are picked by the URL hash: #research, #species/fish.
 
-const FILES = ['research', 'species', 'stories', 'disasters', 'atoms', 'laws', 'collections', 'book', 'sky'];
+const FILES = ['research', 'species', 'stories', 'disasters', 'atoms', 'collections', 'book', 'sky'];
 const PAGES = [
   {
     id: 'flow',
@@ -11,9 +11,14 @@ const PAGES = [
     file: 'stories.yaml + collections.yaml',
     about: 'How a story runs: minigame, chapters, disaster, ultra, collection.',
   },
-  { id: 'research', name: 'Research', file: 'research.yaml', about: 'The tech tree, by book tab.' },
+  { id: 'research', name: 'Developments', file: 'research.yaml', about: 'The tech tree, by book tab.' },
   { id: 'species', name: 'Species', file: 'species.yaml', about: 'The tree of life.' },
-  { id: 'stories', name: 'Stories', file: 'stories.yaml', about: 'Research chapters that end in a natural disaster.' },
+  {
+    id: 'stories',
+    name: 'Stories',
+    file: 'stories.yaml',
+    about: 'Chapters of developments that end in a natural disaster.',
+  },
   {
     id: 'disasters',
     name: 'Disasters',
@@ -21,12 +26,12 @@ const PAGES = [
     about: 'Natural disasters and how often they come back.',
   },
   { id: 'atoms', name: 'Atoms', file: 'atoms.yaml', about: 'The periodic table and what comets carry.' },
-  { id: 'laws', name: 'Laws', file: 'laws.yaml', about: 'Laws of nature (Physics).' },
   {
     id: 'collections',
     name: 'Collections',
     file: 'collections.yaml',
-    about: 'Everything the ultras open: bands, glowing gases, grasses, flowers, fish, lights, meteorites.',
+    about:
+      'The sets found in the world, each a card poster in the poster book: colors, bands, gases, comets, flowers, lights, meteorites, rocks, gems, snowflakes and more.',
   },
   { id: 'book', name: 'Book', file: 'book.yaml', about: 'Subjects, tabs and sections of the science book.' },
   { id: 'sky', name: 'Night sky', file: 'sky.yaml', about: 'Star signs and planets.' },
@@ -45,7 +50,6 @@ const NEED_TEXT = {
   eruptions: v => `${v} eruptions`,
   land: v => `${v}% land`,
   mountains: v => `${v}% mountains`,
-  minerals: v => `${v} minerals`,
   species: v => `${v} species alive`,
   desert: v => `${v}% desert`,
   plants: v => `${v} land plants`,
@@ -53,7 +57,6 @@ const NEED_TEXT = {
   oxygen: v => `${v}% oxygen`,
   planets: v => `${v} planets found`,
   signs: v => `${v} star signs found`,
-  matter: ([sym, n]) => `${n} ${sym} atoms`,
   done: id => link('research', id),
   atom: sym => `${esc(sym)} found`,
   evolved: id => link('species', id),
@@ -66,7 +69,6 @@ const EFFECTS = [
   'volcanoes',
   'eruptionSize',
   'lightning',
-  'minerals',
   'ch4',
   'cloudRate',
   'albedo',
@@ -76,7 +78,6 @@ const EFFECTS = [
   'boltMult',
   'weatherMult',
   'dieOff',
-  'landMult',
   'evolveMult',
 ];
 const ELEMENTS = (
@@ -129,9 +130,8 @@ function pageHome() {
     stories: DATA.stories.length,
     disasters: DATA.disasters.length,
     atoms: DATA.atoms.length,
-    laws: DATA.laws.length,
     collections: DATA.collections.reduce((n, c) => n + c.items.length, 0),
-    book: DATA.book.subjects.filter(s => !s.hidden).length,
+    book: bookPages().length,
     sky: DATA.sky.signs.length + DATA.sky.planets.length,
     sprites: Object.keys(SPRITES).length,
   };
@@ -142,13 +142,12 @@ function pageHome() {
     stories: 'stories',
     disasters: 'disasters',
     atoms: 'atoms',
-    laws: 'laws',
     collections: 'items',
     book: 'subjects',
     sky: 'signs and planets',
     sprites: 'sprites',
   };
-  const noIcon = [...DATA.disasters.filter(d => !byId(DATA.research, d.id)), ...DATA.laws, ...DATA.stories].length;
+  const noIcon = [...DATA.disasters.filter(d => !byId(DATA.research, d.id)), ...DATA.stories].length;
   const shared = Object.entries(iconUse).filter(([, u]) => u.length > 1);
   return `<h1>Phylarium Wiki</h1>
     <p class="lead">Everything in the game's data files, readable. Edit the YAML in <span class="file">data/</span> and this page follows. Start with <a href="#flow">Flow</a> for how a story runs from its minigame to its collection.</p>
@@ -157,20 +156,18 @@ function pageHome() {
       <span>${counts[p.id]} ${unit[p.id]}</span><span class="file">${p.file}</span><span>${p.about}</span></a>`,
     ).join('')}</div>
     <h2>Art to do</h2>
-    <p class="lead">${shared.length} sprites are shared by several entries (marked in red on cards). ${noIcon} disasters, laws and stories have no icon yet.</p>
+    <p class="lead">${shared.length} sprites are shared by several entries (marked in red on cards). ${noIcon} disasters and stories have no icon yet.</p>
     <div>${shared.map(([id, u]) => `<span class="tag warn">${esc(id)} × ${u.length}</span>`).join('')}</div>`;
 }
 
 function pageResearch() {
   const tabs = [];
-  for (const s of DATA.book.subjects)
-    for (const sec of s.sections || s.groups.flatMap(g => g.sections))
-      tabs.push([sec, `${s.name} › ${DATA.book.sections[sec]}`]);
+  for (const p of bookPages()) for (const sec of p.sections) tabs.push([sec.id, `${p.name} › ${sec.name}`]);
   const storyOf = id => DATA.stories.find(st => st.chapters.includes(id) || st.ultra === id);
   const unlocks = id =>
     DATA.research.filter(r => (r.requires || []).includes(id) || (r.needs || []).includes(`done ${id}`));
   return (
-    `<h1>Research</h1><p class="lead">${DATA.research.length} nodes. <span class="file">data/research.yaml</span></p>` +
+    `<h1>Developments</h1><p class="lead">${DATA.research.length} nodes. <span class="file">data/research.yaml</span></p>` +
     tabs
       .filter(([sec]) => DATA.research.some(r => r.tab === sec))
       .map(
@@ -209,7 +206,7 @@ function pageResearch() {
           ${fact('Time', r.auto ? 'none: appears by itself once its molecule is known' : r.puzzle ? 'none: gained by its puzzle' : `${r.days} ${r.days === 1 ? 'day' : 'days'}`)}
           ${fact('Puzzle', r.puzzle && esc(PUZZLE_NAMES[r.puzzle] || r.puzzle))}
           ${fact('Effects', effects.join(' · '))}
-          ${fact('Story', st && `<a href="#stories/${st.id}">${esc(st.name)}</a>${st.ultra === r.id ? ' · ultra-research, after the disaster' : ''}${st.disaster === r.id ? ` · natural disaster, the last chapter: researching it adds a chance that it strikes (<a href="#disasters/${r.id}">how</a>)` : ''}`)}
+          ${fact('Story', st && `<a href="#stories/${st.id}">${esc(st.name)}</a>${st.ultra === r.id ? ' · the ultra, after the disaster' : ''}${st.disaster === r.id ? ` · natural disaster, the last chapter: researching it adds a chance that it strikes (<a href="#disasters/${r.id}">how</a>)` : ''}`)}
           ${fact(
             'Unlocks species',
             DATA.species
@@ -253,7 +250,7 @@ function pageSpecies() {
         ${fact('Lives at', s.temp && `${s.temp[0]} to ${s.temp[1]} °C`)}
         ${fact('Homes', s.home && tags(s.home))}
         ${fact(
-          'Needs research',
+          'Needs developed',
           [s.research, ...(s.needs || []).filter(n => String(n).startsWith('done ')).map(n => String(n).split(' ')[1])]
             .filter(Boolean)
             .map(id => link('research', id))
@@ -278,7 +275,7 @@ function pageSpecies() {
 
 function pageStories() {
   return (
-    `<h1>Stories</h1><p class="lead">Each story opens with a minigame, then a chain of research ending in its natural disaster (a research node that adds a chance it strikes), then an ultra-research (gained by a puzzle) that makes facing it worth while. <span class="file">data/stories.yaml</span></p>` +
+    `<h1>Stories</h1><p class="lead">Each story opens with a minigame or a first development, then a chain of developments ending in its natural disaster (a node that adds a chance it strikes), then an ultra-research (gained by a puzzle) that makes facing it worth while. <span class="file">data/stories.yaml</span></p>` +
     DATA.stories
       .map(st => {
         const d = st.disaster && byId(DATA.disasters, st.disaster);
@@ -331,7 +328,7 @@ function pageAtoms() {
   const table = ELEMENTS.map((sym, k) => {
     const [r, c] = cell(k + 1),
       a = known.get(sym);
-    return `<div class="el${a ? ' in' : ''}${a?.comet ? ' comet' : ''}" style="grid-row:${r};grid-column:${c}" title="${sym}">${a ? `<a href="#atoms/${sym}" style="color:inherit">${sym}</a>` : k + 1}</div>`;
+    return `<div class="el${a ? ' in' : ''}" style="grid-row:${r};grid-column:${c}" title="${sym}">${a ? `<a href="#atoms/${sym}" style="color:inherit">${sym}</a>` : k + 1}</div>`;
   }).join('');
   return `<h1>Atoms</h1><p class="lead">${DATA.atoms.length} of 118 can be found. Green: found on the planet. Orange: carried by comets. <span class="file">data/atoms.yaml</span></p>
     <div class="ptable">${table}</div><div class="grid">${DATA.atoms
@@ -341,28 +338,15 @@ function pageAtoms() {
           a,
           `<div class="icon" style="font-family:var(--pixel-font);font-size:16px;color:var(--good)">${esc(a.id)}</div>`,
           `<p class="desc">${esc(a.how)}</p><ul class="facts">${fact('Atomic number', ELEMENTS.indexOf(a.id) + 1)}
-      ${fact('Comets', a.comet && `<span class="swatch" style="background:${a.comet.color}"></span> tail stripe, ${Math.round(a.comet.chance * 100)}% of comets`)}</ul>`,
+      </ul>`,
         ),
       )
       .join('')}</div>`;
 }
 
-function pageLaws() {
-  return `<h1>Laws of nature</h1><p class="lead"><span class="file">data/laws.yaml</span></p><div class="grid">${DATA.laws
-    .map(l =>
-      card(
-        'laws',
-        l,
-        `<div class="icon" style="font-family:var(--pixel-font);font-size:${l.sign.length > 3 ? 9 : 14}px;color:var(--accent)">${esc(l.sign)}</div>`,
-        `<p class="desc">${esc(l.how)}</p>`,
-      ),
-    )
-    .join('')}</div>`;
-}
-
 function pageCollections() {
   return (
-    `<h1>Collections</h1><p class="lead">Each opened by an ultra-research; a full set brings a big reward. <span class="file">data/collections.yaml</span></p>` +
+    `<h1>Collections</h1><p class="lead">Each set is a card poster in the poster book; some must be full before an ultra opens, others are an ultra's reward. <span class="file">data/collections.yaml</span></p>` +
     DATA.collections
       .map(
         c =>
@@ -381,21 +365,26 @@ function pageCollections() {
   );
 }
 
+// The book (data/book.yaml): screens, their pages, the pages' sections.
+const bookPages = () => DATA.book.screens.flatMap(sc => sc.pages.map(p => ({ ...p, screen: sc })));
 const sectionTags = list =>
-  list.length
-    ? list.map(sec => `<a href="#research" class="tag">${esc(DATA.book.sections[sec] || sec)}</a>`).join('')
-    : 'empty for now';
+  list.length ? list.map(sec => `<a href="#research" class="tag">${esc(sec.name)}</a>`).join('') : 'empty for now';
 
 function pageBook() {
-  return `<h1>Science book</h1><p class="lead">Tabs top to bottom, and the sections on each page. <span class="file">data/book.yaml</span></p><div class="grid">${DATA.book.subjects
-    .map(s =>
+  return `<h1>Book</h1><p class="lead">The pages behind the four buttons, in order, and the sections on each. <span class="file">data/book.yaml</span></p><div class="grid">${bookPages()
+    .map(p =>
       card(
         'book',
-        s,
-        `<div class="subject-tab" style="background:${s.color}">${SPRITES['subject' + s.name] ? `<img src="${Sprites.icon('subject' + s.name)}" alt="">` : ''}</div>`,
-        `<ul class="facts">${fact('Color', `<span class="swatch" style="background:${s.color}"></span> ${s.color}`)}
-      ${s.groups ? s.groups.map(g => fact(esc(g.name), sectionTags(g.sections))).join('') : fact('Sections', sectionTags(s.sections))}
-      ${fact('Hidden', s.hidden && 'yes, opened from the ⚙ button')}</ul>`,
+        p,
+        '',
+        `<ul class="facts">${fact('Behind', esc(p.screen.name))}
+      ${fact('Sections', sectionTags(p.sections))}
+      ${fact(
+        'Chapters',
+        [...new Set(p.sections.map(sec => sec.chapter).filter(Boolean))]
+          .map(id => esc(byId(DATA.chapters, id)?.name || id))
+          .join(', '),
+      )}</ul>`,
       ),
     )
     .join('')}</div>`;
@@ -439,7 +428,7 @@ function pageSky() {
         card(
           'sky',
           p,
-          `<div class="planet-dot"><i style="width:${(p.size || 1) * 8}px;height:${(p.size || 1) * 8}px;background:${p.color};opacity:${p.faint || 1}"></i></div>`,
+          `<div class="planet-dot" style="opacity:${p.faint || 1}">${planetPicture(p)}</div>`,
           `<ul class="facts">${fact('Color', `<span class="swatch" style="background:${p.color}"></span> ${p.color}`)}
       ${fact('Speed', `${p.speed} of the sky per day`)}${fact('Shows', p.twilight ? 'only at dusk and dawn' : p.rare ? `one night in ${p.rare}` : 'at night')}
       ${fact('Brightness', p.faint && `faint (${p.faint})`)}</ul>`,
@@ -449,10 +438,7 @@ function pageSky() {
 }
 
 function pageSprites() {
-  const users = id => [
-    ...(iconUse[id] || []),
-    ...DATA.book.subjects.filter(s => 'subject' + s.name === id).map(s => ['book', s.id]),
-  ];
+  const users = id => iconUse[id] || [];
   return `<h1>Sprites</h1><p class="lead">${Object.keys(SPRITES).length} pixel sprites in <span class="file">sprites.js</span>. The sun, moon, planet and comets are drawn in code.</p>
     <div class="grid">${Object.keys(SPRITES)
       .map(id => {
@@ -482,8 +468,6 @@ const MINIGAME_NAMES = {
   sunspots: 'Tap 3 sunspots',
   moon: 'Drag the moon across the sky',
   river: 'Trace a river to the sea',
-  plates: 'Push two plates together',
-  seeds: 'Plant 3 seeds',
 };
 const PUZZLE_NAMES = {
   galaxy: 'Tap where the sun sits in the galaxy: on the small spur, about halfway out',
@@ -511,7 +495,7 @@ function pageFlow() {
   const inStory = new Set(DATA.stories.flatMap(st => [...st.chapters, st.disaster, st.ultra]));
   const loose = DATA.research.filter(r => !inStory.has(r.id) && !r.hidden);
   const rewardGames = Object.keys(MINIGAME_NAMES).filter(g => !DATA.stories.some(st => st.minigame === g));
-  return `<h1>Flow</h1><p class="lead">Every story runs the same way: a <b>minigame</b> opens it, research <b>chapters</b> follow,
+  return `<h1>Flow</h1><p class="lead">Every story runs the same way: a <b>minigame</b> or a first development opens it, <b>chapters</b> follow,
     the last one is the story's natural <b>disaster</b> (researching it adds a chance that it strikes; Rainbow lowers that chance),
     and once it is researched the <b>ultra</b> appears. Solving the ultra's
     <b>puzzle</b> gains it: a sparkling card in the <b>Ultras</b> deck. Collections are separate: each opens with its first find, and its full set brings a big reward.</p>
@@ -527,7 +511,7 @@ function pageFlow() {
         <td>${c ? esc(c.name) : st.ultra === 'milkyway' ? 'the zodiac (Night sky)' : ''}</td><td>${c?.full ? esc(c.full) : st.ultra === 'milkyway' ? 'Hurricanes hit half as hard.' : ''}</td></tr>`;
       })
       .join('')}</tbody></table></div>
-    <h2>Reward games</h2><p class="lead">Minigames that open no story; after their first play they bring minerals now and then, or move the species evolving now along.</p>
+    <h2>Reward games</h2><p class="lead">Minigames that open no story; after their first play they move the species evolving now along.</p>
     <div>${rewardGames.map(g => `<span class="tag">${esc(MINIGAME_NAMES[g])}</span>`).join('')}</div>
     <h2>Outside the stories</h2><p class="lead">The shared toolbox the stories draw on: molecules, colors, the stars and more.</p>
     <div>${loose.map(r => `<a class="tag" href="#research/${r.id}">${esc(r.name)}</a>`).join('')}</div>`;
@@ -548,7 +532,6 @@ const RENDER = {
   stories: pageStories,
   disasters: pageDisasters,
   atoms: pageAtoms,
-  laws: pageLaws,
   collections: pageCollections,
   book: pageBook,
   sky: pageSky,

@@ -3,8 +3,8 @@
 // Release info, shared by the page and the service worker.
 // release.sh bumps VERSION; deploy.sh sets CHANNEL ('beta' or 'stable') and BUILD in the published copy.
 // BUILD changes with every deploy, so the service worker changes too and installed apps see the update.
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 /** @type {string} */
 const CHANNEL = 'stable';
 /** @type {string} */
-const BUILD = '5b740df2021a';
+const BUILD = '60b57c5efa98';

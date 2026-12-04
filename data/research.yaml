@@ -1,68 +1,72 @@
 # The research tree. The game loads this file; edit it and reload.
 #
-# Each node shows only its name and what it needs until researched, then a gauge (set in game.js, RESEARCH_CODE).
+# Each node shows only its name and what it needs until researched; once researched, its icon and name.
 # A node appears in its book tab once everything in `requires` is researched and its `after` event has happened.
 # It can be researched once every condition in `needs` holds; the player chooses when. Research takes `days`
-# game days, one node at a time.
+# a flat RESEARCH_S seconds (game.js). One node at a time to start with; each ultra gained adds a research slot.
 #
 # Fields:
 #   id, name      id is used in code and saves: never change a released id
+#   title         a longer name shown in the book before the name, e.g. a molecule's name before its formula
 #   icon          sprite name from sprites.js
-#   tab           book section it shows in (see book.yaml)
+#   tab           book section it shows in (see book.yaml); research done on a story's poster names that poster
 #   after         event that must have happened: sunlit, thaw, ocean, storms, life, cells, ozone, flight
 #   requires      research ids that must be done first (the chain inside a story)
 #   needs         conditions, each "kind value":
-#                   temp °C, sunAge billion years, spin %, days, air bar, water % open, clouds %, strikes,
-#                   eruptions, land %, mountains %, minerals, species, desert %, plants, comets, oxygen %,
-#                   planets, signs, matter ATOM COUNT (comet atoms), done RESEARCH_ID (link to another branch),
+#                   temp °C, sunAge billion years, spin %, ignition %, days, air bar, water % open, clouds %, strikes,
+#                   eruptions, land %, mountains %, species, desert %, plants, comets, oxygen %,
+#                   planets, signs, done RESEARCH_ID (link to another branch), set COLLECTION_ID (full set),
 #                   evolved SPECIES_ID, daytime (the sun in the sky), night, disaster DISASTER_ID (has struck),
-#                   atom SYMBOL (found). A node with matter or atom needs shows only once those atoms are found.
-#   days          research time in game days
+#                   atom SYMBOL (found), people (how many live). A node with atom needs shows only once those atoms
+#                   are found.
 #   hidden        true: left out of the game for now (never shows, never researched)
+#   invisible     true: a gate that lives in the tree but never shows in the book: an auto node without a tab,
+#                 gained without a word once its requires are done and its needs hold. The code asks has(id).
 #   disaster      true for a story's natural disaster: its last chapter. Researching it adds a chance that it strikes
 #   ultra         true for a story's ultra-research: its finale after the disaster, shown in a sparkling frame
 #   card          an ultra's card in the Ultras deck: a short real fact
 #   puzzle        puzzle that gains it instead of research time (PUZZLES in game.js)
-#   auto          true: no research; it shows as "?" until `requires` is done, then appears by itself. Its
-#                 `needs` then say when it works (a gas is set free from the ice once warm enough)
+#   auto          true: no research; it shows as "?" until `requires` is done and its `needs` hold, then
+#                 appears by itself. Nothing is discovered without being developed (the user, 2026-11-17), so only
+#                 three cards keep it: Visible light and Starlight, which come with the opening before there is a
+#                 book to develop in, and Ignition (an event card), and the invisible gates
+#   event         true for an event card: an auto node resolved by the player's own hands on things in the
+#                 world (Ignition: tapping the sun until it lights; Rotation: spinning the planet until it locks)
 #
-# What a node does once researched (a number here, or a function in RESEARCH_CODE):
+# What a node does once researched (a number here, or a function of the world in src/core/cards/behaviour.js):
 #   sun, volcanoes, eruptionSize, lightning       the highest among researched nodes wins
-#   minerals, ch4, cloudRate, albedo, iceShift    added up (per second, or share of sunlight, or °C)
-#   cloudMult, rainMult, boltMult, weatherMult, dieOff, landMult   multiplied together
+#   ch4, cloudRate, albedo, iceShift              added up (per second, or share of sunlight, or °C)
+#   cloudMult, rainMult, boltMult, weatherMult, dieOff   multiplied together
 #   evolveMult    how much faster species evolve, per domain: {ocean, ground, atmosphere} or {all}
-# Code-only parts (gauge, tick, climax) live in game.js under RESEARCH_CODE, by id.
+# Code-only parts (tick, climax) live in src/core/cards/behaviour.js, by id. A card needs no line there.
 
 # ======== Space › Sun ========
-# The sun brightens as it ages, as the real sun did (70% of today's light at birth).
+# The sun shines at full light from its ignition (Brighter Sun, which grew it from 70%, was dropped on 2026-11-11).
 
-- id: sun1
-  name: Sunlight
-  icon: sunYoung
-  tab: sun
-  after: sunlit
+# The sun is drawn in the sky, dark and tappable, from here on (an invisible node, so what gates it is in the
+# tree, not in the code).
+- id: sunshown
+  name: Sun in the sky
+  invisible: true
+  auto: true
   requires: [starlight]
-  needs: [sunAge 0.5]
-  days: 1
-  sun: 0.78
 
-- id: sun2
-  name: Brighter Sun
+- id: ignition
+  name: Ignition
   icon: sunicon
   tab: sun
-  after: sunlit
-  requires: [sun1]
-  needs: [sunAge 1.5]
-  days: 1
-  sun: 0.86
+  auto: true
+  event: true
+  requires: [sunshown]
+  needs: [ignition 100]
 
 - id: uv
   name: Ultraviolet
   icon: uv
   tab: sun
-  requires: [sun2]
+  after: sunlit
+  requires: [ignition]
   needs: [daytime]
-  days: 1
   evolveMult: {all: 1.25}
 
 - id: solarwind
@@ -71,76 +75,59 @@
   tab: sun
   requires: [uv]
   needs: [done magnet]
-  days: 2
-
-- id: aurora
-  name: Aurora
-  icon: aurora
-  tab: sun
-  ultra: true
-  card: 'Particles from the sun, steered by the magnetic field, make the air high above the poles glow.'
-  requires: [solarstorm]
-  puzzle: fieldlines
-  needs: [set glows, night]
-  days: 3
 
 # ======== Space › Moon ========
 # Story: The cheese in the night. The moon lights the night (once the sun lights it); the moon steadies the planet's
 # tilt, which brings seasons; life sets its clock by day, night, moon and season; small wobbles of the tilt bring ice ages.
 # The finale: an eclipse. (Predators, in Ocean › Ocean life, need Circadian Rhythm: hunting by night.)
+# Research first, then the world: the moon waxes and wanes as soon as the sun is lit, but only once Phases is
+# developed does a tap on it find the phase it shows (the Moon phases card set, the moonlit game).
 
-- id: moonlight
-  name: Moonlight
-  icon: moonlight
-  tab: moon
-  after: sunlit
-  requires: [starlight]
-  needs: [night]
-  days: 1
-
-# Phases: the moon waxes and wanes; from now on each tap on the moon finds the phase it shows.
 - id: moonphases
   name: Phases
   icon: moonlight
   tab: moon
-  requires: [moonlight]
-  needs: [night]
-  days: 0.5
-
-- id: circadian
-  name: Circadian Rhythm
-  icon: circadian
-  tab: moon
-  after: life
-  requires: [seasons]
-  needs: [evolved cyano]
-  days: 2
-
-- id: predators
-  name: Predators
-  icon: predator
-  tab: oceanlife
-  after: cells
-  requires: [circadian]
-  needs: [species 6, evolved fish]
-  days: 2
+  after: sunlit
+  requires: [starlight]
 
 - id: tilt
   name: Stable Tilt
   icon: tilt
-  tab: moon
+  tab: year
   requires: [moonphases]
   needs: [days 30]
-  days: 3
   dieOff: 0.5
 
-- id: seasons
-  name: Seasons
-  icon: seasons
-  tab: moon
+# The seasons, one by one around the year: a steady tilt gives each part of the planet its spring, summer,
+# autumn and winter. Each is a step on The year poster. Days 60, 90, 120, 150 (2026-11-20; were 60, 150, 240,
+# 330: the bot never reached Autumn or Winter in 90 minutes).
+- id: spring
+  name: Spring
+  icon: seasonSpring
+  tab: year
   requires: [tilt]
-  needs: [land 35]
-  days: 2
+  needs: [days 60]
+
+- id: summer
+  name: Summer
+  icon: seasonSummer
+  tab: year
+  requires: [spring]
+  needs: [days 90]
+
+- id: autumn
+  name: Autumn
+  icon: seasonAutumn
+  tab: year
+  needs: [days 120]
+  requires: [summer]
+
+- id: winter
+  name: Winter
+  icon: seasonWinter
+  tab: year
+  requires: [autumn]
+  needs: [days 150]
 
 - id: eclipse
   name: Eclipse
@@ -151,60 +138,140 @@
   puzzle: orbits
   requires: [iceage]
   needs: [set phases, daytime]
-  days: 3
+
+# A small rock caught for a while by the planet's pull, as Earth catches one now and then (2026-11-20).
+- id: minimoon
+  name: Minimoon
+  icon: minimoon
+  tab: moon
+  requires: [moonphases]
+  needs: [comets 20]
 
 # ======== Space › Stars ========
-# A cow on the road (the Milky Way), the first story: a lone twinkling star opens it. Visible light (id starlight,
-# in Physics › Electromagnetism) is its first chapter, then Starlight (id starsight): the stars come out. Star Signs starts the zodiac: one sign shows on some nights,
-# and finding all twelve opens the Milky Way. Comets lets comets come.
+# A cow on the road (the Milky Way), the first story: stars twinkle in the dark, one at a time, and each tapped
+# star stays lit; the fifth lights the sky (the twinkle minigame). Visible light (id starlight) is not researched:
+# it comes with that fifth star, as the story's first chapter, and the stars light up with it. Then Starlight
+# (id starsight), the story's first research. Star Signs (id starsigns) is researched after it and opens the
+# star signs (research again since 2026-11-13; they came with the spin alone from 2026-11-08): once it is done
+# and the planet spins, a sign shows the first night and then a new one on one night in five (book.js,
+# updateTonight); finding all twelve opens the Milky Way.
 
 - id: starlight
   name: Visible light
   icon: lightYellow
-  tab: light
-  days: 0.5
+  tab: stars
+  auto: true
+  needs: [won twinkle]
 
-# Visible light opens three: Starlight (the stars come out), Sunlight and Moonlight.
+# ======== Space › Spectrum ========
+# The six colors of visible light, each developed by hand (put back on 2026-11-17; from 2026-11-03 they were only
+# found). Research first, then the world: once a color is developed, a tap where nature shows it finds it (findColor
+# in book.js) and the world shows that color; until then it is drawn in grey. Where each shows: yellow, orange and
+# red on the burning sun (red also on the glowing young planet and a volcano, orange on a falling comet), blue in
+# air thick enough to scatter sunlight, violet in the glow of lightning, green by logging in to the computer.
+# Prism: the white light split into its colors. The Spectrum set (the six colors) is its add-on (2026-11-20).
+- id: prism
+  name: Prism
+  icon: prism
+  tab: spectrum
+  requires: [starlight]
+
+- id: colorRed
+  name: Red
+  icon: lightRed
+  tab: spectrum
+  requires: [prism]
+
+- id: colorOrange
+  name: Orange
+  icon: lightOrange
+  tab: spectrum
+  after: sunlit
+  requires: [prism]
+
+- id: colorYellow
+  name: Yellow
+  icon: lightYellow
+  tab: spectrum
+  after: sunlit
+  requires: [prism]
+
+- id: colorGreen
+  name: Green
+  icon: lightGreen
+  tab: spectrum
+  requires: [prism]
+
+- id: colorBlue
+  name: Blue
+  icon: lightBlue
+  tab: spectrum
+  requires: [prism]
+  needs: [air 0.5]
+
+- id: colorViolet
+  name: Violet
+  icon: lightViolet
+  tab: spectrum
+  requires: [prism]
+  needs: [strikes 1]
+
+# Visible light opens Starlight, Ignition (the sun lights) and Phases (the moon).
 - id: starsight
   name: Starlight
   icon: star
   tab: stars
+  needs: [won twinkle]
+  auto: true
   requires: [starlight]
-  needs: [night]
-  days: 0.5
 
-- id: starcolors
-  name: Star Colors
-  icon: starColors
+# Star Signs opens the star signs in the night sky (book.js, zodiacOpen).
+- id: starsigns
+  name: Star Signs
+  icon: constellation
   tab: stars
   requires: [starsight]
-  needs: [night]
-  days: 0.5
 
+# Planets opens the planets that wander among the stars (book.js, planetsOpen), in a section of its own on the
+# Space page (the found planets show inside the card, addons.js). The id is from its old name,
+# Wandering Stars; it was hidden and came by itself with the first planet until 2026-11-13.
+- id: wanderers
+  name: Planets
+  icon: wanderer
+  tab: wanderers
+  requires: [starsight]
+
+# The planets in a row on one side of the sun; a planet with no sun at all, passing in the dark (2026-11-20).
+- id: alignment
+  name: Planetary Alignment
+  icon: alignment
+  tab: wanderers
+  requires: [wanderers]
+  needs: [planets 5]
+
+- id: rogue
+  name: Rogue Planet
+  icon: roguePlanet
+  tab: wanderers
+  requires: [alignment]
+  needs: [planets 9, night]
+
+# The stars show their colors with Starlight (Star Colors, once between, was dropped on 2026-11-11).
 - id: nebulae
   name: Nebulae
   icon: nebula
   tab: stars
-  requires: [starcolors]
-  needs: [night]
-  days: 0.5
+  requires: [starsight]
+  needs: [signs 3, night]
 
-- id: starsigns
-  name: Star Signs
-  icon: star
-  tab: stars
-  requires: [nebulae]
-  needs: [night]
-  days: 0.5
 
 - id: supernova
   name: Supernova
   icon: supernova
   tab: stars
   disaster: true
-  requires: [starsigns]
-  needs: [night]
-  days: 0.5
+  requires: [nebulae]
+  needs: [signs 6, night]
 
 - id: milkyway
   name: Milky Way
@@ -215,73 +282,42 @@
   puzzle: galaxy
   requires: [supernova]
   needs: [signs 12, night]
-  days: 1
 
+# Comets grows from Visible light alone (cut from Crust and Rotation 2026-11-13, so the space story stands on its
+# own); from then on comets come by themselves, one a night, for good (main.js, cometTick). Each carries one chemical (atoms.yaml `comet`): its tail shows the
+# color, and the atom is found when it crashes. The comets bring the water (the basins fill from the first one
+# caught) and the molecules that start the air.
 - id: cometsight
   name: Comets
   icon: comet
   tab: comets
   requires: [starlight]
-  needs: [days 3]
-  days: 1
 
-# Eclipse now opens the planets; worlds that researched Wandering Stars keep them.
-- id: wanderers
-  name: Wandering Stars
-  icon: wanderer
-  tab: stars
-  hidden: true
-  requires: [starlight]
-  needs: [night]
-  days: 2
-
-# ======== Space › Comets ========
-# Visitors from space: the finale.
-
-- id: cometpaths
-  name: Comet Paths
-  icon: cometpath
+# Famous comets: once researched, now and then a comet is one of the famous ten (collections.yaml), glittering
+# so it stands out; a caught one is found as its card. They are rare, so the set takes a while.
+- id: famous
+  name: Famous Comets
+  icon: famous
   tab: comets
-  needs: [comets 5]
-  days: 2
+  requires: [cometsight]
 
-- id: orbits
-  name: Orbits
-  icon: orbit
+# Craters: from here on a comet's impact digs a bowl in the ground, a hollow that water fills later: the sea as
+# the basins fill, or a lake when a river reaches it.
+- id: craters
+  name: Craters
+  icon: crater
   tab: comets
-  requires: [cometpaths]
-  needs: [comets 10]
-  days: 3
-
-- id: asteroids
-  name: Asteroid Belt
-  icon: asteroid
-  tab: comets
-  requires: [orbits]
-  needs: [comets 20]
-  days: 3
-
-- id: meteors
-  name: Meteor Shower
-  icon: meteors
-  tab: comets
-  ultra: true
-  card: 'Dust left by a comet burns up as the planet crosses its trail: shooting stars.'
-  puzzle: radiant
-  requires: [asteroid]
-  needs: [set comets, night]
-  days: 3
+  requires: [cometsight]
 
 # ======== Ocean › Ocean life ========
 
 - id: shallows
   name: Shallow Seas
   icon: shallows
-  tab: oceanlife
-  after: cells
+  tab: sea
+  after: thaw
   requires: [collision]
-  needs: [land 40]
-  days: 2
+  needs: [land 35]
   evolveMult: {ocean: 2}
 
 # ======== Land › Land life ========
@@ -291,153 +327,232 @@
 - id: soil
   name: Soil
   icon: soil
-  tab: landlife
+  tab: meadow
   after: ozone
   needs: [plants 1, done rivers]
-  days: 2
   evolveMult: {ground: 2}
+
+# Rich Soil waits for a story of its own (the user, 2026-11-13: a home once there are biomes for new creatures); for
+# now a loose puzzle card in the Biosphere, on the Green land page next to Soil (the user, 2026-11-18; it was on
+# the volcanoes page).
+- id: richsoil
+  name: Rich Soil
+  icon: richSoil
+  tab: meadow
+  card: 'Ash and crushed rock from eruptions weather into some of the richest soil on Earth.'
+  puzzle: soillayers
+  evolveMult: {ground: 1.5}
+  after: thaw
+  requires: [supereruption]
+  needs: [set rocks, rains 10]
 
 - id: grass
   name: Grasslands
   icon: grass
-  tab: landlife
+  tab: meadow
   after: ozone
   requires: [soil]
   needs: [plants 2]
-  days: 2
   evolveMult: {ground: 1.5}
 
 - id: forests
   name: Forests
   icon: forest
-  tab: landlife
+  tab: meadow
   after: ozone
   requires: [grass]
   needs: [plants 3]
-  days: 3
+  evolveMult: {ground: 1.5}
+
+# A forest under storms that never end: only the weather dial on high keeps that many storm clouds in the sky
+# (the pacing bot, which taps clouds, peaks at 3 or 4 on medium and 5 on high; 7 was never reached, 2026-11-18).
+- id: rainforest
+  name: Rainforest
+  icon: rainforest
+  tab: meadow
+  after: ozone
+  requires: [forests, weather]
+  needs: [stormclouds 5, temp 18]
   evolveMult: {ground: 1.5}
 
 - id: wetlands
   name: Wetlands
   icon: reeds
-  tab: freshwater
+  tab: meadow
   after: ozone
   requires: [lakes, soil]
   needs: [done lakes, temp 5]
-  days: 2
   evolveMult: {ground: 1.5}
+
+- id: flood
+  name: Flood
+  icon: flood
+  tab: meadow
+  after: ozone
+  disaster: true
+  requires: [wetlands]
+  needs: [clouds 40]
 
 - id: delta
   name: Fertile Delta
   icon: delta
-  tab: freshwater
+  tab: meadow
   ultra: true
   card: 'Where a river meets the sea it drops its silt and builds new, fertile land.'
   puzzle: sediments
   after: ozone
   requires: [flood]
   needs: [set snowflakes]
-  days: 3
 
 - id: roots
   name: Deep Roots
   icon: roots
-  tab: landlife
+  tab: meadow
   after: ozone
   requires: [forests]
   needs: [desert 10, plants 2]
-  days: 3
+
+- id: drought
+  name: Drought
+  icon: drought
+  tab: meadow
+  after: ozone
+  disaster: true
+  requires: [roots]
+  needs: [temp 17]
 
 - id: superbloom
   name: Superbloom
   icon: superbloom
-  tab: landlife
+  tab: meadow
   ultra: true
   card: 'After a long drought, seeds that waited for years all flower at once when the rain comes.'
   puzzle: pollinate
   after: ozone
   requires: [drought]
-  needs: [set grasses, clouds 20]
-  days: 3
+  needs: [clouds 20]
 
-# ======== Ocean › Tides ========
-# Story: Tides. Wind makes waves, the moon pulls the tides, pools left by the tide warm up and fill with life,
-# and warm, rich coastal water feeds algae until a toxic red tide kills sea life. The finale: Bioluminescence,
-# the same kind of plankton lighting the waves blue at night.
+# ======== Tides (the seashore poster) ========
+# Story: Tides. Wind makes waves, the moon pulls the tides, pools left by the tide warm up and fill with life.
+# Its disaster: a storm over the sea at high tide piles the water over the shore (Storm Surge). The algae of the
+# pools go on in the Life story Blooming seas.
+
+# Found by doing: once the ice has thawed the moon can be dragged, and the tide follows it (the moon game). The
+# first tide pulled finds Tides and opens Tidal Pools; once those are developed, a tide leaves pools on the shore.
+- id: tides
+  name: Tides
+  icon: tide
+  tab: sea
+  after: thaw
+  auto: true # found by dragging the moon across the sky (the moon game, once the ice has thawed)
+  needs: [won moon]
+  iceShift: 2
 
 - id: waves
   name: Waves
   icon: waves
-  tab: tides
-  requires: [tides]
+  tab: sea
+  requires: [tides, wind] # wind makes waves; Wind itself needs some air (the user, 2026-11-18)
   after: thaw
-  needs: [water 10, air 0.3]
-  days: 1
-
-- id: tides
-  name: Tides
-  icon: tide
-  tab: tides
-  after: thaw
-  needs: [water 15]
-  days: 2
-  iceShift: 2
 
 - id: pools
   name: Tidal Pools
   icon: pool
-  tab: tides
+  tab: sea
   after: thaw
   requires: [waves]
-  needs: [water 30, land 35]
-  days: 2
+  needs: [won moon]
   boltMult: 2
+
+# The story's disaster: a storm cloud over the sea while the tide is in. Once known it strikes on its own
+# (disasters.yaml), the sea runs over the shore, and the tidal pools in its way are swept off.
+- id: stormsurge
+  name: Storm Surge
+  icon: stormSurge
+  tab: sea
+  after: thaw
+  disaster: true
+  requires: [pools]
+  needs: [stormclouds 2, water 20]
 
 - id: blooms
   name: Algal Blooms
   icon: bloom
-  tab: tides
+  tab: sealife
   after: life
   requires: [pools]
   needs: [temp 15, evolved algae]
-  days: 2
+
+- id: redtide
+  name: Red Tide
+  icon: redTide
+  tab: sealife
+  after: life
+  disaster: true
+  requires: [blooms]
+  needs: [water 20]
 
 - id: biolum
   name: Bioluminescence
   icon: glowSea
-  tab: tides
+  tab: sealife
   ultra: true
   card: 'Tiny plankton flash blue light when the water moves, and waves glow at night.'
   puzzle: lightbay
   requires: [redtide]
   needs: [night]
-  days: 3
 
-# ======== Ocean › Ocean ========
+# ======== Story: Let's play golf (wind, the ocean currents, the hurricane) ========
+# The sun warms the air unevenly and it starts to move: wind. The wind pushes the sea's surface along and the
+# currents flow (the Gulf Stream is the story's joke). From the currents the story splits: warm water feeds the
+# Hurricane, its disaster (it still needs the Thunderstorm too), and where the sea freezes the salt is pushed out
+# of the ice (Brine Rejection, listed with the ice below). Wind is on the Atmosphere page, listed with the gases.
 
 - id: currents
   name: Ocean Currents
+  requires: [wind]
   icon: wave
-  tab: ocean
+  tab: sea
   after: thaw
   needs: [water 20, air 0.5]
-  days: 2
   iceShift: 4
 
 - id: vents
   name: Hydrothermal Vents
   icon: smoker
-  tab: ocean
+  tab: sea
   after: thaw
-  requires: [plates]
+  requires: [cracks]
   needs: [water 10]
-  days: 2
-  minerals: 1
   ch4: 0.025
 
+# ======== Lab › Chemistry › Particles ========
+# The parts of an atom. Once Proton and Electron are developed, atoms are built on the Chemistry page (atombuild.js):
+# tap a proton, a neutron or an electron and it goes into place; hydrogen to neon are found only this way
+# (data/atoms.yaml `neutrons`). A proton and an electron make hydrogen; Neutron opens the rest.
+- id: proton
+  name: Proton
+  icon: proton
+  tab: particles
+  requires: [starlight]
+
+- id: electron
+  name: Electron
+  icon: electron
+  tab: particles
+  requires: [starlight]
+
+- id: neutron
+  name: Neutron
+  icon: neutron
+  tab: particles
+  requires: [proton, electron]
+  needs: [atom H]
+
 # ======== Science › Molecules ========
-# Chemistry as a puzzle: a molecule shows once its atoms have been found, and is built from smaller molecules,
-# as in real reactions. Then the gas can be set free in Atmosphere (thawN2, thawCH4, thawCO2) once warm enough.
+# Chemistry as a puzzle (the Lab): a molecule shows once its atoms have been found, and is built from smaller
+# molecules, as in real reactions. Then the gas can be set free in Atmosphere (thawN2, thawCH4, thawCO2) once warm
+# enough. The atoms they need are built first (Particles, above), so the molecules wait for them.
 #   H₂ = H + H             O₂ = O + O              N₂ = N + N
 #   CO₂ = C + O₂ (burning) H₂O = 2H₂ + O₂          CH₄ = C + 2H₂        NH₃ = N₂ + 3H₂
 #   O₃ = O₂ + O, made by sunlight once there is oxygen in the air (from life)
@@ -447,86 +562,97 @@
 
 - id: mH2
   name: H₂
+  title: Hydrogen
   icon: molH2
   tab: molecules
-  requires: [nebulae]
+  requires: [cometsight]
   puzzle: reaction
   reaction: [H, H]
   needs: [atom H]
-  days: 0.5
 
 - id: mO2
   name: O₂
+  title: Oxygen
   icon: molO2
   tab: molecules
-  requires: [nebulae]
+  requires: [cometsight]
   puzzle: reaction
   reaction: [O, O]
-  needs: [matter O 2]
-  days: 0.5
+  needs: [atom O]
 
 - id: mN2
   name: N₂
+  title: Nitrogen
   icon: molN2
   tab: molecules
-  requires: [nebulae]
+  requires: [cometsight]
   puzzle: reaction
   reaction: [N, N]
-  needs: [matter N 2]
-  days: 0.5
+  needs: [atom N]
 
 - id: mCO2
   name: CO₂
+  title: Carbon dioxide
   icon: molCO2
   tab: molecules
   puzzle: reaction
   reaction: [C, mO2]
   requires: [mO2]
-  needs: [matter C 3]
-  days: 1
+  needs: [atom C]
 
 - id: mH2O
   name: H₂O
+  title: Water
   icon: molH2O
   tab: molecules
   puzzle: reaction
   reaction: [mH2, mH2, mO2]
   makes: 2
   requires: [mH2, mO2]
-  needs: [matter O 3]
-  days: 0.5
 
 - id: mCH4
   name: CH₄
+  title: Methane
   icon: molCH4
   tab: molecules
   puzzle: reaction
   reaction: [C, mH2, mH2]
   requires: [mH2]
-  needs: [matter C 3]
-  days: 0.5
+  needs: [atom C]
 
 - id: mNH3
   name: NH₃
+  title: Ammonia
   icon: molNH3
   tab: molecules
   puzzle: reaction
   reaction: [mN2, mH2, mH2, mH2]
   makes: 2
   requires: [mN2, mH2]
-  days: 0.5
+
+# Research first, then the world: once Primordial Soup is developed, lightning into a tidal pool makes the soup of
+# life (lightningHit in main.js). It needs both to be known: the pools and the lightning. In the Biosphere, on the
+# page of the first cells, just before RNA (the user, 2026-11-18; it was on the sea's page). It belongs to the
+# Stone and water chapter, though, so it can be developed as soon as the pools and lightning are there: the First
+# cells page opens early with it alone on it (the user, 2026-11-19), and the rest waits for the Life chapter.
+- id: primordial
+  name: Primordial Soup
+  icon: soupPool
+  tab: cells
+  chapter: stone
+  after: thaw
+  requires: [pools, lightning]
 
 # The first genes: RNA, a single strand that can copy itself, forms from the soup's molecules in tidal pools.
 # Life needs it. DNA, the sturdier double strand, comes later (the Tides ultra).
 - id: rna
   name: RNA
   icon: rnaStrand
-  tab: genes
+  tab: cells
   puzzle: reaction
   reaction: [mCH4, mNH3, mH2O, mH2]
   requires: [mCH4, mNH3, mH2O, mH2]
-  needs: [done pools]
-  days: 1
+  needs: [soup 50]
 
 # DNA: life copies its RNA genes into a sturdier double strand. Gained by pairing the bases of a second strand.
 # The first cell: RNA wrapped in a skin of fatty molecules, which keeps the copying chemistry together.
@@ -534,24 +660,23 @@
 - id: firstcell
   name: First Cell
   icon: cell
-  tab: genes
+  tab: cells
   after: life
   requires: [rna]
-  days: 1
 
 - id: dna
   name: DNA
   icon: dnaHelix
-  tab: genes
+  tab: cells
   puzzle: basepair
   evolveMult: {all: 1.5}
   after: cells
   requires: [rna, firstcell]
   needs: [evolved cyano]
-  days: 1
 
 - id: mO3
   name: O₃
+  title: Ozone
   icon: molO3
   tab: molecules
   puzzle: reaction
@@ -559,7 +684,6 @@
   after: cells
   requires: [mO2]
   needs: [oxygen 0.3]
-  days: 1
 
 # ======== Life › Traits ========
 # What life invents along the way. Each trait opens its branch of the tree of life (the species name it in
@@ -568,155 +692,4818 @@
 - id: photosynthesis
   name: Photosynthesis
   icon: algae
-  tab: traits
+  tab: cells
   after: life
   requires: [firstcell]
-  needs: [evolved cyano, daytime]
-  days: 1
+  needs: [evolved cyano]
 
 - id: nucleus
   name: Nucleus
   icon: spAmoeba
-  tab: traits
+  tab: cells
   after: life
   requires: [firstcell]
   needs: [evolved archaea]
-  days: 1
 
 - id: multicell
   name: Many Cells
   icon: sponge
-  tab: traits
+  tab: cells
   after: life
   requires: [nucleus]
   needs: [oxygen 0.3]
-  days: 1.5
 
 - id: shells
   name: Shells
   icon: spMollusc
-  tab: traits
+  tab: sealife
   after: life
   requires: [multicell]
   needs: [evolved worm]
-  days: 1
+
+# Fossils: shells and bones turned to stone; the Fossils set is its add-on, found once something has died out.
+- id: fossils
+  name: Fossils
+  icon: fsAmmonite
+  tab: sealife
+  after: life
+  requires: [shells]
 
 - id: eyes
   name: Eyes
   icon: chordate
-  tab: traits
+  tab: sealife
   after: life
   requires: [multicell]
-  needs: [evolved worm, daytime]
-  days: 1.5
+  needs: [evolved worm]
 
 - id: backbone
   name: Backbone
   icon: spJawless
-  tab: traits
+  tab: sealife
   after: life
   requires: [eyes]
   needs: [evolved chordate]
-  days: 1
 
 - id: jaws
   name: Jaws
   icon: shark
-  tab: traits
+  tab: sealife
   after: life
   requires: [backbone]
   needs: [evolved jawless]
-  days: 1.5
 
 - id: antennae
   name: Antennae
   icon: insect
-  tab: traits
+  tab: sealife
   after: life
   requires: [eyes]
   needs: [evolved arthropod]
-  days: 1
 
 - id: wings
   name: Wings
   icon: fly
-  tab: traits
+  tab: land
   after: life
   requires: [antennae]
   needs: [evolved insect, oxygen 1]
-  days: 1.5
 
+# Lungs, then Legs: one thing per card (the user, 2026-11-19: "Nothing should come as a combo"). The first
+# amphibians need both.
 - id: lungs
-  name: Lungs and Legs
-  icon: frog
-  tab: traits
+  name: Lungs
+  icon: lungs
+  tab: land
   after: life
   requires: [jaws]
   needs: [evolved lobefin, oxygen 1]
-  days: 2
+
+- id: legs
+  name: Legs
+  icon: frog
+  tab: land
+  after: life
+  requires: [lungs]
 
 - id: seeds
   name: Seeds
   icon: spSeedfern
-  tab: traits
+  tab: land
   after: life
   requires: [photosynthesis]
   needs: [evolved fern]
-  days: 1.5
 
 - id: flowering
   name: Flowers
   icon: spFlower
-  tab: traits
+  tab: land
   after: life
   requires: [seeds]
   needs: [evolved insect]
-  days: 1.5
 
 - id: eggs
   name: Eggs with Shells
   icon: lizard
-  tab: traits
+  tab: land
   after: life
-  requires: [lungs]
+  requires: [legs]
   needs: [evolved amphibian]
-  days: 1.5
 
 - id: feathers
   name: Feathers
   icon: spBird
-  tab: traits
+  tab: warm
   after: life
   requires: [eggs]
   needs: [lived dinosaur]
-  days: 1.5
 
-- id: fur
-  name: Fur and Warm Blood
-  icon: spMammal
-  tab: traits
+# Warm Blood, then Fur, apart like Lungs and Legs. The first mammals need both.
+- id: warmblood
+  name: Warm Blood
+  icon: heart
+  tab: warm
   after: life
   requires: [eggs]
   needs: [evolved reptile]
-  days: 1.5
+
+- id: fur
+  name: Fur
+  icon: spMammal
+  tab: warm
+  after: life
+  requires: [warmblood]
+
+# Plague: a disease in the most crowded animal (a disaster, 2026-11-20).
+- id: plague
+  name: Plague
+  icon: plague
+  tab: land
+  after: life
+  disaster: true
+  requires: [legs]
+  needs: [species 30]
+
+# Opposable Thumbs: a thumb that meets the fingers, to grip a branch and later a tool (2026-11-20).
+- id: thumbs
+  name: Opposable Thumbs
+  icon: thumb
+  tab: warm
+  after: life
+  requires: [fur]
+  needs: [evolved primate]
 
 - id: brain
   name: Big Brain
   icon: spApe
-  tab: traits
+  tab: warm
   after: life
-  requires: [fur]
+  requires: [thumbs]
   needs: [evolved monkey]
-  days: 2
 
 - id: upright
   name: Walking Upright
   icon: spLucy
-  tab: traits
+  tab: warm
   after: life
   requires: [brain]
   needs: [evolved ape, evolved grass]
-  days: 2
+
+# ======== Book › Anthroposphere ========
+# The first people (2026-11-20; plan in the design docs, Plan-Human-era): fire first, then the tools, the hunt and
+# the gathering, language; then farming, which settles people in huts, villages and houses. Chapter Hands. Each
+# waits for enough people (humans.js): the cards come as the people grow, not all at once.
+
+- id: fire
+  name: Fire
+  icon: campfire
+  tab: firstpeople
+  after: life
+  requires: [upright]
+  needs: [evolved lucy]
+
+- id: cooking
+  name: Cooking
+  icon: cooking
+  tab: firstpeople
+  after: life
+  requires: [fire]
+  needs: [people 50000]
+
+- id: flint
+  name: Flint Axe
+  icon: flintAxe
+  tab: firstpeople
+  after: life
+  requires: [fire]
+  needs: [people 10000]
+
+- id: spear
+  name: Spears
+  icon: spear
+  tab: firstpeople
+  after: life
+  requires: [flint]
+  needs: [people 30000]
+
+- id: hunting
+  name: Hunting
+  icon: hunting
+  tab: firstpeople
+  after: life
+  requires: [spear]
+  needs: [lived grazer, people 50000]
+
+- id: gathering
+  name: Gathering
+  icon: gathering
+  tab: firstpeople
+  after: life
+  requires: [flint]
+  needs: [evolved flower, people 50000]
+
+- id: language
+  name: Language
+  icon: language
+  tab: firstpeople
+  after: life
+  requires: [cooking]
+  needs: [evolved erectus, people 150000]
+
+- id: caveart
+  name: Cave Art
+  icon: caveArt
+  tab: firstpeople
+  after: life
+  requires: [language]
+  needs: [done caves, people 1000000]
+
+- id: farming
+  name: Farming
+  icon: farming
+  tab: settling
+  after: life
+  requires: [gathering]
+  needs: [evolved sapiens, evolved grass, people 2000000]
+
+- id: herding
+  name: Herding
+  icon: herding
+  tab: settling
+  after: life
+  requires: [hunting, farming]
+  needs: [lived grazer, people 5000000]
+
+- id: huts
+  name: Huts
+  icon: hut
+  tab: settling
+  after: life
+  requires: [farming]
+  needs: [people 10000000]
+
+- id: pottery
+  name: Pottery
+  icon: pottery
+  tab: settling
+  after: life
+  requires: [huts, fire]
+  needs: [people 20000000]
+
+- id: villages
+  name: Villages
+  icon: village
+  tab: settling
+  after: life
+  requires: [huts]
+  needs: [people 50000000]
+
+- id: houses
+  name: Houses
+  icon: house
+  tab: settling
+  after: life
+  requires: [villages]
+  needs: [people 200000000]
+
+# ======== The human era: Anthroposphere and Technosphere ========
+# Five hundred cards from the first clothes to a starship (2026-12-01; plan in the design docs, Plan-Human-era).
+# The user asked for "the anthroposphere and technosphere 500 development items up to space ships". The
+# Anthroposphere page holds how people live (cities, beliefs, rule, trade, healing, science, modern life, food);
+# the Technosphere page holds what they make (metals, machines, building, ships, clocks and lenses, steam,
+# chemistry, electricity, oil, messages, computers, the atom, the waste, clean energy, mending, rockets).
+# The chapters of chapters.yaml carry them: Hands (to the scientific method and the great voyages), Smoke (the
+# machine age, to the climate models and the ozone hole), Repair (clean energy and mending, to the climate treaty)
+# and Sky again (rockets, to the starship). A card requires only cards of its own chapter or earlier. Each waits
+# for enough people (humans.js, src/core/humans/people.js): the hands cards by hand, the later ones along a ramp
+# per section, so the cards come as the people grow.
+
+# ======== Book › Anthroposphere › First people (chapter Hands) ========
+
+- id: clothing
+  name: Clothing
+  icon: clothing
+  tab: firstpeople
+  after: life
+  requires: [flint, hunting]
+  needs: [people 100000]
+
+- id: rope
+  name: Rope
+  icon: rope
+  tab: firstpeople
+  after: life
+  requires: [flint]
+  needs: [people 50000]
+
+- id: fishing
+  name: Fishing
+  icon: fishing
+  tab: firstpeople
+  after: life
+  requires: [spear]
+  needs: [people 200000]
+
+- id: storytelling
+  name: Storytelling
+  icon: storytelling
+  tab: firstpeople
+  after: life
+  requires: [language]
+  needs: [people 500000]
+
+- id: burial
+  name: Burial
+  icon: burial
+  tab: firstpeople
+  after: life
+  requires: [language]
+  needs: [people 300000]
+
+- id: flute
+  name: Bone Flute
+  icon: flute
+  tab: firstpeople
+  after: life
+  requires: [language]
+  needs: [people 500000]
+
+- id: dogs
+  name: Taming Dogs
+  icon: dogs
+  tab: firstpeople
+  after: life
+  requires: [hunting]
+  needs: [people 500000]
+
+- id: boneneedle
+  name: Bone Needle
+  icon: boneneedle
+  tab: firstpeople
+  after: life
+  requires: [clothing]
+  needs: [people 200000]
+
+- id: baskets
+  name: Baskets
+  icon: baskets
+  tab: firstpeople
+  after: life
+  requires: [rope, gathering]
+  needs: [people 200000]
+
+- id: bow
+  name: Bow and Arrow
+  icon: bow
+  tab: firstpeople
+  after: life
+  requires: [spear, rope]
+  needs: [people 300000]
+
+- id: dugout
+  name: Dugout Canoe
+  icon: dugout
+  tab: firstpeople
+  after: life
+  requires: [flint, fishing]
+  needs: [people 500000]
+
+- id: dance
+  name: Dance
+  icon: dance
+  tab: firstpeople
+  after: life
+  requires: [flute]
+  needs: [people 1000000]
+
+- id: beads
+  name: Beads
+  icon: beads
+  tab: firstpeople
+  after: life
+  requires: [boneneedle]
+  needs: [people 500000]
+
+- id: barter
+  name: Barter
+  icon: barter
+  tab: firstpeople
+  after: life
+  requires: [language, beads]
+  needs: [people 1000000]
+
+# ======== Book › Anthroposphere › Farming and villages (chapter Hands) ========
+
+- id: baking
+  name: Bread
+  icon: baking
+  tab: settling
+  after: life
+  requires: [farming, cooking]
+  needs: [people 5000000]
+
+- id: irrigation
+  name: Irrigation
+  icon: irrigation
+  tab: settling
+  after: life
+  requires: [farming, rivers]
+  needs: [people 5000000]
+
+- id: dairy
+  name: Milk and Cheese
+  icon: dairy
+  tab: settling
+  after: life
+  requires: [herding]
+  needs: [people 20000000]
+
+- id: granary
+  name: Granaries
+  icon: granary
+  tab: settling
+  after: life
+  requires: [farming, pottery]
+  needs: [people 20000000]
+
+- id: mudbrick
+  name: Mud Bricks
+  icon: mudbrick
+  tab: settling
+  after: life
+  requires: [huts]
+  needs: [people 20000000]
+
+- id: fermenting
+  name: Fermenting
+  icon: fermenting
+  tab: settling
+  after: life
+  requires: [pottery]
+  needs: [people 20000000]
+
+- id: orchards
+  name: Orchards
+  icon: orchards
+  tab: settling
+  after: life
+  requires: [farming]
+  needs: [people 20000000]
+
+- id: beekeeping
+  name: Beekeeping
+  icon: beekeeping
+  tab: settling
+  after: life
+  requires: [farming]
+  needs: [people 20000000]
+
+- id: horses
+  name: Riding Horses
+  icon: horses
+  tab: settling
+  after: life
+  requires: [herding]
+  needs: [people 30000000]
+
+- id: rice
+  name: Rice Paddies
+  icon: rice
+  tab: settling
+  after: life
+  requires: [irrigation]
+  needs: [people 40000000]
+
+- id: saltcuring
+  name: Salting Food
+  icon: saltcuring
+  tab: settling
+  after: life
+  requires: [fishing, pottery]
+  needs: [people 30000000]
+
+- id: terraces
+  name: Terraced Fields
+  icon: terraces
+  tab: settling
+  after: life
+  requires: [irrigation]
+  needs: [people 80000000]
+
+- id: towns
+  name: Towns
+  icon: towns
+  tab: settling
+  after: life
+  requires: [villages, granary]
+  needs: [people 80000000]
+
+- id: weaving
+  name: Weaving
+  icon: weaving
+  tab: settling
+  after: life
+  requires: [baskets, herding]
+  needs: [people 10000000]
+
+- id: silk
+  name: Silk
+  icon: silk
+  tab: settling
+  after: life
+  requires: [weaving]
+  needs: [people 50000000]
+
+# ======== Book › Anthroposphere › Cities and writing (chapter Hands) ========
+
+- id: cities
+  name: Cities
+  icon: cities
+  tab: cities
+  after: life
+  requires: [towns, mudbrick]
+  needs: [people 100000000]
+
+- id: writing
+  name: Writing
+  icon: writing
+  tab: cities
+  after: life
+  requires: [numerals, cities]
+  needs: [people 100000000]
+
+- id: kings
+  name: Kings
+  icon: kings
+  tab: cities
+  after: life
+  requires: [cities]
+  needs: [people 100000000]
+
+- id: walls
+  name: City Walls
+  icon: walls
+  tab: cities
+  after: life
+  requires: [cities]
+  needs: [people 100000000]
+
+- id: roads
+  name: Paved Roads
+  icon: roads
+  tab: cities
+  after: life
+  requires: [cities, wheel]
+  needs: [people 150000000]
+
+- id: scribes
+  name: Scribes
+  icon: scribes
+  tab: cities
+  after: life
+  requires: [writing]
+  needs: [people 100000000]
+
+- id: ink
+  name: Ink
+  icon: ink
+  tab: cities
+  after: life
+  requires: [writing]
+  needs: [people 100000000]
+
+- id: calendar
+  name: Calendar
+  icon: calendar
+  tab: cities
+  after: life
+  requires: [writing, moonphases]
+  needs: [people 100000000]
+
+- id: markets
+  name: Markets
+  icon: markets
+  tab: cities
+  after: life
+  requires: [cities, barter]
+  needs: [people 100000000]
+
+- id: alphabet
+  name: Alphabet
+  icon: alphabet
+  tab: cities
+  after: life
+  requires: [writing]
+  needs: [people 150000000]
+
+- id: laws
+  name: Written Laws
+  icon: laws
+  tab: cities
+  after: life
+  requires: [writing, kings]
+  needs: [people 150000000]
+
+- id: armies
+  name: Armies
+  icon: armies
+  tab: cities
+  after: life
+  requires: [kings, bronze]
+  needs: [people 150000000]
+
+- id: messengers
+  name: Messengers
+  icon: messengers
+  tab: cities
+  after: life
+  requires: [roads, writing]
+  needs: [people 150000000]
+
+- id: ciphers
+  name: Secret Codes
+  icon: ciphers
+  tab: cities
+  after: life
+  requires: [alphabet]
+  needs: [people 150000000]
+
+- id: money
+  name: Coins
+  icon: money
+  tab: cities
+  after: life
+  requires: [markets, casting]
+  needs: [people 150000000]
+
+- id: schools
+  name: Schools
+  icon: schools
+  tab: cities
+  after: life
+  requires: [scribes]
+  needs: [people 150000000]
+
+- id: taxes
+  name: Taxes
+  icon: taxes
+  tab: cities
+  after: life
+  requires: [money, kings]
+  needs: [people 150000000]
+
+- id: codex
+  name: Bound Books
+  icon: codex
+  tab: cities
+  after: life
+  requires: [paper, ink]
+  needs: [people 200000000]
+
+- id: palaces
+  name: Palaces
+  icon: palaces
+  tab: cities
+  after: life
+  requires: [kings, columns]
+  needs: [people 200000000]
+
+- id: libraries
+  name: Libraries
+  icon: libraries
+  tab: cities
+  after: life
+  requires: [schools, codex]
+  needs: [people 200000000]
+
+- id: empires
+  name: Empires
+  icon: empires
+  tab: cities
+  after: life
+  requires: [armies, roads, taxes]
+  needs: [people 200000000]
+
+- id: census
+  name: Census
+  icon: census
+  tab: cities
+  after: life
+  requires: [empires, arithmetic]
+  needs: [people 200000000]
+
+# ======== Book › Anthroposphere › Myths and thinkers (chapter Hands) ========
+
+- id: myths
+  name: Myths
+  icon: myths
+  tab: beliefs
+  after: life
+  requires: [storytelling]
+  needs: [people 1000000]
+
+- id: rituals
+  name: Rituals
+  icon: rituals
+  tab: beliefs
+  after: life
+  requires: [burial, dance]
+  needs: [people 1000000]
+
+- id: starlore
+  name: Star Lore
+  icon: starlore
+  tab: beliefs
+  after: life
+  requires: [myths]
+  needs: [people 2000000]
+
+- id: temples
+  name: Temples
+  icon: temples
+  tab: beliefs
+  after: life
+  requires: [rituals, cities]
+  needs: [people 100000000]
+
+- id: priests
+  name: Priests
+  icon: priests
+  tab: beliefs
+  after: life
+  requires: [temples]
+  needs: [people 100000000]
+
+- id: epics
+  name: Epic Poems
+  icon: epics
+  tab: beliefs
+  after: life
+  requires: [myths, writing]
+  needs: [people 150000000]
+
+- id: sculpture
+  name: Sculpture
+  icon: sculpture
+  tab: beliefs
+  after: life
+  requires: [temples, bronze]
+  needs: [people 150000000]
+
+- id: notation
+  name: Music Notation
+  icon: notation
+  tab: beliefs
+  after: life
+  requires: [flute, writing]
+  needs: [people 200000000]
+
+- id: philosophy
+  name: Philosophy
+  icon: philosophy
+  tab: beliefs
+  after: life
+  requires: [epics, proof]
+  needs: [people 200000000]
+
+- id: theatre
+  name: Theatre
+  icon: theatre
+  tab: beliefs
+  after: life
+  requires: [epics]
+  needs: [people 200000000]
+
+- id: mosaics
+  name: Mosaics
+  icon: mosaics
+  tab: beliefs
+  after: life
+  requires: [sculpture, glass]
+  needs: [people 200000000]
+
+- id: boardgames
+  name: Board Games
+  icon: boardgames
+  tab: beliefs
+  after: life
+  requires: [counting, markets]
+  needs: [people 150000000]
+
+- id: ethics
+  name: Ethics
+  icon: ethics
+  tab: beliefs
+  after: life
+  requires: [philosophy]
+  needs: [people 200000000]
+
+- id: logic
+  name: Logic
+  icon: logic
+  tab: beliefs
+  after: life
+  requires: [philosophy, proof]
+  needs: [people 200000000]
+
+- id: perspective
+  name: Perspective
+  icon: perspective
+  tab: beliefs
+  after: life
+  requires: [geometry, mosaics]
+  needs: [people 300000000]
+
+- id: histories
+  name: Histories
+  icon: histories
+  tab: beliefs
+  after: life
+  requires: [epics, libraries]
+  needs: [people 200000000]
+
+- id: monasteries
+  name: Monasteries
+  icon: monasteries
+  tab: beliefs
+  after: life
+  requires: [priests, libraries]
+  needs: [people 250000000]
+
+- id: universities
+  name: Universities
+  icon: universities
+  tab: beliefs
+  after: life
+  requires: [monasteries, logic]
+  needs: [people 300000000]
+
+- id: humanism
+  name: Humanism
+  icon: humanism
+  tab: beliefs
+  after: life
+  requires: [universities, printing]
+  needs: [people 400000000]
+
+- id: encyclopedia
+  name: Encyclopedia
+  icon: encyclopedia
+  tab: beliefs
+  after: life
+  requires: [printing, humanism]
+  needs: [people 400000000]
+
+# ======== Book › Anthroposphere › Rule and law (chapter Hands) ========
+
+- id: guilds
+  name: Guilds
+  icon: guilds
+  tab: rule
+  after: life
+  requires: [towns, markets]
+  needs: [people 250000000]
+
+- id: republic
+  name: Republic
+  icon: republic
+  tab: rule
+  after: life
+  requires: [laws, philosophy]
+  needs: [people 200000000]
+
+- id: democracy
+  name: Democracy
+  icon: democracy
+  tab: rule
+  after: life
+  requires: [republic, ethics]
+  needs: [people 200000000]
+
+- id: senate
+  name: Senate
+  icon: senate
+  tab: rule
+  after: life
+  requires: [republic]
+  needs: [people 200000000]
+
+- id: feudalism
+  name: Feudalism
+  icon: feudalism
+  tab: rule
+  after: life
+  requires: [empires]
+  needs: [people 250000000]
+
+- id: charter
+  name: Great Charter
+  icon: charter
+  tab: rule
+  after: life
+  requires: [feudalism, laws]
+  needs: [people 300000000]
+
+- id: parliament
+  name: Parliament
+  icon: parliament
+  tab: rule
+  after: life
+  requires: [charter]
+  needs: [people 300000000]
+
+# ======== Book › Anthroposphere › Trade and travel (chapter Hands) ========
+
+- id: harbors
+  name: Harbours
+  icon: harbors
+  tab: trade
+  after: life
+  requires: [cities, sailboats]
+  needs: [people 150000000]
+
+- id: maps
+  name: Maps
+  icon: maps
+  tab: trade
+  after: life
+  requires: [writing, geometry]
+  needs: [people 200000000]
+
+- id: caravans
+  name: Caravans
+  icon: caravans
+  tab: trade
+  after: life
+  requires: [markets, horses]
+  needs: [people 100000000]
+
+- id: lighthouses
+  name: Lighthouses
+  icon: lighthouses
+  tab: trade
+  after: life
+  requires: [harbors, stonework]
+  needs: [people 200000000]
+
+- id: silkroad
+  name: Silk Road
+  icon: silkroad
+  tab: trade
+  after: life
+  requires: [caravans, silk]
+  needs: [people 200000000]
+
+- id: banks
+  name: Banks
+  icon: banks
+  tab: trade
+  after: life
+  requires: [money, arithmetic]
+  needs: [people 200000000]
+
+- id: postal
+  name: Postal Service
+  icon: postal
+  tab: trade
+  after: life
+  requires: [messengers, paper]
+  needs: [people 300000000]
+
+- id: credit
+  name: Bills of Exchange
+  icon: credit
+  tab: trade
+  after: life
+  requires: [banks, paper]
+  needs: [people 300000000]
+
+- id: spices
+  name: Spice Trade
+  icon: spices
+  tab: trade
+  after: life
+  requires: [silkroad, caravels]
+  needs: [people 300000000]
+
+- id: voyages
+  name: Great Voyages
+  icon: voyages
+  tab: trade
+  after: life
+  requires: [caravels, compass, maps]
+  needs: [people 350000000]
+
+- id: circumnavigation
+  name: Around the World
+  icon: circumnavigation
+  tab: trade
+  after: life
+  requires: [voyages]
+  needs: [people 400000000]
+
+- id: insurance
+  name: Insurance
+  icon: insurance
+  tab: trade
+  after: life
+  requires: [credit, caravels]
+  needs: [people 400000000]
+
+- id: companies
+  name: Trading Companies
+  icon: companies
+  tab: trade
+  after: life
+  requires: [credit, galleons]
+  needs: [people 400000000]
+
+- id: stockmarket
+  name: Stock Exchange
+  icon: stockmarket
+  tab: trade
+  after: life
+  requires: [companies]
+  needs: [people 400000000]
+
+# ======== Book › Anthroposphere › Healers (chapter Hands) ========
+
+- id: herbs
+  name: Herbal Remedies
+  icon: herbs
+  tab: healing
+  after: life
+  requires: [gathering, language]
+  needs: [people 500000]
+
+- id: bonesetting
+  name: Bone Setting
+  icon: bonesetting
+  tab: healing
+  after: life
+  requires: [herbs]
+  needs: [people 1000000]
+
+- id: midwives
+  name: Midwives
+  icon: midwives
+  tab: healing
+  after: life
+  requires: [herbs, villages]
+  needs: [people 50000000]
+
+- id: trepanning
+  name: Skull Surgery
+  icon: trepanning
+  tab: healing
+  after: life
+  requires: [bonesetting]
+  needs: [people 2000000]
+
+- id: physicians
+  name: Physicians
+  icon: physicians
+  tab: healing
+  after: life
+  requires: [writing, herbs]
+  needs: [people 150000000]
+
+- id: hospitals
+  name: Hospitals
+  icon: hospitals
+  tab: healing
+  after: life
+  requires: [monasteries, physicians]
+  needs: [people 300000000]
+
+- id: anatomy
+  name: Anatomy
+  icon: anatomy
+  tab: healing
+  after: life
+  requires: [physicians, universities]
+  needs: [people 300000000]
+
+- id: quarantine
+  name: Quarantine
+  icon: quarantine
+  tab: healing
+  after: life
+  requires: [harbors, hospitals]
+  needs: [people 300000000]
+
+# ======== Book › Anthroposphere › Natural philosophy (chapter Hands) ========
+
+- id: optics
+  name: Optics
+  icon: optics
+  tab: naturalphil
+  after: life
+  requires: [glass, geometry]
+  needs: [people 250000000]
+
+- id: starcatalogue
+  name: Star Catalogue
+  icon: starcatalogue
+  tab: naturalphil
+  after: life
+  requires: [starlore, writing]
+  needs: [people 200000000]
+
+- id: microbes
+  name: Microbes
+  icon: microbes
+  tab: naturalphil
+  after: life
+  requires: [microscope]
+  needs: [people 400000000]
+
+- id: atomism
+  name: Atomism
+  icon: atomism
+  tab: naturalphil
+  after: life
+  requires: [philosophy]
+  needs: [people 200000000]
+
+- id: alchemy
+  name: Alchemy
+  icon: alchemy
+  tab: naturalphil
+  after: life
+  requires: [philosophy, kiln]
+  needs: [people 200000000]
+
+- id: heliocentrism
+  name: Sun at the Centre
+  icon: heliocentrism
+  tab: naturalphil
+  after: life
+  requires: [calendar, universities, starlore]
+  needs: [people 350000000]
+
+- id: scientificmethod
+  name: Scientific Method
+  icon: scientificmethod
+  tab: naturalphil
+  after: life
+  requires: [heliocentrism, optics, printing]
+  needs: [people 400000000]
+
+# ======== Book › Anthroposphere › Rights (chapter Smoke) ========
+
+- id: redcross
+  name: Red Cross
+  icon: redcross
+  tab: rights
+  after: life
+  requires: [hospitals, telegraph]
+  needs: [people 750000000]
+
+- id: constitution
+  name: Constitution
+  icon: constitution
+  tab: rights
+  after: life
+  requires: [parliament, encyclopedia]
+  needs: [people 500000000]
+
+- id: unions
+  name: Trade Unions
+  icon: unions
+  tab: rights
+  after: life
+  requires: [factories]
+  needs: [people 920000000]
+
+- id: billofrights
+  name: Bill of Rights
+  icon: billofrights
+  tab: rights
+  after: life
+  requires: [constitution]
+  needs: [people 580000000]
+
+- id: freepress
+  name: Free Press
+  icon: freepress
+  tab: rights
+  after: life
+  requires: [newspapers, constitution]
+  needs: [people 670000000]
+
+- id: abolition
+  name: End of Slavery
+  icon: abolition
+  tab: rights
+  after: life
+  requires: [billofrights]
+  needs: [people 830000000]
+
+- id: suffrage
+  name: Votes for All
+  icon: suffrage
+  tab: rights
+  after: life
+  requires: [abolition]
+  needs: [people 1080000000]
+
+- id: publicschools
+  name: Schools for All
+  icon: publicschools
+  tab: rights
+  after: life
+  requires: [suffrage, schools]
+  needs: [people 1170000000]
+
+- id: welfare
+  name: Welfare
+  icon: welfare
+  tab: rights
+  after: life
+  requires: [unions, suffrage]
+  needs: [people 1250000000]
+
+- id: unitednations
+  name: United Nations
+  icon: unitednations
+  tab: rights
+  after: life
+  requires: [suffrage, wireless]
+  needs: [people 1330000000]
+
+- id: childlabour
+  name: End of Child Labour
+  icon: childlabour
+  tab: rights
+  after: life
+  requires: [unions, publicschools]
+  needs: [people 1000000000]
+
+- id: humanrights
+  name: Human Rights
+  icon: humanrights
+  tab: rights
+  after: life
+  requires: [unitednations]
+  needs: [people 1420000000]
+
+- id: equalrights
+  name: Equal Rights
+  icon: equalrights
+  tab: rights
+  after: life
+  requires: [humanrights]
+  needs: [people 1500000000]
+
+# ======== Book › Anthroposphere › Trade of the world (chapter Smoke) ========
+
+- id: advertising
+  name: Advertising
+  icon: advertising
+  tab: commerce
+  after: life
+  requires: [newspapers]
+  needs: [people 600000000]
+
+- id: freetrade
+  name: Free Trade
+  icon: freetrade
+  tab: commerce
+  after: life
+  requires: [stockmarket, steamship]
+  needs: [people 750000000]
+
+- id: tourism
+  name: Tourism
+  icon: tourism
+  tab: commerce
+  after: life
+  requires: [railway, postal]
+  needs: [people 900000000]
+
+- id: containers
+  name: Shipping Containers
+  icon: containers
+  tab: commerce
+  after: life
+  requires: [crane, diesel, ironhull]
+  needs: [people 1200000000]
+
+- id: creditcards
+  name: Credit Cards
+  icon: creditcards
+  tab: commerce
+  after: life
+  requires: [banks, computer]
+  needs: [people 1350000000]
+
+- id: supermarkets
+  name: Supermarkets
+  icon: supermarkets
+  tab: commerce
+  after: life
+  requires: [refrigerator, trucks]
+  needs: [people 1050000000]
+
+- id: onlineshopping
+  name: Online Shopping
+  icon: onlineshopping
+  tab: commerce
+  after: life
+  requires: [web, creditcards]
+  needs: [people 1500000000]
+
+# ======== Book › Anthroposphere › Medicine (chapter Smoke) ========
+
+- id: inoculation
+  name: Inoculation
+  icon: inoculation
+  tab: medicine
+  after: life
+  requires: [hospitals, printing]
+  needs: [people 500000000]
+
+- id: vaccines
+  name: Vaccines
+  icon: vaccines
+  tab: medicine
+  after: life
+  requires: [inoculation, dairy]
+  needs: [people 540000000]
+
+- id: stethoscope
+  name: Stethoscope
+  icon: stethoscope
+  tab: medicine
+  after: life
+  requires: [anatomy]
+  needs: [people 590000000]
+
+- id: anesthesia
+  name: Anaesthesia
+  icon: anesthesia
+  tab: medicine
+  after: life
+  requires: [anatomy, acids]
+  needs: [people 630000000]
+
+- id: bloodtypes
+  name: Blood Types
+  icon: bloodtypes
+  tab: medicine
+  after: life
+  requires: [anatomy, microscope]
+  needs: [people 930000000]
+
+- id: dentistry
+  name: Dentistry
+  icon: dentistry
+  tab: medicine
+  after: life
+  requires: [anesthesia]
+  needs: [people 670000000]
+
+- id: germtheory
+  name: Germ Theory
+  icon: germtheory
+  tab: medicine
+  after: life
+  requires: [microbes, vaccines]
+  needs: [people 720000000]
+
+- id: xrays
+  name: X-Rays
+  icon: xrays
+  tab: medicine
+  after: life
+  requires: [lightbulb, photography]
+  needs: [people 890000000]
+
+- id: antiseptics
+  name: Antiseptics
+  icon: antiseptics
+  tab: medicine
+  after: life
+  requires: [germtheory]
+  needs: [people 760000000]
+
+- id: sewers
+  name: Sewers
+  icon: sewers
+  tab: medicine
+  after: life
+  requires: [germtheory, aqueducts]
+  needs: [people 800000000]
+
+- id: cleanwater
+  name: Clean Water
+  icon: cleanwater
+  tab: medicine
+  after: life
+  requires: [sewers]
+  needs: [people 850000000]
+
+- id: ambulances
+  name: Ambulances
+  icon: ambulances
+  tab: medicine
+  after: life
+  requires: [car, hospitals]
+  needs: [people 980000000]
+
+- id: insulin
+  name: Insulin
+  icon: insulin
+  tab: medicine
+  after: life
+  requires: [antiseptics, bloodtypes]
+  needs: [people 1020000000]
+
+- id: antibiotics
+  name: Antibiotics
+  icon: antibiotics
+  tab: medicine
+  after: life
+  requires: [germtheory, insulin]
+  needs: [people 1070000000]
+
+- id: polio
+  name: Polio Vaccine
+  icon: polio
+  tab: medicine
+  after: life
+  requires: [vaccines, antibiotics]
+  needs: [people 1110000000]
+
+- id: transplants
+  name: Organ Transplants
+  icon: transplants
+  tab: medicine
+  after: life
+  requires: [bloodtypes, antibiotics]
+  needs: [people 1150000000]
+
+- id: pacemaker
+  name: Pacemaker
+  icon: pacemaker
+  tab: medicine
+  after: life
+  requires: [transistor, transplants]
+  needs: [people 1200000000]
+
+- id: ultrasound
+  name: Ultrasound
+  icon: ultrasound
+  tab: medicine
+  after: life
+  requires: [sonar, transplants]
+  needs: [people 1240000000]
+
+- id: genome
+  name: Human Genome
+  icon: genome
+  tab: medicine
+  after: life
+  requires: [dnahelix, computer]
+  needs: [people 1330000000]
+
+- id: lifespan
+  name: Long Lives
+  icon: lifespan
+  tab: medicine
+  after: life
+  requires: [cleanwater, antibiotics, polio]
+  needs: [people 1500000000]
+
+- id: mri
+  name: MRI Scanner
+  icon: mri
+  tab: medicine
+  after: life
+  requires: [computer, ultrasound]
+  needs: [people 1280000000]
+
+- id: genetherapy
+  name: Gene Therapy
+  icon: genetherapy
+  tab: medicine
+  after: life
+  requires: [genome]
+  needs: [people 1370000000]
+
+- id: mrna
+  name: mRNA Vaccines
+  icon: mrna
+  tab: medicine
+  after: life
+  requires: [genome, polio]
+  needs: [people 1410000000]
+
+- id: prosthetics
+  name: Bionic Limbs
+  icon: prosthetics
+  tab: medicine
+  after: life
+  requires: [transplants, microchip]
+  needs: [people 1460000000]
+
+# ======== Book › Anthroposphere › Science (chapter Smoke) ========
+
+- id: spectroscopy
+  name: Spectroscopy
+  icon: spectroscopy
+  tab: science
+  after: life
+  requires: [prism, lenses]
+  needs: [people 710000000]
+
+- id: celltheory
+  name: Cell Theory
+  icon: celltheory
+  tab: science
+  after: life
+  requires: [microbes]
+  needs: [people 580000000]
+
+- id: oxygenfound
+  name: Discovering Oxygen
+  icon: oxygenfound
+  tab: science
+  after: life
+  requires: [acids, barometer]
+  needs: [people 530000000]
+
+- id: periodictable
+  name: Periodic Table
+  icon: periodictable
+  tab: science
+  after: life
+  requires: [acids, oxygenfound]
+  needs: [people 840000000]
+
+- id: lawsofmotion
+  name: Laws of Motion
+  icon: lawsofmotion
+  tab: science
+  after: life
+  requires: [scientificmethod, pendulum]
+  needs: [people 400000000]
+
+- id: taxonomy
+  name: Naming Species
+  icon: taxonomy
+  tab: science
+  after: life
+  requires: [scientificmethod, printing]
+  needs: [people 620000000]
+
+- id: gravitation
+  name: Gravitation
+  icon: gravitation
+  tab: science
+  after: life
+  requires: [lawsofmotion, telescope]
+  needs: [people 440000000]
+
+- id: calculus
+  name: Calculus
+  icon: calculus
+  tab: science
+  after: life
+  requires: [lawsofmotion, algebra]
+  needs: [people 490000000]
+
+- id: deeptime
+  name: Deep Time
+  icon: deeptime
+  tab: science
+  after: life
+  requires: [taxonomy, scientificmethod]
+  needs: [people 660000000]
+
+- id: radioactivity
+  name: Radioactivity
+  icon: radioactivity
+  tab: science
+  after: life
+  requires: [xrays, periodictable]
+  needs: [people 1060000000]
+
+- id: naturalselection
+  name: Natural Selection
+  icon: naturalselection
+  tab: science
+  after: life
+  requires: [deeptime, circumnavigation]
+  needs: [people 750000000]
+
+- id: thermodynamics
+  name: Thermodynamics
+  icon: thermodynamics
+  tab: science
+  after: life
+  requires: [steamengine, calculus]
+  needs: [people 880000000]
+
+- id: emtheory
+  name: Electromagnetism
+  icon: emtheory
+  tab: science
+  after: life
+  requires: [battery, calculus]
+  needs: [people 930000000]
+
+- id: atommodel
+  name: Inside the Atom
+  icon: atommodel
+  tab: science
+  after: life
+  requires: [radioactivity]
+  needs: [people 1100000000]
+
+- id: genetics
+  name: Heredity
+  icon: genetics
+  tab: science
+  after: life
+  requires: [naturalselection, microscope]
+  needs: [people 800000000]
+
+- id: ecology
+  name: Ecology
+  icon: ecology
+  tab: science
+  after: life
+  requires: [naturalselection]
+  needs: [people 970000000]
+
+- id: greenhouse
+  name: Greenhouse Effect
+  icon: greenhouse
+  tab: science
+  after: life
+  requires: [thermodynamics]
+  needs: [people 1020000000]
+
+- id: relativity
+  name: Relativity
+  icon: relativity
+  tab: science
+  after: life
+  requires: [emtheory, gravitation]
+  needs: [people 1150000000]
+
+- id: quantum
+  name: Quantum Theory
+  icon: quantum
+  tab: science
+  after: life
+  requires: [atommodel, emtheory]
+  needs: [people 1190000000]
+
+- id: radiotelescope
+  name: Radio Telescope
+  icon: radiotelescope
+  tab: science
+  after: life
+  requires: [wireless, telescope]
+  needs: [people 1240000000]
+
+- id: expanding
+  name: Expanding Universe
+  icon: expanding
+  tab: science
+  after: life
+  requires: [relativity, photography]
+  needs: [people 1280000000]
+
+- id: dnahelix
+  name: Double Helix
+  icon: dnahelix
+  tab: science
+  after: life
+  requires: [genetics, xrays]
+  needs: [people 1410000000]
+
+- id: keeling
+  name: Keeling Curve
+  icon: keeling
+  tab: science
+  after: life
+  requires: [greenhouse, ecology]
+  needs: [people 1460000000]
+
+- id: bigbangtheory
+  name: Big Bang Theory
+  icon: bigbangtheory
+  tab: science
+  after: life
+  requires: [expanding, radiotelescope]
+  needs: [people 1320000000]
+
+- id: movingcontinents
+  name: Moving Continents
+  icon: movingcontinents
+  tab: science
+  after: life
+  requires: [deeptime, sonar]
+  needs: [people 1370000000]
+
+- id: climatemodels
+  name: Climate Models
+  icon: climatemodels
+  tab: science
+  after: life
+  requires: [keeling, microchip]
+  needs: [people 1500000000]
+
+# ======== Book › Anthroposphere › Modern life (chapter Smoke) ========
+
+- id: newspapers
+  name: Newspapers
+  icon: newspapers
+  tab: modern
+  after: life
+  requires: [printing, postal]
+  needs: [people 500000000]
+
+- id: novels
+  name: Novels
+  icon: novels
+  tab: modern
+  after: life
+  requires: [printing, theatre]
+  needs: [people 580000000]
+
+- id: photography
+  name: Photography
+  icon: photography
+  tab: modern
+  after: life
+  requires: [optics, acids]
+  needs: [people 810000000]
+
+- id: museums
+  name: Museums
+  icon: museums
+  tab: modern
+  after: life
+  requires: [encyclopedia]
+  needs: [people 650000000]
+
+- id: cinema
+  name: Cinema
+  icon: cinema
+  tab: modern
+  after: life
+  requires: [photography, lightbulb]
+  needs: [people 1120000000]
+
+- id: paidholidays
+  name: Paid Holidays
+  icon: paidholidays
+  tab: modern
+  after: life
+  requires: [unions, railway]
+  needs: [people 960000000]
+
+- id: recordedmusic
+  name: Records
+  icon: recordedmusic
+  tab: modern
+  after: life
+  requires: [phonograph]
+  needs: [people 1040000000]
+
+- id: animation
+  name: Cartoons
+  icon: animation
+  tab: modern
+  after: life
+  requires: [cinema]
+  needs: [people 1190000000]
+
+- id: publiclibraries
+  name: Public Libraries
+  icon: publiclibraries
+  tab: modern
+  after: life
+  requires: [libraries, publicschools]
+  needs: [people 730000000]
+
+- id: football
+  name: Football
+  icon: football
+  tab: modern
+  after: life
+  requires: [publicschools, rubber]
+  needs: [people 880000000]
+
+- id: videogames
+  name: Video Games
+  icon: videogames
+  tab: modern
+  after: life
+  requires: [computer, television]
+  needs: [people 1270000000]
+
+- id: openknowledge
+  name: Free Encyclopedia
+  icon: openknowledge
+  tab: modern
+  after: life
+  requires: [web, encyclopedia]
+  needs: [people 1350000000]
+
+- id: streaming
+  name: Streaming
+  icon: streaming
+  tab: modern
+  after: life
+  requires: [web, recordedmusic]
+  needs: [people 1420000000]
+
+- id: socialmedia
+  name: Social Media
+  icon: socialmedia
+  tab: modern
+  after: life
+  requires: [smartphones]
+  needs: [people 1500000000]
+
+# ======== Book › Anthroposphere › Feeding billions (chapter Smoke) ========
+
+- id: fishfarms
+  name: Fish Farms
+  icon: fishfarms
+  tab: food
+  after: life
+  requires: [fishing, irrigation]
+  needs: [people 1010000000]
+
+- id: selectivebreeding
+  name: Selective Breeding
+  icon: selectivebreeding
+  tab: food
+  after: life
+  requires: [herding, croprotation]
+  needs: [people 520000000]
+
+- id: seeddrill
+  name: Seed Drill
+  icon: seeddrill
+  tab: food
+  after: life
+  requires: [plough, gears]
+  needs: [people 400000000]
+
+- id: canning
+  name: Canned Food
+  icon: canning
+  tab: food
+  after: life
+  requires: [steamengine]
+  needs: [people 640000000]
+
+- id: pasteurization
+  name: Pasteurisation
+  icon: pasteurization
+  tab: food
+  after: life
+  requires: [germtheory]
+  needs: [people 770000000]
+
+- id: dripirrigation
+  name: Drip Irrigation
+  icon: dripirrigation
+  tab: food
+  after: life
+  requires: [irrigation, plastics]
+  needs: [people 1260000000]
+
+- id: refrigeratedships
+  name: Refrigerated Ships
+  icon: refrigeratedships
+  tab: food
+  after: life
+  requires: [refrigerator, steamship]
+  needs: [people 890000000]
+
+- id: hybridcrops
+  name: Hybrid Crops
+  icon: hybridcrops
+  tab: food
+  after: life
+  requires: [genetics, selectivebreeding]
+  needs: [people 1130000000]
+
+- id: soilscience
+  name: Soil Science
+  icon: soilscience
+  tab: food
+  after: life
+  requires: [ammonia, ecology]
+  needs: [people 1380000000]
+
+- id: droughtcrops
+  name: Drought-Proof Crops
+  icon: droughtcrops
+  tab: food
+  after: life
+  requires: [hybridcrops, genome]
+  needs: [people 1500000000]
+
+# ======== Book › Technosphere › Metals (chapter Hands) ========
+
+- id: charcoal
+  name: Charcoal
+  icon: charcoal
+  tab: metals
+  after: life
+  requires: [fire, kiln]
+  needs: [people 20000000]
+
+- id: copper
+  name: Copper
+  icon: copper
+  tab: metals
+  after: life
+  requires: [kiln]
+  needs: [people 20000000]
+
+- id: gold
+  name: Gold
+  icon: gold
+  tab: metals
+  after: life
+  requires: [copper]
+  needs: [people 30000000]
+
+- id: smelting
+  name: Smelting
+  icon: smelting
+  tab: metals
+  after: life
+  requires: [copper, charcoal]
+  needs: [people 30000000]
+
+- id: bronze
+  name: Bronze
+  icon: bronze
+  tab: metals
+  after: life
+  requires: [smelting]
+  needs: [people 50000000]
+
+- id: bellows
+  name: Bellows
+  icon: bellows
+  tab: metals
+  after: life
+  requires: [smelting]
+  needs: [people 60000000]
+
+- id: casting
+  name: Casting
+  icon: casting
+  tab: metals
+  after: life
+  requires: [bronze]
+  needs: [people 60000000]
+
+- id: mining
+  name: Mines
+  icon: mining
+  tab: metals
+  after: life
+  requires: [bronze]
+  needs: [people 60000000]
+
+- id: ironwork
+  name: Iron
+  icon: ironwork
+  tab: metals
+  after: life
+  requires: [bronze, bellows]
+  needs: [people 100000000]
+
+- id: forge
+  name: Blacksmiths
+  icon: forge
+  tab: metals
+  after: life
+  requires: [ironwork]
+  needs: [people 100000000]
+
+- id: wiredrawing
+  name: Wire
+  icon: wiredrawing
+  tab: metals
+  after: life
+  requires: [forge]
+  needs: [people 150000000]
+
+- id: horseshoes
+  name: Horseshoes
+  icon: horseshoes
+  tab: metals
+  after: life
+  requires: [forge, horses]
+  needs: [people 150000000]
+
+- id: steel
+  name: Steel
+  icon: steel
+  tab: metals
+  after: life
+  requires: [forge]
+  needs: [people 200000000]
+
+# ======== Book › Technosphere › Crafts and machines (chapter Hands) ========
+
+- id: kiln
+  name: Kilns
+  icon: kiln
+  tab: crafts
+  after: life
+  requires: [pottery]
+  needs: [people 20000000]
+
+- id: potterswheel
+  name: "Potter's Wheel"
+  icon: potterswheel
+  tab: crafts
+  after: life
+  requires: [pottery]
+  needs: [people 20000000]
+
+- id: plough
+  name: Plough
+  icon: plough
+  tab: crafts
+  after: life
+  requires: [farming, herding]
+  needs: [people 10000000]
+
+- id: lever
+  name: Lever
+  icon: lever
+  tab: crafts
+  after: life
+  requires: [flint, measuring]
+  needs: [people 50000000]
+
+- id: wheel
+  name: Wheel
+  icon: wheel
+  tab: crafts
+  after: life
+  requires: [potterswheel]
+  needs: [people 40000000]
+
+- id: glass
+  name: Glass
+  icon: glass
+  tab: crafts
+  after: life
+  requires: [kiln]
+  needs: [people 60000000]
+
+- id: pulley
+  name: Pulley
+  icon: pulley
+  tab: crafts
+  after: life
+  requires: [lever, rope]
+  needs: [people 80000000]
+
+- id: screw
+  name: Screw
+  icon: screw
+  tab: crafts
+  after: life
+  requires: [lever, geometry]
+  needs: [people 200000000]
+
+- id: horsecollar
+  name: Horse Collar
+  icon: horsecollar
+  tab: crafts
+  after: life
+  requires: [plough, horses]
+  needs: [people 200000000]
+
+- id: croprotation
+  name: Crop Rotation
+  icon: croprotation
+  tab: crafts
+  after: life
+  requires: [plough]
+  needs: [people 250000000]
+
+- id: cart
+  name: Carts
+  icon: cart
+  tab: crafts
+  after: life
+  requires: [wheel, herding]
+  needs: [people 50000000]
+
+- id: loom
+  name: Loom
+  icon: loom
+  tab: crafts
+  after: life
+  requires: [weaving]
+  needs: [people 20000000]
+
+- id: papyrus
+  name: Papyrus
+  icon: papyrus
+  tab: crafts
+  after: life
+  requires: [writing]
+  needs: [people 100000000]
+
+- id: chariot
+  name: Chariots
+  icon: chariot
+  tab: crafts
+  after: life
+  requires: [cart, horses, bronze]
+  needs: [people 100000000]
+
+- id: gears
+  name: Gears
+  icon: gears
+  tab: crafts
+  after: life
+  requires: [wheel, bronze]
+  needs: [people 150000000]
+
+- id: stirrups
+  name: Stirrups
+  icon: stirrups
+  tab: crafts
+  after: life
+  requires: [horses, bronze]
+  needs: [people 200000000]
+
+- id: spinningwheel
+  name: Spinning Wheel
+  icon: spinningwheel
+  tab: crafts
+  after: life
+  requires: [loom]
+  needs: [people 250000000]
+
+- id: paper
+  name: Paper
+  icon: paper
+  tab: crafts
+  after: life
+  requires: [papyrus]
+  needs: [people 150000000]
+
+- id: crane
+  name: Cranes
+  icon: crane
+  tab: crafts
+  after: life
+  requires: [pulley, gears]
+  needs: [people 200000000]
+
+- id: waterwheel
+  name: Water Wheel
+  icon: waterwheel
+  tab: crafts
+  after: life
+  requires: [gears, rivers]
+  needs: [people 200000000]
+
+- id: windmill
+  name: Windmill
+  icon: windmill
+  tab: crafts
+  after: life
+  requires: [gears, wind]
+  needs: [people 200000000]
+
+- id: locks
+  name: Locks and Keys
+  icon: locks
+  tab: crafts
+  after: life
+  requires: [ironwork, gears]
+  needs: [people 250000000]
+
+- id: gristmill
+  name: Grain Mill
+  icon: gristmill
+  tab: crafts
+  after: life
+  requires: [waterwheel]
+  needs: [people 200000000]
+
+- id: kites
+  name: Kites
+  icon: kites
+  tab: crafts
+  after: life
+  requires: [silk, paper]
+  needs: [people 200000000]
+
+- id: fireworks
+  name: Fireworks
+  icon: fireworks
+  tab: crafts
+  after: life
+  requires: [alchemy, paper]
+  needs: [people 300000000]
+
+# ======== Book › Technosphere › Building (chapter Hands) ========
+
+- id: firedbricks
+  name: Fired Bricks
+  icon: firedbricks
+  tab: building
+  after: life
+  requires: [kiln, mudbrick]
+  needs: [people 60000000]
+
+- id: tiles
+  name: Roof Tiles
+  icon: tiles
+  tab: building
+  after: life
+  requires: [kiln, houses]
+  needs: [people 100000000]
+
+- id: chimneys
+  name: Chimneys
+  icon: chimneys
+  tab: building
+  after: life
+  requires: [firedbricks]
+  needs: [people 250000000]
+
+- id: windows
+  name: Glass Windows
+  icon: windows
+  tab: building
+  after: life
+  requires: [glass, firedbricks]
+  needs: [people 250000000]
+
+- id: stonework
+  name: Dressed Stone
+  icon: stonework
+  tab: building
+  after: life
+  requires: [bronze, mudbrick]
+  needs: [people 60000000]
+
+- id: columns
+  name: Columns
+  icon: columns
+  tab: building
+  after: life
+  requires: [stonework]
+  needs: [people 100000000]
+
+- id: mortar
+  name: Mortar
+  icon: mortar
+  tab: building
+  after: life
+  requires: [kiln, stonework]
+  needs: [people 100000000]
+
+- id: pyramids
+  name: Pyramids
+  icon: pyramids
+  tab: building
+  after: life
+  requires: [stonework, geometry, kings]
+  needs: [people 200000000]
+
+- id: arches
+  name: Arches
+  icon: arches
+  tab: building
+  after: life
+  requires: [columns]
+  needs: [people 200000000]
+
+- id: concrete
+  name: Concrete
+  icon: concrete
+  tab: building
+  after: life
+  requires: [mortar, volcano]
+  needs: [people 200000000]
+
+- id: aqueducts
+  name: Aqueducts
+  icon: aqueducts
+  tab: building
+  after: life
+  requires: [arches, concrete]
+  needs: [people 200000000]
+
+- id: domes
+  name: Domes
+  icon: domes
+  tab: building
+  after: life
+  requires: [arches, concrete]
+  needs: [people 200000000]
+
+- id: bridges
+  name: Stone Bridges
+  icon: bridges
+  tab: building
+  after: life
+  requires: [arches, roads]
+  needs: [people 200000000]
+
+- id: plumbing
+  name: Plumbing
+  icon: plumbing
+  tab: building
+  after: life
+  requires: [aqueducts]
+  needs: [people 250000000]
+
+- id: castles
+  name: Castles
+  icon: castles
+  tab: building
+  after: life
+  requires: [walls, feudalism]
+  needs: [people 300000000]
+
+- id: cathedrals
+  name: Cathedrals
+  icon: cathedrals
+  tab: building
+  after: life
+  requires: [arches, glass, monasteries]
+  needs: [people 300000000]
+
+# ======== Book › Technosphere › Ships (chapter Hands) ========
+
+- id: sailboats
+  name: Sailboats
+  icon: sailboats
+  tab: ships
+  after: life
+  requires: [dugout, weaving]
+  needs: [people 50000000]
+
+- id: astrolabe
+  name: Astrolabe
+  icon: astrolabe
+  tab: ships
+  after: life
+  requires: [starlore, geometry]
+  needs: [people 250000000]
+
+- id: tar
+  name: Tar
+  icon: tar
+  tab: ships
+  after: life
+  requires: [charcoal, sailboats]
+  needs: [people 80000000]
+
+- id: galleys
+  name: Galleys
+  icon: galleys
+  tab: ships
+  after: life
+  requires: [sailboats]
+  needs: [people 100000000]
+
+- id: rudder
+  name: Rudder
+  icon: rudder
+  tab: ships
+  after: life
+  requires: [galleys]
+  needs: [people 200000000]
+
+- id: compass
+  name: Compass
+  icon: compassIcon
+  tab: ships
+  after: life
+  requires: [ironwork, magnet]
+  needs: [people 200000000]
+
+- id: canals
+  name: Canals
+  icon: canals
+  tab: ships
+  after: life
+  requires: [irrigation, waterwheel]
+  needs: [people 200000000]
+
+- id: caravels
+  name: Caravels
+  icon: caravels
+  tab: ships
+  after: life
+  requires: [rudder, compass, tar]
+  needs: [people 300000000]
+
+- id: galleons
+  name: Galleons
+  icon: galleons
+  tab: ships
+  after: life
+  requires: [caravels]
+  needs: [people 350000000]
+
+# ======== Book › Technosphere › Clocks and lenses (chapter Hands) ========
+
+- id: abacus
+  name: Abacus
+  icon: abacus
+  tab: instruments
+  after: life
+  requires: [arithmetic]
+  needs: [people 100000000]
+
+- id: lenses
+  name: Lenses
+  icon: lenses
+  tab: instruments
+  after: life
+  requires: [optics]
+  needs: [people 250000000]
+
+- id: spectacles
+  name: Spectacles
+  icon: spectacles
+  tab: instruments
+  after: life
+  requires: [lenses]
+  needs: [people 300000000]
+
+- id: telescope
+  name: Telescope
+  icon: telescope
+  tab: instruments
+  after: life
+  requires: [lenses]
+  needs: [people 300000000]
+
+- id: microscope
+  name: Microscope
+  icon: microscope
+  tab: instruments
+  after: life
+  requires: [lenses]
+  needs: [people 300000000]
+
+- id: sundial
+  name: Sundial
+  icon: sundial
+  tab: instruments
+  after: life
+  requires: [calendar, geometry]
+  needs: [people 150000000]
+
+- id: mechcalc
+  name: Calculating Machine
+  icon: mechcalc
+  tab: instruments
+  after: life
+  requires: [gears, arithmetic]
+  needs: [people 400000000]
+
+- id: waterclock
+  name: Water Clock
+  icon: waterclock
+  tab: instruments
+  after: life
+  requires: [sundial, pottery]
+  needs: [people 150000000]
+
+- id: movabletype
+  name: Movable Type
+  icon: movabletype
+  tab: instruments
+  after: life
+  requires: [casting, paper]
+  needs: [people 300000000]
+
+- id: mechclock
+  name: Mechanical Clock
+  icon: mechclock
+  tab: instruments
+  after: life
+  requires: [gears, waterclock]
+  needs: [people 300000000]
+
+- id: printing
+  name: Printing Press
+  icon: printing
+  tab: instruments
+  after: life
+  requires: [movabletype, screw]
+  needs: [people 300000000]
+
+- id: thermometer
+  name: Thermometer
+  icon: thermometer
+  tab: instruments
+  after: life
+  requires: [glass, alchemy]
+  needs: [people 350000000]
+
+- id: barometer
+  name: Barometer
+  icon: barometer
+  tab: instruments
+  after: life
+  requires: [thermometer]
+  needs: [people 350000000]
+
+- id: pendulum
+  name: Pendulum Clock
+  icon: pendulum
+  tab: instruments
+  after: life
+  requires: [mechclock]
+  needs: [people 400000000]
+
+# ======== Book › Technosphere › Coal and steam (chapter Smoke) ========
+
+- id: coal
+  name: Coal Mining
+  icon: coal
+  tab: steam
+  after: life
+  requires: [mining]
+  needs: [people 400000000]
+
+- id: coke
+  name: Coke
+  icon: coke
+  tab: steam
+  after: life
+  requires: [coal, kiln]
+  needs: [people 430000000]
+
+- id: spinningjenny
+  name: Spinning Jenny
+  icon: spinningjenny
+  tab: steam
+  after: life
+  requires: [spinningwheel, waterwheel]
+  needs: [people 490000000]
+
+- id: gaslight
+  name: Gas Lights
+  icon: gaslight
+  tab: steam
+  after: life
+  requires: [coke]
+  needs: [people 650000000]
+
+- id: steamengine
+  name: Steam Engine
+  icon: steamengine
+  tab: steam
+  after: life
+  requires: [coal, casting, barometer]
+  needs: [people 460000000]
+
+- id: powerloom
+  name: Power Loom
+  icon: powerloom
+  tab: steam
+  after: life
+  requires: [loom, steamengine]
+  needs: [people 520000000]
+
+- id: locomotive
+  name: Locomotive
+  icon: locomotive
+  tab: steam
+  after: life
+  requires: [steamengine]
+  needs: [people 580000000]
+
+- id: machinetools
+  name: Machine Tools
+  icon: machinetools
+  tab: steam
+  after: life
+  requires: [steamengine, screw]
+  needs: [people 680000000]
+
+- id: factories
+  name: Factories
+  icon: factories
+  tab: steam
+  after: life
+  requires: [steamengine, powerloom]
+  needs: [people 550000000]
+
+- id: railway
+  name: Railways
+  icon: railway
+  tab: steam
+  after: life
+  requires: [locomotive, bridges]
+  needs: [people 620000000]
+
+- id: interchangeable
+  name: Interchangeable Parts
+  icon: interchangeable
+  tab: steam
+  after: life
+  requires: [machinetools]
+  needs: [people 710000000]
+
+- id: sewingmachine
+  name: Sewing Machine
+  icon: sewingmachine
+  tab: steam
+  after: life
+  requires: [machinetools, boneneedle]
+  needs: [people 740000000]
+
+- id: bicycle
+  name: Bicycle
+  icon: bicycle
+  tab: steam
+  after: life
+  requires: [machinetools, rubber]
+  needs: [people 770000000]
+
+- id: assemblyline
+  name: Assembly Line
+  icon: assemblyline
+  tab: steam
+  after: life
+  requires: [interchangeable, electricmotor]
+  needs: [people 800000000]
+
+# ======== Book › Technosphere › Steel and alloys (chapter Smoke) ========
+
+- id: blastfurnace
+  name: Blast Furnace
+  icon: blastfurnace
+  tab: metals2
+  after: life
+  requires: [coke, steel]
+  needs: [people 500000000]
+
+- id: bessemer
+  name: Mass-Made Steel
+  icon: bessemer
+  tab: metals2
+  after: life
+  requires: [blastfurnace]
+  needs: [people 590000000]
+
+- id: girders
+  name: Steel Girders
+  icon: girders
+  tab: metals2
+  after: life
+  requires: [bessemer]
+  needs: [people 670000000]
+
+- id: cables
+  name: Steel Cables
+  icon: cables
+  tab: metals2
+  after: life
+  requires: [bessemer, wiredrawing]
+  needs: [people 760000000]
+
+- id: aluminium
+  name: Aluminium
+  icon: aluminium
+  tab: metals2
+  after: life
+  requires: [dynamo, periodictable]
+  needs: [people 840000000]
+
+- id: stainless
+  name: Stainless Steel
+  icon: stainless
+  tab: metals2
+  after: life
+  requires: [bessemer, periodictable]
+  needs: [people 930000000]
+
+- id: titanium
+  name: Titanium
+  icon: titanium
+  tab: metals2
+  after: life
+  requires: [aluminium]
+  needs: [people 1010000000]
+
+- id: superalloys
+  name: Superalloys
+  icon: superalloys
+  tab: metals2
+  after: life
+  requires: [titanium]
+  needs: [people 1100000000]
+
+# ======== Book › Technosphere › Cities of steel (chapter Smoke) ========
+
+- id: streetlights
+  name: Street Lights
+  icon: streetlights
+  tab: building2
+  after: life
+  requires: [gaslight]
+  needs: [people 600000000]
+
+- id: reinforced
+  name: Reinforced Concrete
+  icon: reinforced
+  tab: building2
+  after: life
+  requires: [concrete, bessemer]
+  needs: [people 830000000]
+
+- id: elevator
+  name: Elevator
+  icon: elevator
+  tab: building2
+  after: life
+  requires: [steamengine, cables]
+  needs: [people 680000000]
+
+- id: suspension
+  name: Suspension Bridges
+  icon: suspension
+  tab: building2
+  after: life
+  requires: [cables, bridges]
+  needs: [people 900000000]
+
+- id: dams
+  name: Dams
+  icon: dams
+  tab: building2
+  after: life
+  requires: [reinforced]
+  needs: [people 1130000000]
+
+- id: skyscrapers
+  name: Skyscrapers
+  icon: skyscrapers
+  tab: building2
+  after: life
+  requires: [girders, elevator]
+  needs: [people 750000000]
+
+- id: tunnels
+  name: Tunnels
+  icon: tunnels
+  tab: building2
+  after: life
+  requires: [dynamite, railway]
+  needs: [people 980000000]
+
+- id: subway
+  name: Underground Railway
+  icon: subway
+  tab: building2
+  after: life
+  requires: [railway, sewers]
+  needs: [people 1050000000]
+
+- id: airconditioning
+  name: Air Conditioning
+  icon: airconditioning
+  tab: building2
+  after: life
+  requires: [refrigerator]
+  needs: [people 1200000000]
+
+# ======== Book › Technosphere › Steamships (chapter Smoke) ========
+
+- id: sextant
+  name: Sextant
+  icon: sextant
+  tab: ships2
+  after: life
+  requires: [astrolabe, telescope]
+  needs: [people 400000000]
+
+- id: chronometer
+  name: Marine Chronometer
+  icon: chronometer
+  tab: ships2
+  after: life
+  requires: [pendulum, sextant]
+  needs: [people 490000000]
+
+- id: steamship
+  name: Steamships
+  icon: steamship
+  tab: ships2
+  after: life
+  requires: [steamengine, galleons]
+  needs: [people 580000000]
+
+- id: propeller
+  name: Propeller
+  icon: propeller
+  tab: ships2
+  after: life
+  requires: [steamship, screw]
+  needs: [people 670000000]
+
+- id: ironhull
+  name: Iron Hulls
+  icon: ironhull
+  tab: ships2
+  after: life
+  requires: [steamship, bessemer]
+  needs: [people 760000000]
+
+- id: tankers
+  name: Oil Tankers
+  icon: tankers
+  tab: ships2
+  after: life
+  requires: [ironhull, oilwells]
+  needs: [people 1020000000]
+
+- id: submarine
+  name: Submarine
+  icon: submarine
+  tab: ships2
+  after: life
+  requires: [ironhull, diesel]
+  needs: [people 840000000]
+
+- id: icebreakers
+  name: Icebreakers
+  icon: icebreakers
+  tab: ships2
+  after: life
+  requires: [ironhull, diesel]
+  needs: [people 1110000000]
+
+- id: trawlers
+  name: Trawlers
+  icon: trawlers
+  tab: ships2
+  after: life
+  requires: [diesel, ironhull]
+  needs: [people 1200000000]
+
+- id: sonar
+  name: Sonar
+  icon: sonar
+  tab: ships2
+  after: life
+  requires: [submarine, wireless]
+  needs: [people 930000000]
+
+# ======== Book › Technosphere › Chemistry (chapter Smoke) ========
+
+- id: acids
+  name: Acids
+  icon: acids
+  tab: chemistry
+  after: life
+  requires: [alchemy, glass]
+  needs: [people 500000000]
+
+- id: soap
+  name: Soap
+  icon: soap
+  tab: chemistry
+  after: life
+  requires: [acids]
+  needs: [people 550000000]
+
+- id: dyes
+  name: Synthetic Dyes
+  icon: dyes
+  tab: chemistry
+  after: life
+  requires: [coke, acids]
+  needs: [people 590000000]
+
+- id: dynamite
+  name: Dynamite
+  icon: dynamite
+  tab: chemistry
+  after: life
+  requires: [acids, mining]
+  needs: [people 640000000]
+
+- id: rubber
+  name: Rubber
+  icon: rubber
+  tab: chemistry
+  after: life
+  requires: [acids, voyages]
+  needs: [people 690000000]
+
+- id: fertilizer
+  name: Fertiliser
+  icon: fertilizer
+  tab: chemistry
+  after: life
+  requires: [acids, croprotation]
+  needs: [people 730000000]
+
+- id: electrolysis
+  name: Electrolysis
+  icon: electrolysis
+  tab: chemistry
+  after: life
+  requires: [battery, acids]
+  needs: [people 780000000]
+
+- id: plastics
+  name: Plastics
+  icon: plastics
+  tab: chemistry
+  after: life
+  requires: [refinery, acids]
+  needs: [people 870000000]
+
+- id: pesticides
+  name: Pesticides
+  icon: pesticides
+  tab: chemistry
+  after: life
+  requires: [acids, refinery]
+  needs: [people 970000000]
+
+- id: detergents
+  name: Detergents
+  icon: detergents
+  tab: chemistry
+  after: life
+  requires: [soap, refinery]
+  needs: [people 1010000000]
+
+- id: catalysts
+  name: Catalysts
+  icon: catalysts
+  tab: chemistry
+  after: life
+  requires: [periodictable, refinery]
+  needs: [people 1060000000]
+
+- id: nylon
+  name: Nylon
+  icon: nylon
+  tab: chemistry
+  after: life
+  requires: [plastics]
+  needs: [people 920000000]
+
+- id: silicon
+  name: Pure Silicon
+  icon: silicon
+  tab: chemistry
+  after: life
+  requires: [electrolysis, catalysts]
+  needs: [people 1110000000]
+
+- id: fibreglass
+  name: Fibreglass
+  icon: fibreglass
+  tab: chemistry
+  after: life
+  requires: [glass, plastics]
+  needs: [people 1150000000]
+
+- id: carbonfibre
+  name: Carbon Fibre
+  icon: carbonfibre
+  tab: chemistry
+  after: life
+  requires: [nylon]
+  needs: [people 1200000000]
+
+- id: ammonia
+  name: Ammonia from Air
+  icon: ammonia
+  tab: chemistry
+  after: life
+  requires: [fertilizer, thermodynamics]
+  needs: [people 830000000]
+
+# ======== Book › Technosphere › Electricity (chapter Smoke) ========
+
+- id: battery
+  name: Battery
+  icon: battery
+  tab: electricity
+  after: life
+  requires: [acids, lightning]
+  needs: [people 600000000]
+
+- id: electromagnet
+  name: Electromagnet
+  icon: electromagnet
+  tab: electricity
+  after: life
+  requires: [battery, compass]
+  needs: [people 630000000]
+
+- id: electricmotor
+  name: Electric Motor
+  icon: electricmotor
+  tab: electricity
+  after: life
+  requires: [electromagnet]
+  needs: [people 660000000]
+
+- id: dynamo
+  name: Dynamo
+  icon: dynamo
+  tab: electricity
+  after: life
+  requires: [electromagnet, steamengine]
+  needs: [people 690000000]
+
+- id: lightbulb
+  name: Light Bulb
+  icon: lightbulb
+  tab: electricity
+  after: life
+  requires: [dynamo, glass]
+  needs: [people 710000000]
+
+- id: powerstation
+  name: Power Station
+  icon: powerstation
+  tab: electricity
+  after: life
+  requires: [dynamo, coal]
+  needs: [people 740000000]
+
+- id: transformer
+  name: Transformer
+  icon: transformer
+  tab: electricity
+  after: life
+  requires: [electromagnet, dynamo]
+  needs: [people 770000000]
+
+- id: hydro
+  name: Hydro Power
+  icon: hydro
+  tab: electricity
+  after: life
+  requires: [dams, dynamo]
+  needs: [people 860000000]
+
+- id: washingmachine
+  name: Washing Machine
+  icon: washingmachine
+  tab: electricity
+  after: life
+  requires: [electricmotor, plumbing]
+  needs: [people 910000000]
+
+- id: ac
+  name: Alternating Current
+  icon: ac
+  tab: electricity
+  after: life
+  requires: [powerstation, transformer]
+  needs: [people 800000000]
+
+- id: vacuumtubes
+  name: Vacuum Tubes
+  icon: vacuumtubes
+  tab: electricity
+  after: life
+  requires: [lightbulb]
+  needs: [people 940000000]
+
+- id: neonsigns
+  name: Neon Signs
+  icon: neonsigns
+  tab: electricity
+  after: life
+  requires: [lightbulb]
+  needs: [people 970000000]
+
+- id: trams
+  name: Trams
+  icon: trams
+  tab: electricity
+  after: life
+  requires: [electricmotor, railway]
+  needs: [people 1000000000]
+
+- id: grid
+  name: Power Grid
+  icon: grid
+  tab: electricity
+  after: life
+  requires: [ac, cables]
+  needs: [people 830000000]
+
+- id: refrigerator
+  name: Refrigerator
+  icon: refrigerator
+  tab: electricity
+  after: life
+  requires: [electricmotor, thermodynamics]
+  needs: [people 890000000]
+
+# ======== Book › Technosphere › Oil and engines (chapter Smoke) ========
+
+- id: oilwells
+  name: Oil Wells
+  icon: oilwells
+  tab: oil
+  after: life
+  requires: [steamengine, mining]
+  needs: [people 600000000]
+
+- id: refinery
+  name: Refinery
+  icon: refinery
+  tab: oil
+  after: life
+  requires: [oilwells, acids]
+  needs: [people 640000000]
+
+- id: kerosene
+  name: Kerosene Lamps
+  icon: kerosene
+  tab: oil
+  after: life
+  requires: [refinery]
+  needs: [people 670000000]
+
+- id: asphalt
+  name: Asphalt
+  icon: asphalt
+  tab: oil
+  after: life
+  requires: [refinery]
+  needs: [people 710000000]
+
+- id: combustion
+  name: Combustion Engine
+  icon: combustion
+  tab: oil
+  after: life
+  requires: [refinery, machinetools]
+  needs: [people 740000000]
+
+- id: airships
+  name: Airships
+  icon: airships
+  tab: oil
+  after: life
+  requires: [aluminium, mH2]
+  needs: [people 1020000000]
+
+- id: diesel
+  name: Diesel Engine
+  icon: diesel
+  tab: oil
+  after: life
+  requires: [combustion]
+  needs: [people 780000000]
+
+- id: car
+  name: Motor Car
+  icon: car
+  tab: oil
+  after: life
+  requires: [combustion, rubber]
+  needs: [people 810000000]
+
+- id: chainsaw
+  name: Chainsaw
+  icon: chainsaw
+  tab: oil
+  after: life
+  requires: [combustion, steel]
+  needs: [people 850000000]
+
+- id: airplane
+  name: Aeroplane
+  icon: airplane
+  tab: oil
+  after: life
+  requires: [combustion, kites]
+  needs: [people 990000000]
+
+- id: tractor
+  name: Tractor
+  icon: tractor
+  tab: oil
+  after: life
+  requires: [diesel, plough]
+  needs: [people 880000000]
+
+- id: trucks
+  name: Trucks
+  icon: trucks
+  tab: oil
+  after: life
+  requires: [diesel, car]
+  needs: [people 920000000]
+
+- id: highways
+  name: Highways
+  icon: highways
+  tab: oil
+  after: life
+  requires: [car, asphalt, reinforced]
+  needs: [people 950000000]
+
+- id: helicopter
+  name: Helicopter
+  icon: helicopter
+  tab: oil
+  after: life
+  requires: [airplane]
+  needs: [people 1060000000]
+
+- id: jetengine
+  name: Jet Engine
+  icon: jetengine
+  tab: oil
+  after: life
+  requires: [airplane, thermodynamics]
+  needs: [people 1090000000]
+
+- id: greenrevolution
+  name: Green Revolution
+  icon: greenrevolution
+  tab: oil
+  after: life
+  requires: [tractor, ammonia, pesticides]
+  needs: [people 1200000000]
+
+- id: airliners
+  name: Airliners
+  icon: airliners
+  tab: oil
+  after: life
+  requires: [jetengine, radar]
+  needs: [people 1130000000]
+
+- id: airports
+  name: Airports
+  icon: airports
+  tab: oil
+  after: life
+  requires: [airliners]
+  needs: [people 1160000000]
+
+# ======== Book › Technosphere › Messages (chapter Smoke) ========
+
+- id: semaphore
+  name: Signal Towers
+  icon: semaphore
+  tab: messages
+  after: life
+  requires: [telescope, messengers]
+  needs: [people 500000000]
+
+- id: telegraph
+  name: Telegraph
+  icon: telegraph
+  tab: messages
+  after: life
+  requires: [battery, electromagnet]
+  needs: [people 570000000]
+
+- id: morse
+  name: Morse Code
+  icon: morse
+  tab: messages
+  after: life
+  requires: [telegraph]
+  needs: [people 630000000]
+
+- id: seacable
+  name: Undersea Cable
+  icon: seacable
+  tab: messages
+  after: life
+  requires: [telegraph, steamship, rubber]
+  needs: [people 700000000]
+
+- id: telephone
+  name: Telephone
+  icon: telephone
+  tab: messages
+  after: life
+  requires: [telegraph]
+  needs: [people 770000000]
+
+- id: phonograph
+  name: Phonograph
+  icon: phonograph
+  tab: messages
+  after: life
+  requires: [machinetools, telephone]
+  needs: [people 830000000]
+
+- id: tapes
+  name: Magnetic Tape
+  icon: tapes
+  tab: messages
+  after: life
+  requires: [phonograph, plastics]
+  needs: [people 1100000000]
+
+- id: wireless
+  name: Radio
+  icon: wireless
+  tab: messages
+  after: life
+  requires: [vacuumtubes, emtheory]
+  needs: [people 900000000]
+
+- id: television
+  name: Television
+  icon: television
+  tab: messages
+  after: life
+  requires: [wireless, cinema]
+  needs: [people 970000000]
+
+- id: radar
+  name: Radar
+  icon: radar
+  tab: messages
+  after: life
+  requires: [wireless]
+  needs: [people 1030000000]
+
+- id: transistor
+  name: Transistor
+  icon: transistor
+  tab: messages
+  after: life
+  requires: [silicon, quantum, vacuumtubes]
+  needs: [people 1170000000]
+
+- id: lasers
+  name: Lasers
+  icon: lasers
+  tab: messages
+  after: life
+  requires: [quantum]
+  needs: [people 1230000000]
+
+- id: fibreoptics
+  name: Fibre Optics
+  icon: fibreoptics
+  tab: messages
+  after: life
+  requires: [lasers, glass]
+  needs: [people 1300000000]
+
+- id: cellphones
+  name: Mobile Phones
+  icon: cellphones
+  tab: messages
+  after: life
+  requires: [microchip, wireless]
+  needs: [people 1370000000]
+
+- id: touchscreen
+  name: Touchscreens
+  icon: touchscreen
+  tab: messages
+  after: life
+  requires: [microchip]
+  needs: [people 1430000000]
+
+- id: smartphones
+  name: Smartphones
+  icon: smartphones
+  tab: messages
+  after: life
+  requires: [cellphones, web, touchscreen]
+  needs: [people 1500000000]
+
+# ======== Book › Technosphere › Computers (chapter Smoke) ========
+
+- id: binary
+  name: Binary
+  icon: binary
+  tab: computing
+  after: life
+  requires: [logic, mechcalc]
+  needs: [people 610000000]
+
+- id: boolean
+  name: Logic Gates
+  icon: boolean
+  tab: computing
+  after: life
+  requires: [binary, electromagnet]
+  needs: [people 670000000]
+
+- id: punchcards
+  name: Punch Cards
+  icon: punchcards
+  tab: computing
+  after: life
+  requires: [powerloom]
+  needs: [people 500000000]
+
+- id: analyticalengine
+  name: Analytical Engine
+  icon: analyticalengine
+  tab: computing
+  after: life
+  requires: [punchcards, mechcalc]
+  needs: [people 560000000]
+
+- id: computer
+  name: Computer
+  icon: computerIcon
+  tab: computing
+  after: life
+  requires: [vacuumtubes, boolean, analyticalengine]
+  needs: [people 720000000]
+
+- id: programming
+  name: Programming
+  icon: programming
+  tab: computing
+  after: life
+  requires: [computer]
+  needs: [people 780000000]
+
+- id: encryption
+  name: Encryption
+  icon: encryption
+  tab: computing
+  after: life
+  requires: [ciphers, computer]
+  needs: [people 830000000]
+
+- id: microchip
+  name: Microchip
+  icon: microchip
+  tab: computing
+  after: life
+  requires: [transistor]
+  needs: [people 890000000]
+
+- id: microprocessor
+  name: Microprocessor
+  icon: microprocessor
+  tab: computing
+  after: life
+  requires: [microchip, programming]
+  needs: [people 940000000]
+
+- id: internet
+  name: Internet
+  icon: internet
+  tab: computing
+  after: life
+  requires: [microchip, telephone, programming]
+  needs: [people 1110000000]
+
+- id: supercomputers
+  name: Supercomputers
+  icon: supercomputers
+  tab: computing
+  after: life
+  requires: [microprocessor]
+  needs: [people 1000000000]
+
+- id: pc
+  name: Home Computer
+  icon: pc
+  tab: computing
+  after: life
+  requires: [microprocessor]
+  needs: [people 1060000000]
+
+- id: email
+  name: Email
+  icon: email
+  tab: computing
+  after: life
+  requires: [internet]
+  needs: [people 1170000000]
+
+- id: opensource
+  name: Open Source
+  icon: opensource
+  tab: computing
+  after: life
+  requires: [programming, internet]
+  needs: [people 1330000000]
+
+- id: robots
+  name: Industrial Robots
+  icon: robots
+  tab: computing
+  after: life
+  requires: [microprocessor, assemblyline]
+  needs: [people 1440000000]
+
+- id: web
+  name: World Wide Web
+  icon: web
+  tab: computing
+  after: life
+  requires: [internet, pc]
+  needs: [people 1220000000]
+
+- id: printing3d
+  name: 3D Printing
+  icon: printing3d
+  tab: computing
+  after: life
+  requires: [robots, plastics]
+  needs: [people 1500000000]
+
+- id: searchengines
+  name: Search Engines
+  icon: searchengines
+  tab: computing
+  after: life
+  requires: [web]
+  needs: [people 1280000000]
+
+- id: cloud
+  name: Cloud Computing
+  icon: cloudIcon
+  tab: computing
+  after: life
+  requires: [web, supercomputers]
+  needs: [people 1390000000]
+
+# ======== Book › Technosphere › The atom (chapter Smoke) ========
+
+- id: carbondating
+  name: Carbon Dating
+  icon: carbondating
+  tab: atom
+  after: life
+  requires: [radioactivity, deeptime]
+  needs: [people 800000000]
+
+- id: fission
+  name: Splitting the Atom
+  icon: fission
+  tab: atom
+  after: life
+  requires: [atommodel]
+  needs: [people 860000000]
+
+- id: reactor
+  name: Nuclear Reactor
+  icon: reactor
+  tab: atom
+  after: life
+  requires: [fission]
+  needs: [people 910000000]
+
+- id: accelerators
+  name: Particle Accelerators
+  icon: accelerators
+  tab: atom
+  after: life
+  requires: [fission, transformer]
+  needs: [people 1080000000]
+
+- id: cryogenics
+  name: Liquid Air
+  icon: cryogenics
+  tab: atom
+  after: life
+  requires: [refrigerator]
+  needs: [people 1130000000]
+
+- id: atomicclock
+  name: Atomic Clock
+  icon: atomicclock
+  tab: atom
+  after: life
+  requires: [quantum, chronometer]
+  needs: [people 1240000000]
+
+- id: nuclearpower
+  name: Nuclear Power
+  icon: nuclearpower
+  tab: atom
+  after: life
+  requires: [reactor, grid]
+  needs: [people 970000000]
+
+- id: isotopes
+  name: Medical Isotopes
+  icon: isotopes
+  tab: atom
+  after: life
+  requires: [reactor, xrays]
+  needs: [people 1020000000]
+
+- id: superconductors
+  name: Superconductors
+  icon: superconductors
+  tab: atom
+  after: life
+  requires: [cryogenics, quantum]
+  needs: [people 1190000000]
+
+- id: fusionresearch
+  name: Fusion Research
+  icon: fusionresearch
+  tab: atom
+  after: life
+  requires: [accelerators, superconductors]
+  needs: [people 1300000000]
+
+# ======== Book › Technosphere › Smoke and waste (chapter Smoke) ========
+
+- id: smog
+  name: Smog
+  icon: smog
+  tab: smokewaste
+  after: life
+  requires: [factories, coal]
+  needs: [people 700000000]
+
+- id: acidrain
+  name: Acid Rain
+  icon: acidrain
+  tab: smokewaste
+  after: life
+  requires: [smog, acids]
+  needs: [people 770000000]
+
+- id: oilspills
+  name: Oil Spills
+  icon: oilspills
+  tab: smokewaste
+  after: life
+  requires: [tankers]
+  needs: [people 1170000000]
+
+- id: leadpetrol
+  name: Leaded Petrol
+  icon: leadpetrol
+  tab: smokewaste
+  after: life
+  requires: [car]
+  needs: [people 830000000]
+
+- id: clearcutting
+  name: Clear-Cutting
+  icon: clearcutting
+  tab: smokewaste
+  after: life
+  requires: [chainsaw]
+  needs: [people 970000000]
+
+- id: dustbowl
+  name: Dust Bowl
+  icon: dustbowl
+  tab: smokewaste
+  after: life
+  requires: [tractor]
+  needs: [people 900000000]
+
+- id: stripmining
+  name: Strip Mining
+  icon: stripmining
+  tab: smokewaste
+  after: life
+  requires: [dynamite, trucks]
+  needs: [people 1030000000]
+
+- id: overfishing
+  name: Overfishing
+  icon: overfishing
+  tab: smokewaste
+  after: life
+  requires: [trawlers]
+  needs: [people 1100000000]
+
+- id: extinctionwave
+  name: Extinction Wave
+  icon: extinctionwave
+  tab: smokewaste
+  after: life
+  requires: [ecology, clearcutting, overfishing]
+  needs: [people 1500000000]
+
+- id: landfills
+  name: Landfills
+  icon: landfills
+  tab: smokewaste
+  after: life
+  requires: [supermarkets, trucks]
+  needs: [people 1230000000]
+
+- id: ozonehole
+  name: Ozone Hole
+  icon: ozonehole
+  tab: smokewaste
+  after: life
+  requires: [refrigerator, keeling]
+  needs: [people 1430000000]
+
+- id: plasticwaste
+  name: Plastic Waste
+  icon: plasticwaste
+  tab: smokewaste
+  after: life
+  requires: [plastics, landfills]
+  needs: [people 1300000000]
+
+- id: microplastics
+  name: Microplastics
+  icon: microplastics
+  tab: smokewaste
+  after: life
+  requires: [plasticwaste, microscope]
+  needs: [people 1370000000]
+
+# ======== Book › Technosphere › Clean energy (chapter Repair) ========
+
+- id: geothermal
+  name: Geothermal Power
+  icon: geothermal
+  tab: cleanenergy
+  after: life
+  requires: [volcano, oilwells]
+  needs: [people 1630000000]
+
+- id: tidalpower
+  name: Tidal Power
+  icon: tidalpower
+  tab: cleanenergy
+  after: life
+  requires: [tides, dams]
+  needs: [people 1700000000]
+
+- id: bikelanes
+  name: Cycle Lanes
+  icon: bikelanes
+  tab: cleanenergy
+  after: life
+  requires: [bicycle]
+  needs: [people 2170000000]
+
+- id: windturbines
+  name: Wind Turbines
+  icon: windturbines
+  tab: cleanenergy
+  after: life
+  requires: [windmill, carbonfibre]
+  needs: [people 1570000000]
+
+- id: solarcells
+  name: Solar Cells
+  icon: solarcells
+  tab: cleanenergy
+  after: life
+  requires: [transistor]
+  needs: [people 1500000000]
+
+- id: led
+  name: LED Lights
+  icon: led
+  tab: cleanenergy
+  after: life
+  requires: [transistor, lightbulb]
+  needs: [people 1830000000]
+
+- id: lithium
+  name: Lithium Batteries
+  icon: lithium
+  tab: cleanenergy
+  after: life
+  requires: [battery, microchip]
+  needs: [people 1770000000]
+
+- id: heatpumps
+  name: Heat Pumps
+  icon: heatpumps
+  tab: cleanenergy
+  after: life
+  requires: [refrigerator, solarcells]
+  needs: [people 1970000000]
+
+- id: greenhydrogen
+  name: Green Hydrogen
+  icon: greenhydrogen
+  tab: cleanenergy
+  after: life
+  requires: [electrolysis, solarcells, windturbines]
+  needs: [people 2370000000]
+
+- id: electriccars
+  name: Electric Cars
+  icon: electriccars
+  tab: cleanenergy
+  after: life
+  requires: [lithium, car]
+  needs: [people 1900000000]
+
+- id: smartgrid
+  name: Smart Grid
+  icon: smartgrid
+  tab: cleanenergy
+  after: life
+  requires: [grid, internet]
+  needs: [people 2030000000]
+
+- id: passivehouses
+  name: Passive Houses
+  icon: passivehouses
+  tab: cleanenergy
+  after: life
+  requires: [heatpumps, windows]
+  needs: [people 2230000000]
+
+- id: electricplanes
+  name: Electric Planes
+  icon: electricplanes
+  tab: cleanenergy
+  after: life
+  requires: [lithium, airliners]
+  needs: [people 2430000000]
+
+- id: highspeedrail
+  name: High-Speed Rail
+  icon: highspeedrail
+  tab: cleanenergy
+  after: life
+  requires: [trams, smartgrid]
+  needs: [people 2100000000]
+
+- id: greenroofs
+  name: Green Roofs
+  icon: greenroofs
+  tab: cleanenergy
+  after: life
+  requires: [passivehouses]
+  needs: [people 2300000000]
+
+- id: fusionpower
+  name: Fusion Power
+  icon: fusionpower
+  tab: cleanenergy
+  after: life
+  requires: [fusionresearch, supercomputers]
+  needs: [people 2500000000]
+
+# ======== Book › Technosphere › Mending the planet (chapter Repair) ========
+
+- id: scrubbers
+  name: Smokestack Scrubbers
+  icon: scrubbers
+  tab: mending
+  after: life
+  requires: [acidrain]
+  needs: [people 1550000000]
+
+- id: catalytic
+  name: Catalytic Converter
+  icon: catalytic
+  tab: mending
+  after: life
+  requires: [catalysts, leadpetrol]
+  needs: [people 1600000000]
+
+- id: reforestation
+  name: Planting Forests
+  icon: reforestation
+  tab: mending
+  after: life
+  requires: [clearcutting]
+  needs: [people 1850000000]
+
+- id: cleanair
+  name: Clean Air
+  icon: cleanair
+  tab: mending
+  after: life
+  requires: [scrubbers, catalytic]
+  needs: [people 1650000000]
+
+- id: nationalparks
+  name: National Parks
+  icon: nationalparks
+  tab: mending
+  after: life
+  requires: [ecology]
+  needs: [people 1750000000]
+
+- id: organicfarming
+  name: Organic Farming
+  icon: organicfarming
+  tab: mending
+  after: life
+  requires: [pesticides, ecology]
+  needs: [people 2050000000]
+
+- id: marinereserves
+  name: Protected Seas
+  icon: marinereserves
+  tab: mending
+  after: life
+  requires: [overfishing, nationalparks]
+  needs: [people 1800000000]
+
+- id: rewilding
+  name: Rewilding
+  icon: rewilding
+  tab: mending
+  after: life
+  requires: [nationalparks, extinctionwave]
+  needs: [people 1900000000]
+
+- id: seedvault
+  name: Seed Vault
+  icon: seedvault
+  tab: mending
+  after: life
+  requires: [cryogenics, organicfarming]
+  needs: [people 2100000000]
+
+- id: recycling
+  name: Recycling
+  icon: recycling
+  tab: mending
+  after: life
+  requires: [landfills]
+  needs: [people 1500000000]
+
+- id: montreal
+  name: Ozone Treaty
+  icon: montreal
+  tab: mending
+  after: life
+  requires: [ozonehole, unitednations]
+  needs: [people 1700000000]
+
+- id: coralnurseries
+  name: Coral Gardens
+  icon: coralnurseries
+  tab: mending
+  after: life
+  requires: [marinereserves]
+  needs: [people 1950000000]
+
+- id: speciesrescue
+  name: Species Rescue
+  icon: speciesrescue
+  tab: mending
+  after: life
+  requires: [rewilding, genome]
+  needs: [people 2000000000]
+
+- id: verticalfarms
+  name: Vertical Farms
+  icon: verticalfarms
+  tab: mending
+  after: life
+  requires: [led, greenrevolution]
+  needs: [people 2150000000]
+
+- id: desalination
+  name: Desalination
+  icon: desalination
+  tab: mending
+  after: life
+  requires: [solarcells, cleanwater]
+  needs: [people 2250000000]
+
+- id: labmeat
+  name: Grown Meat
+  icon: labmeat
+  tab: mending
+  after: life
+  requires: [genetherapy, verticalfarms]
+  needs: [people 2200000000]
+
+- id: carboncapture
+  name: Carbon Capture
+  icon: carboncapture
+  tab: mending
+  after: life
+  requires: [climatemodels, catalysts]
+  needs: [people 2450000000]
+
+- id: parisagreement
+  name: Climate Treaty
+  icon: parisagreement
+  tab: mending
+  after: life
+  requires: [climatemodels, montreal]
+  needs: [people 2500000000]
+
+- id: repairable
+  name: Right to Repair
+  icon: repairable
+  tab: mending
+  after: life
+  requires: [recycling, opensource]
+  needs: [people 2350000000]
+
+- id: circulareconomy
+  name: Circular Economy
+  icon: circulareconomy
+  tab: mending
+  after: life
+  requires: [repairable]
+  needs: [people 2400000000]
+
+- id: citizenscience
+  name: Citizen Science
+  icon: citizenscience
+  tab: mending
+  after: life
+  requires: [socialmedia, ecology]
+  needs: [people 2300000000]
+
+# ======== Book › Technosphere › Rockets (chapter Skies) ========
+
+- id: liquidrocket
+  name: Liquid-Fuel Rocket
+  icon: liquidrocket
+  tab: rockets
+  after: life
+  requires: [fireworks, cryogenics]
+  needs: [people 1500000000]
+
+- id: multistage
+  name: Multistage Rockets
+  icon: multistage
+  tab: rockets
+  after: life
+  requires: [liquidrocket]
+  needs: [people 1560000000]
+
+- id: spaceport
+  name: Spaceport
+  icon: spaceport
+  tab: rockets
+  after: life
+  requires: [multistage]
+  needs: [people 1620000000]
+
+- id: satellite
+  name: First Satellite
+  icon: satellite
+  tab: rockets
+  after: life
+  requires: [multistage, wireless]
+  needs: [people 1680000000]
+
+- id: weathersats
+  name: Weather Satellites
+  icon: weathersats
+  tab: rockets
+  after: life
+  requires: [satellite, climatemodels]
+  needs: [people 1740000000]
+
+- id: satellitetv
+  name: Satellite TV
+  icon: satellitetv
+  tab: rockets
+  after: life
+  requires: [satellite, television]
+  needs: [people 1790000000]
+
+- id: gps
+  name: Satellite Navigation
+  icon: gps
+  tab: rockets
+  after: life
+  requires: [satellite, atomicclock]
+  needs: [people 1850000000]
+
+- id: spaceflight
+  name: A Person in Space
+  icon: spaceflight
+  tab: rockets
+  after: life
+  requires: [satellite]
+  needs: [people 1910000000]
+
+- id: probes
+  name: Space Probes
+  icon: probes
+  tab: rockets
+  after: life
+  requires: [satellite, microchip]
+  needs: [people 2320000000]
+
+- id: spacesuit
+  name: Spacesuits
+  icon: spacesuit
+  tab: rockets
+  after: life
+  requires: [spaceflight, nylon]
+  needs: [people 1970000000]
+
+- id: grandtour
+  name: Grand Tour
+  icon: grandtour
+  tab: rockets
+  after: life
+  requires: [probes]
+  needs: [people 2380000000]
+
+- id: cometlander
+  name: Comet Lander
+  icon: cometlander
+  tab: rockets
+  after: life
+  requires: [probes, famous]
+  needs: [people 2440000000]
+
+- id: sunprobe
+  name: Sun Probe
+  icon: sunprobe
+  tab: rockets
+  after: life
+  requires: [probes, solarwind]
+  needs: [people 2500000000]
+
+- id: spacewalk
+  name: Spacewalk
+  icon: spacewalk
+  tab: rockets
+  after: life
+  requires: [spacesuit]
+  needs: [people 2030000000]
+
+- id: docking
+  name: Docking
+  icon: docking
+  tab: rockets
+  after: life
+  requires: [spacewalk, computer]
+  needs: [people 2090000000]
+
+- id: moonlanding
+  name: Moon Landing
+  icon: moonlanding
+  tab: rockets
+  after: life
+  requires: [docking]
+  needs: [people 2150000000]
+
+- id: lunarrover
+  name: Moon Buggy
+  icon: lunarrover
+  tab: rockets
+  after: life
+  requires: [moonlanding]
+  needs: [people 2210000000]
+
+- id: earthrise
+  name: Earthrise
+  icon: earthrise
+  tab: rockets
+  after: life
+  requires: [moonlanding, photography]
+  needs: [people 2260000000]
+
+# ======== Book › Technosphere › Spacefaring (chapter Skies) ========
+
+- id: marsrover
+  name: Mars Rover
+  icon: marsrover
+  tab: spacefaring
+  after: life
+  requires: [probes, robots]
+  needs: [people 2640000000]
+
+- id: iondrive
+  name: Ion Drive
+  icon: iondrive
+  tab: spacefaring
+  after: life
+  requires: [probes, accelerators]
+  needs: [people 2690000000]
+
+- id: solarsail
+  name: Solar Sail
+  icon: solarsail
+  tab: spacefaring
+  after: life
+  requires: [probes, solarwind]
+  needs: [people 2720000000]
+
+- id: fusiondrive
+  name: Fusion Drive
+  icon: fusiondrive
+  tab: spacefaring
+  after: life
+  requires: [fusionpower, iondrive]
+  needs: [people 2940000000]
+
+- id: spacestation
+  name: Space Station
+  icon: spacestation
+  tab: spacefaring
+  after: life
+  requires: [docking]
+  needs: [people 2500000000]
+
+- id: shuttle
+  name: Space Shuttle
+  icon: shuttle
+  tab: spacefaring
+  after: life
+  requires: [docking, carbonfibre]
+  needs: [people 2560000000]
+
+- id: spacemedicine
+  name: Space Medicine
+  icon: spacemedicine
+  tab: spacefaring
+  after: life
+  requires: [spacestation]
+  needs: [people 2530000000]
+
+- id: spacetelescope
+  name: Space Telescope
+  icon: spacetelescope
+  tab: spacefaring
+  after: life
+  requires: [shuttle, telescope]
+  needs: [people 2580000000]
+
+- id: reusable
+  name: Reusable Rockets
+  icon: reusable
+  tab: spacefaring
+  after: life
+  requires: [shuttle, supercomputers]
+  needs: [people 2670000000]
+
+- id: exoplanets
+  name: Other Worlds
+  icon: exoplanets
+  tab: spacefaring
+  after: life
+  requires: [spacetelescope]
+  needs: [people 2610000000]
+
+- id: spacetourism
+  name: Space Tourism
+  icon: spacetourism
+  tab: spacefaring
+  after: life
+  requires: [reusable, tourism]
+  needs: [people 2750000000]
+
+- id: moonbase
+  name: Moon Base
+  icon: moonbase
+  tab: spacefaring
+  after: life
+  requires: [reusable, printing3d]
+  needs: [people 2780000000]
+
+- id: asteroidmining
+  name: Asteroid Mining
+  icon: asteroidmining
+  tab: spacefaring
+  after: life
+  requires: [moonbase, robots]
+  needs: [people 2810000000]
+
+- id: spacefarms
+  name: Space Farms
+  icon: spacefarms
+  tab: spacefaring
+  after: life
+  requires: [verticalfarms, moonbase]
+  needs: [people 2830000000]
+
+- id: marsbase
+  name: Mars Base
+  icon: marsbase
+  tab: spacefaring
+  after: life
+  requires: [moonbase, marsrover, spacefarms]
+  needs: [people 2860000000]
+
+- id: orbitalshipyard
+  name: Orbital Shipyard
+  icon: orbitalshipyard
+  tab: spacefaring
+  after: life
+  requires: [asteroidmining, spacestation]
+  needs: [people 2920000000]
+
+- id: terraforming
+  name: Terraforming
+  icon: terraforming
+  tab: spacefaring
+  after: life
+  requires: [marsbase, carboncapture]
+  needs: [people 2890000000]
+
+- id: spacehabitat
+  name: Space Habitat
+  icon: spacehabitat
+  tab: spacefaring
+  after: life
+  requires: [orbitalshipyard, spacefarms]
+  needs: [people 2970000000]
+
+- id: starship
+  name: Starship
+  icon: starship
+  tab: spacefaring
+  after: life
+  requires: [orbitalshipyard, fusiondrive, spacehabitat]
+  needs: [people 3000000000]
+
+# ======== The other planets: the Moon and Mars ========
+# Each planet is a world of its own, opened by a card on Earth (data/planets.yaml: Moon Base opens the Moon, Mars
+# Base opens Mars). A card with `planet` shows only on that planet; Earth's cards have none, so they never show
+# there. The Moon is a mining outpost: what it mines helps the other planets of its system (src/core/planets).
+# Mars is terraformed: thicker air, warmth, the thaw (the ice game, as on Earth), seas, then life seeded into them.
+# What the cards do over time is in src/core/cards/planets.js; how many people each houses in src/core/planets.
+
+# ======== Book › Moon › Outpost ========
+
+- id: lunarhab
+  name: Habitat Modules
+  icon: lunarhab
+  tab: lunarbase
+  planet: moon
+
+- id: lunarsolar
+  name: Solar Arrays
+  icon: lunarsolar
+  tab: lunarbase
+  planet: moon
+  requires: [lunarhab]
+  needs: [people 1500]
+
+- id: lunarice
+  name: Polar Ice
+  icon: lunarice
+  tab: lunarbase
+  planet: moon
+  requires: [lunarhab]
+  needs: [people 1500]
+
+- id: lunaroxygen
+  name: Oxygen from Rock
+  icon: lunaroxygen
+  tab: lunarbase
+  planet: moon
+  requires: [lunarsolar]
+  needs: [people 2000]
+
+- id: lunarfarm
+  name: Moon Greenhouses
+  icon: lunarfarm
+  tab: lunarbase
+  planet: moon
+  requires: [lunarice, lunaroxygen]
+  needs: [people 3000]
+
+- id: lavatubes
+  name: Lava Tubes
+  icon: lavatubes
+  tab: lunarbase
+  planet: moon
+  requires: [lunarhab]
+  needs: [people 4000]
+
+- id: regolithbricks
+  name: Regolith Bricks
+  icon: regolithbricks
+  tab: lunarbase
+  planet: moon
+  requires: [lunarsolar]
+  needs: [people 2500]
+
+# ======== Book › Moon › Mining ========
+
+- id: regolithmining
+  name: Regolith Mining
+  icon: regolithmining
+  tab: lunarmining
+  planet: moon
+  requires: [regolithbricks]
+  needs: [people 5000]
+
+- id: ilmenite
+  name: Titanium Ore
+  icon: ilmenite
+  tab: lunarmining
+  planet: moon
+  requires: [regolithmining]
+  needs: [people 7000]
+
+- id: lunarsmelter
+  name: Lunar Smelter
+  icon: lunarsmelter
+  tab: lunarmining
+  planet: moon
+  requires: [ilmenite, lunarsolar]
+  needs: [people 9000]
+
+- id: lunarrareearths
+  name: Rare Metals
+  icon: lunarrareearths
+  tab: lunarmining
+  planet: moon
+  requires: [lunarsmelter]
+  needs: [people 12000]
+
+- id: helium3
+  name: Helium-3
+  icon: helium3
+  tab: lunarmining
+  planet: moon
+  requires: [regolithmining]
+  needs: [people 10000]
+
+# ======== Book › Moon › Launch site ========
+
+- id: fueldepot
+  name: Fuel Depot
+  icon: fueldepot
+  tab: lunarlaunch
+  planet: moon
+  requires: [lunarice, lunaroxygen]
+  needs: [people 8000]
+
+- id: massdriver
+  name: Mass Driver
+  icon: massdriver
+  tab: lunarlaunch
+  planet: moon
+  requires: [lunarsmelter]
+  needs: [people 15000]
+
+- id: farsidetelescope
+  name: Far Side Telescope
+  icon: farsidetelescope
+  tab: lunarlaunch
+  planet: moon
+  requires: [lunarsmelter]
+  needs: [people 12000]
+
+- id: lunarshipyard
+  name: Moon Shipyard
+  icon: lunarshipyard
+  tab: lunarlaunch
+  planet: moon
+  requires: [massdriver, lunarrareearths]
+  needs: [people 20000]
+
+- id: mooncity
+  name: Moon City
+  icon: mooncity
+  tab: lunarlaunch
+  planet: moon
+  requires: [lavatubes, lunarfarm, lunarshipyard]
+  needs: [people 30000]
+
+# ======== Book › Mars › Base ========
+
+- id: marsdomes
+  name: Habitat Domes
+  icon: marsdomes
+  tab: marscamp
+  planet: mars
+
+- id: marsice
+  name: Water from Ice
+  icon: marsice
+  tab: marscamp
+  planet: mars
+  requires: [marsdomes]
+  needs: [people 1500]
+
+- id: moxie
+  name: Oxygen Plant
+  icon: moxie
+  tab: marscamp
+  planet: mars
+  requires: [marsdomes]
+  needs: [people 1500]
+
+- id: marsgreenhouse
+  name: Mars Greenhouses
+  icon: marsgreenhouse
+  tab: marscamp
+  planet: mars
+  requires: [marsice, moxie]
+  needs: [people 2500]
+
+- id: marsbricks
+  name: Martian Bricks
+  icon: marsbricks
+  tab: marscamp
+  planet: mars
+  requires: [marsdomes]
+  needs: [people 2000]
+
+- id: marsshelters
+  name: Dust Shelters
+  icon: marsshelters
+  tab: marscamp
+  planet: mars
+  requires: [marsbricks]
+  needs: [people 3500]
+
+# ======== Book › Mars › Air ========
+
+- id: marspoles
+  name: Polar Cap Melt
+  icon: marspoles
+  tab: marsair
+  planet: mars
+  requires: [marsice]
+  needs: [people 4000]
+
+- id: ghgfactories
+  name: Greenhouse Factories
+  icon: ghgfactories
+  tab: marsair
+  planet: mars
+  requires: [marsbricks]
+  needs: [people 5000]
+  ch4: 0.05
+
+- id: marscomets
+  name: Comet Steering
+  icon: marscomets
+  tab: marsair
+  planet: mars
+  requires: [marspoles]
+  needs: [people 7000]
+
+- id: marsshield
+  name: Magnetic Shield
+  icon: marsshield
+  tab: marsair
+  planet: mars
+  requires: [ghgfactories]
+  needs: [people 9000]
+
+- id: marsnitrogen
+  name: Nitrogen Import
+  icon: marsnitrogen
+  tab: marsair
+  planet: mars
+  requires: [marsshield, marscomets]
+  needs: [people 14000]
+
+# ======== Book › Mars › Warmth ========
+
+- id: marsmirrors
+  name: Orbital Mirrors
+  icon: marsmirrors
+  tab: marswarm
+  planet: mars
+  requires: [marspoles]
+  needs: [people 6000]
+  sun: 2.5
+
+- id: darkdust
+  name: Dark Dust
+  icon: darkdust
+  tab: marswarm
+  planet: mars
+  requires: [marspoles]
+  needs: [people 6000]
+  albedo: -0.12
+
+- id: marsthaw
+  name: The Thaw
+  icon: marsthaw
+  tab: marswarm
+  planet: mars
+  requires: [marsmirrors, ghgfactories]
+  needs: [temp -20]
+
+# ======== Book › Mars › Water ========
+
+- id: marsrivers
+  name: Rivers Again
+  icon: marsrivers
+  tab: marswater
+  planet: mars
+  requires: [marsthaw]
+  needs: [temp 0]
+
+- id: marssea
+  name: Northern Sea
+  icon: marssea
+  tab: marswater
+  planet: mars
+  requires: [marsrivers]
+  needs: [water 20]
+
+- id: marsrain
+  name: Rain on Mars
+  icon: marsrain
+  tab: marswater
+  planet: mars
+  requires: [marssea]
+  needs: [water 35]
+
+# ======== Book › Mars › Life ========
+
+- id: marsmicrobes
+  name: Seed Microbes
+  icon: marsmicrobes
+  tab: marslife
+  planet: mars
+  requires: [marssea]
+  needs: [people 10000]
+
+- id: marslichen
+  name: Lichens
+  icon: marslichen
+  tab: marslife
+  planet: mars
+  requires: [marsmicrobes]
+  needs: [people 12000]
+
+- id: marsalgae
+  name: Algae Mats
+  icon: marsalgae
+  tab: marslife
+  planet: mars
+  requires: [marsmicrobes, marssea]
+  needs: [people 14000]
+
+- id: marsmoss
+  name: Mosses
+  icon: marsmoss
+  tab: marslife
+  planet: mars
+  requires: [marslichen]
+  needs: [people 16000]
+
+- id: genebank
+  name: Gene Bank
+  icon: genebank
+  tab: marslife
+  planet: mars
+  requires: [marsalgae]
+  needs: [people 18000]
+  evolveMult: {all: 3}
+
+- id: marsforest
+  name: First Forests
+  icon: marsforest
+  tab: marslife
+  planet: mars
+  requires: [marsmoss, genebank]
+  needs: [oxygen 2]
+
+- id: opensky
+  name: Open Sky
+  icon: opensky
+  tab: marslife
+  planet: mars
+  requires: [marsforest, marsnitrogen]
+  needs: [air 0.5]
+
+# ======== Lab › Mathematics ========
+# Mathematics with the first people (2026-11-21), in the order it was found: tally marks on bone (Lebombo and
+# Ishango bones, about 40,000 and 20,000 years ago); measures of grain and land with the first farms; clay tokens
+# that became written numbers (Sumer, about 3200 BC, with pottery); sums and tables (Babylon, about 2000 BC);
+# fractions and the geometry of fields (Egypt, the Rhind papyrus, about 1650 BC); proof (Thales and Euclid,
+# 600 to 300 BC); pi (Archimedes, about 250 BC); zero as a number (Brahmagupta, AD 628); algebra (al-Khwarizmi,
+# about AD 820). Chapter Hands. The page opens as people walk upright.
+
+- id: counting
+  name: Counting
+  icon: tally
+  tab: mathfirst
+  after: life
+  requires: [upright]
+  needs: [evolved lucy, people 20000]
+
+- id: measuring
+  name: Measuring
+  icon: scales
+  tab: mathfirst
+  after: life
+  requires: [counting, farming]
+  needs: [people 2000000]
+
+- id: numerals
+  name: Numerals
+  icon: tablet
+  tab: mathfirst
+  after: life
+  requires: [counting, pottery]
+  needs: [people 20000000]
+
+- id: arithmetic
+  name: Arithmetic
+  icon: plusTimes
+  tab: mathancient
+  after: life
+  requires: [numerals, villages]
+  needs: [people 50000000]
+
+- id: fractions
+  name: Fractions
+  icon: pie
+  tab: mathancient
+  after: life
+  requires: [arithmetic, measuring]
+  needs: [people 50000000]
+
+- id: geometry
+  name: Geometry
+  icon: triangle
+  tab: mathancient
+  after: life
+  requires: [fractions, houses]
+  needs: [people 200000000]
+
+- id: proof
+  name: Proof
+  icon: compass
+  tab: mathancient
+  after: life
+  requires: [geometry]
+  needs: [people 200000000]
+
+- id: pi
+  name: Pi
+  icon: piSign
+  tab: mathancient
+  after: life
+  requires: [proof]
+  needs: [people 200000000]
+
+- id: zero
+  name: Zero
+  icon: zeroSign
+  tab: mathmiddle
+  after: life
+  requires: [arithmetic, pi]
+  needs: [people 200000000]
+
+- id: algebra
+  name: Algebra
+  icon: xEquals
+  tab: mathmiddle
+  after: life
+  requires: [zero]
+  needs: [people 200000000]
 
 # ======== Science › Noble gases ========
 # They react with nothing, so they do nothing to the climate. Each can exist as gas above its boiling point.
@@ -730,7 +5517,6 @@
   tab: noble
   hidden: true
   needs: [temp -269, done volcano]
-  days: 0.5
 
 - id: neon
   name: Neon
@@ -738,7 +5524,6 @@
   tab: noble
   hidden: true
   needs: [temp -246, comets 1]
-  days: 0.5
 
 - id: argon
   name: Argon
@@ -746,7 +5531,6 @@
   tab: noble
   hidden: true
   needs: [temp -186, done volcano]
-  days: 0.5
 
 - id: krypton
   name: Krypton
@@ -754,7 +5538,6 @@
   tab: noble
   hidden: true
   needs: [temp -153, comets 2]
-  days: 0.5
 
 - id: xenon
   name: Xenon
@@ -762,7 +5545,6 @@
   tab: noble
   hidden: true
   needs: [temp -108, comets 3]
-  days: 0.5
 
 - id: radon
   name: Radon
@@ -770,7 +5552,6 @@
   tab: noble
   hidden: true
   needs: [temp -62, done plates]
-  days: 0.5
 
 # ======== Physics › Electromagnetism ========
 # Light is the first research of all (Visible light: until then the world is black and white shapes; with it,
@@ -778,171 +5559,391 @@
 # (the Spectrum collection, data/collections.yaml); until then that color is drawn in grey.
 
 # Raindrops split sunlight into every color at once: it needs all of them, rain and the sun in the sky.
-# The ultra-research of the water cycle: it comes after the storm, once Thunderstorms has unlocked its disaster.
+# The ultra-research of the water cycle: it comes after the storm, the Thunderstorm, the story's disaster (until
+# 2026-11-16 that was the Hurricane, which now closes the ocean story Let's play golf).
+
 - id: rainbow
   name: Rainbow
   icon: rainbow
-  tab: spectrum
+  tab: water
   ultra: true
   card: 'Sunlight split by raindrops: each drop bends each color by a slightly different angle.'
   puzzle: spectrum
   after: thaw
-  requires: [hurricane]
+  requires: [thunderstorm]
   needs: [set colors, done rain, clouds 10, daytime]
-  days: 1
 
-# ======== Geosphere › Core ========
-# Magma (id lava): molten rock under the crust, the root of Restless Earth. Everything below grows from it: the
-# spinning iron core's Magnetic Field (a steady spin makes it a dynamo), Volcanoes on land, Hydrothermal Vents on
-# the sea floor, and Plate Tectonics (the churning mantle moves the plates).
+# Invisible Light: the waves beyond the rainbow's two ends; the Beyond the rainbow set is its add-on (2026-11-20).
+- id: invisible
+  name: Invisible Light
+  icon: invisibleLight
+  tab: spectrum
+  requires: [rainbow]
 
+# The story's control: once the whole water cycle is known, a dial on the computer's Weather screen sets how fast
+# the sun steams clouds up (none, low, medium, high; CONTROL_MULT in game.js). High fills the sky, and the
+# hurricane and the flood strike as much more often; none stops the clouds, and the rain with them.
+- id: weather
+  name: Weather Control
+  icon: dial
+  tab: water
+  control: weather
+  after: life
+  requires: [rainbow]
+
+# ======== Man in a Red Cloak (story core) ========
+# The planet's own story, every step developed by hand (the user, 2026-11-13: "research -> enable in world"), each
+# development starting something on the surface: Magma (the molten surface), Rotation (the spin game: swipe the
+# planet until the spin locks and the moon flies out), Crust (the surface cools into rock), Cracks (cracks glow on
+# the crust, the cracks game), Volcanoes (a tapped crack raises a cone), Volcanic Gas (the volcanoes breathe CO₂;
+# known by making CO₂ in the lab), Eruptions (two taps on a cone erupt it; volcanoes erupt by themselves),
+# Supervolcanoes, and the Supereruption as its disaster. Swirling Attraction branches off Magma (Iron Core, then the
+# Magnetic Field), Puzzle pieces off Cracks.
+
+# The root of the story, with no requirement: the molten planet is there from the start (detached from Visible
+# light 2026-11-13, so the stories have roots of their own).
 - id: lava
   name: Magma
   icon: magma
   tab: core
-  requires: [starlight]
-  days: 0.5
+
+# Found by doing: once Magma is developed the planet can be swiped, and the first turn finds Rotation (the spin
+# game: swipe until the spin locks and the moon flies out). The spin locking is the Fire chapter's gate for this
+# story (chapters.yaml).
+- id: rotation
+  name: Rotation
+  icon: rotation
+  tab: core
+  requires: [lava]
+  auto: true # found by swiping the planet round (the spin game, once Magma is developed)
+  needs: [spin 3]
+
+# The young Earth was molten through. Developing Crust starts the cooling: the surface sets into rock in about a
+# minute (COOL_S), and Cracks waits for it (`cooled 1`). Crust ends the Fire chapter.
+- id: crust
+  name: Crust
+  icon: crust
+  tab: core
+  requires: [rotation]
+  needs: [spin 100]
+
+# Once Cracks is developed, cracks glow on the set crust (the cracks game). A tap on a crack finds red; a cone
+# rises there once Volcanoes is developed.
+- id: cracks
+  name: Cracks
+  icon: crack
+  tab: volcanoes
+  requires: [crust]
+  needs: [cooled 1]
+
+# ======== Man in a Red Cloak, the dynamo branch ========
+# The heaviest stuff, iron and nickel, sank to the middle of the molten planet and made the core. A liquid iron
+# core in a spinning planet is a dynamo: its field shields the air from the solar wind, so the air pages open with
+# the Magnetic Field (SECTION_UNLOCKED in game.js). A plain development ends the story: no puzzle, set or disaster.
+- id: ironcore
+  name: Iron Core
+  icon: ironcore
+  tab: core
+  requires: [lava]
 
 - id: magnet
   name: Magnetic Field
   icon: magnet
   tab: core
-  requires: [lava]
-  needs: [spin 100]
-  days: 1
+  requires: [ironcore, rotation] # an iron core, and a planet that turns
 
-# ======== Geosphere › Crust ========
+# ======== Man in a Red Cloak, the volcanoes ========
 # Volcanoes build land, plates move it (water helps them slide), collisions pile up mountains.
 # Snow piles up on the peaks into glaciers; their meltwater and the rain run down as rivers, which fill hollows into lakes.
 
+# Once Volcanoes is developed a tapped crack raises a cone (three cones in all win the cracks game).
 - id: volcano
   name: Volcanoes
   icon: vent
-  tab: land
-  after: sunlit
-  requires: [lava]
-  days: 0.5
+  tab: volcanoes
+  requires: [cracks]
   volcanoes: 5
 
-# Volcanic gas: magma holds steam, CO₂ and sulfur dioxide (the toxic one, smelling of rotten eggs). Tapping a
-# glowing volcano lets it breathe the gas out (CO₂ warms the planet), and argon comes out with it.
+# Volcanic gas: magma holds steam, CO₂ and sulfur dioxide (the toxic one, smelling of rotten eggs). Developed once
+# CO₂ is made in the lab (the mCO2 puzzle) and the volcanoes stand. From then on the volcanoes breathe CO₂ into
+# the air (volcanoRates), a tap on a cone lets one breathe out a cloud of it, and argon comes out with it.
 - id: volcgas
   name: Volcanic Gas
-  icon: vent
-  tab: land
+  icon: volcGas
+  tab: volcanoes
   after: sunlit
-  requires: [volcano]
-  days: 0.5
+  requires: [volcano, mCO2]
 
 # Eruptions: the gas expands as magma rises, like a shaken soda, until the volcano blasts out ash and sulfur
-# haze that cool the planet for a while. From now on volcanoes erupt by themselves.
+# haze that cool the planet for a while. Developed, two taps on a cone erupt it, and volcanoes erupt by themselves.
 - id: eruption
   name: Eruptions
   icon: eruptionBig
-  tab: land
+  tab: volcanoes
   after: sunlit
   requires: [volcgas]
-  needs: [volcanic 3]
-  days: 0.5
 
-- id: lavafields
-  name: Lava Fields
-  icon: lava
-  tab: land
+# Research first, then the world: once Rocks is developed, eruptions leave rocks to find (the Volcanic rocks set,
+# which shows inside this card). A loose card on the volcanoes page.
+- id: rock
+  name: Rocks
+  icon: rockPile
+  tab: volcanoes
   after: sunlit
   requires: [eruption]
-  needs: [eruptions 2]
-  days: 1
-  landMult: 2
+  needs: [eruptions 3]
 
 - id: supervolcano
   name: Supervolcanoes
   icon: supervolcano
-  tab: land
+  tab: volcanoes
   after: sunlit
-  requires: [lavafields]
+  requires: [eruption]
   needs: [eruptions 5]
-  days: 2
   volcanoes: 15
   eruptionSize: 2.5
+
+- id: supereruption
+  name: Supereruption
+  icon: superEruption
+  tab: volcanoes
+  after: sunlit
+  disaster: true
+  requires: [supervolcano]
+  needs: [eruptions 15]
 
 - id: plates
   name: Plate Tectonics
   icon: plates
-  tab: land
+  tab: plates
   after: sunlit
-  requires: [lava]
-  needs: [water 5]
-  days: 3
+  requires: [cracks]
   weatherMult: 1.5
 
 - id: collision
   name: Collision
   icon: collide
-  tab: land
+  tab: plates
   after: thaw
   requires: [plates]
-  needs: [land 35]
-  days: 3
+  needs: [land 30]
 
 # Where plates collide, the crust crumples and piles up into mountain ranges, as India pushes up the Himalaya.
 - id: mountains
   name: Mountains
   icon: mountain
-  tab: land
+  tab: plates
   after: thaw
   requires: [collision]
-  days: 3
+  needs: [spent 1]
+
+# Landslide: a slope gives way (a disaster, 2026-11-20).
+- id: landslide
+  name: Landslide
+  icon: landslide
+  tab: plates
+  after: life
+  disaster: true
+  requires: [mountains]
+  needs: [mountains 10]
 
 - id: faults
   name: Fault Lines
   icon: fault
-  tab: land
+  tab: plates
   after: thaw
   requires: [collision]
-  needs: [land 40]
-  days: 3
+  needs: [land 35]
 
-- id: richsoil
-  name: Rich Soil
-  icon: richSoil
-  tab: land
-  ultra: true
-  card: 'Ash and crushed rock from eruptions weather into some of the richest soil on Earth.'
-  puzzle: soillayers
-  evolveMult: {ground: 1.5}
+# Once Gemstones is developed, an earthquake leaves gems to find in the opened ground (the Gems of the plates set,
+# which shows inside this card). A loose card on the plates page.
+- id: gemstone
+  name: Gemstones
+  icon: gemstoneCut
+  tab: plates
   after: thaw
-  requires: [supereruption]
-  needs: [set treasures, plants 1]
-  days: 3
+  requires: [faults]
 
+# The story's control: once Eruptions is developed, a dial on the computer's Land screen sets the pace of the
+# volcanic cycle (none, low, medium, high): how soon a new crack glows after a cone spends, how often the volcanoes
+# erupt by themselves, their CO₂, ash and argon, and the odds of a supereruption. None lets the CO₂ fall away.
+# Right after Eruptions, so it is there before the thaw: the eruptions' aerosols cool the planet, and without the
+# dial they kept the ice from cracking (the user, 2026-11-18; it used to wait for life and Rich Soil).
+- id: volcanism
+  name: Volcanism Control
+  icon: dialVolcano
+  tab: volcanoes
+  control: ground
+  after: sunlit
+  requires: [eruption]
+
+# Volcanic Winter: an ordinary eruption's ash cools the planet (a disaster, 2026-11-20).
+- id: volcanicwinter
+  name: Volcanic Winter
+  icon: volcanicWinter
+  tab: volcanoes
+  after: life
+  disaster: true
+  requires: [volcanism]
+  needs: [eruptions 10]
+
+# Islands over a hot spot in the mantle, one after another as the plate slides: only the volcanism dial on high
+# pumps out CO₂ this fast (medium peaks at about 270 ppm/s).
+- id: hotspot
+  name: Hotspot Islands
+  icon: hotspot
+  tab: volcanoes
+  after: sunlit
+  requires: [volcanism]
+  needs: [co2rate 300]
+  volcanoes: 20
+
+# Water heated by the magma below: hot springs, and geysers where it boils over (2026-11-20).
+- id: hotsprings
+  name: Hot Springs
+  icon: hotspring
+  tab: volcanoes
+  after: thaw
+  requires: [volcano]
+  needs: [water 10]
+
+- id: geysers
+  name: Geysers
+  icon: geyser
+  tab: volcanoes
+  after: thaw
+  requires: [hotsprings]
+  needs: [eruptions 5]
+
+# Where the air under a cloud is below freezing, it snows instead of rains. Snow piled on the peaks becomes glaciers.
+- id: snow
+  name: Snow
+  icon: snow
+  tab: ice
+  after: thaw
+  requires: [rain]
+  needs: [rains 3]
+
+# A disaster on the snow branch, a chapter of The water cycle: once known, a snowstorm strikes now and then while
+# there is ice and a storm cloud. For a while every storm cloud snows and the land life dies back (its rule in
+# src/core/disasters/rules.js; BLIZZARD_KILL in game.js).
+- id: blizzard
+  name: Blizzard
+  icon: blizzard
+  tab: ice
+  after: thaw
+  disaster: true
+  requires: [snow]
+  needs: [snowing 1]
+
+# Snow stays on the high peaks. Researched first, as the guide: once it is known, a snowing cloud right over a
+# mountain caps it (the river game, Terrain.snowPeak).
+- id: snowcap
+  name: Snow Cap
+  icon: snowcap
+  tab: ice
+  after: thaw
+  requires: [snow, mountains]
+
+# The caps pile into glaciers, whose meltwater is the first river: known once a peak wears its cap.
 - id: glaciers
   name: Mountain Glaciers
   icon: peakSnow
-  tab: land
+  tab: ice
   after: thaw
-  requires: [snow, mountains]
-  needs: [mountains 20]
-  days: 3
+  requires: [snowcap]
+  needs: [snowcaps 1]
+
+# What the glaciers do as they reach the sea and as they melt back (2026-11-20).
+- id: icebergs
+  name: Icebergs
+  icon: iceberg
+  tab: ice
+  after: thaw
+  requires: [glaciers]
+  needs: [water 20]
+
+- id: fjords
+  name: Fjords
+  icon: fjord
+  tab: ice
+  after: thaw
+  requires: [icebergs]
+  needs: [disaster iceage]
+
+
+# Freezing sea water pushes its salt out: the ice is nearly fresh, and the cold, salty brine left under it is
+# heavy and sinks. Fresher water on top freezes more easily, so the ice at the poles reaches a little further
+# (iceShift: the ice behaves as if it were 2 °C colder). A branch of the story Let's play golf, off the currents.
+- id: brine
+  name: Brine Rejection
+  icon: brine
+  tab: ice
+  after: thaw
+  requires: [currents]
+  iceShift: -2
 
 - id: rivers
   name: Rivers
   icon: river
-  tab: freshwater
+  tab: rivers
   after: thaw
-  requires: [glaciers]
-  needs: [temp 1, done rain]
-  days: 3
+  requires: [glaciers] # developed first: from then rain on a mountain starts its river
 
+# Lakes: the craters the comets dug fill with water once a river runs (Terrain.updateWater fills a crater's
+# bowl when Lakes is known).
 - id: lakes
   name: Lakes
   icon: lake
-  tab: freshwater
+  tab: rivers
+  after: thaw
+  requires: [rivers, craters]
+  needs: [craters 1]
+  evolveMult: {ground: 1.5}
+
+# Lake Overturn: a deep lake lets its carbon dioxide out (a disaster, 2026-11-20).
+- id: overturn
+  name: Lake Overturn
+  icon: overturn
+  tab: rivers
+  after: life
+  disaster: true
+  requires: [lakes]
+
+# Caves: rain carves the limestone the shells laid down. Blind fish, cave crickets and glow-worms live in them.
+- id: caves
+  name: Caves
+  icon: cave
+  tab: rivers
+  after: life
+  requires: [rivers]
+  needs: [done shells]
+
+# Waterfalls, canyons and oxbow lakes: what running water does to the land (2026-11-20).
+- id: waterfall
+  name: Waterfalls
+  icon: waterfall
+  tab: rivers
   after: thaw
   requires: [rivers]
-  needs: [mountains 40]
-  days: 3
-  evolveMult: {ground: 1.5}
+  needs: [mountains 10]
+
+- id: canyon
+  name: Canyons
+  icon: canyon
+  tab: rivers
+  after: thaw
+  requires: [waterfall]
+  needs: [rains 30]
+
+- id: oxbow
+  name: Oxbow Lakes
+  icon: oxbow
+  tab: rivers
+  after: thaw
+  requires: [lakes]
+  needs: [flowing 3]
+  evolveMult: {ground: 1.1}
 
 # ======== Atmosphere › Atmosphere ========
 # Each frozen gas can thaw at its real melting or boiling point, once its molecule is known.
@@ -950,195 +5951,195 @@
 - id: ozonegas
   name: Ozone Layer
   icon: ozone
-  tab: atmosphere
+  tab: air
+  after: cells
   requires: [solarwind]
   needs: [done mO3]
-  days: 2
 
 - id: thawN2
   name: Nitrogen
   icon: airN2
   tab: atmosphere
-  auto: true
   requires: [mN2]
   needs: [temp -210]
-  days: 0.5
 
 - id: thawCH4
   name: Methane
   icon: airCH4
   tab: atmosphere
-  auto: true
   requires: [mCH4]
   needs: [temp -161]
-  days: 0.5
 
 - id: thawCO2
   name: Carbon Dioxide
   icon: airCO2
   tab: atmosphere
-  auto: true
   requires: [mCO2]
   needs: [temp -78]
-  days: 1
+
+# Wind starts the story Let's play golf, but it is moving air, so its card is on the Atmosphere page (the user,
+# 2026-11-18; it was on the sea's page). Waves and Ocean Currents, on the sea's page, come after it.
+- id: wind
+  name: Wind
+  icon: wind
+  tab: atmosphere
+  after: thaw
+  needs: [air 0.3]
+
+# Wind over desert lifts the sand (2026-11-20).
+- id: duststorm
+  name: Dust Storms
+  icon: dustStorm
+  tab: atmosphere
+  after: thaw
+  requires: [wind]
+  needs: [desert 15]
+
+# Research first, then the world: each card of the water cycle is developed by hand, and only then does the world do
+# what the card names. What the world has done so far (`needs`) opens the next card.
+#   Evaporation  a tap on the lit sun sends a ray onto the planet, and open water under it steams (the shine game)
+#   Clouds       after four rays: from then a ray's steam gathers into a cloud, and the sun makes clouds by itself
+#   Rain         once two clouds have met and made a storm cloud: from then a storm cloud rains, tapped or by itself
+#   Snow         after three rains: from then a storm cloud in freezing air snows
+#   Lightning    after three rains: from then every third tap on a storm cloud strikes, and storm clouds strike alone
+- id: evap
+  name: Evaporation
+  icon: steam
+  tab: water
+  after: thaw
+  cloudMult: 1.5
 
 - id: clouds
   name: Clouds
   icon: puff
-  tab: atmosphere
+  tab: water
   after: thaw
   requires: [evap]
-  needs: [water 10, air 0.5]
-  days: 2
-
-- id: evap
-  name: Evaporation
-  icon: steam
-  tab: atmosphere
-  after: thaw
-  requires: [currents]
-  needs: [temp 10, done mH2O]
-  days: 2
-  cloudMult: 1.5
+  needs: [rays 4]
 
 - id: rain
   name: Rain
   icon: rain
-  tab: atmosphere
+  tab: water
   after: thaw
   requires: [clouds]
-  needs: [clouds 10]
-  days: 1
+  needs: [stormclouds 1]
 
-# Where the air under a cloud is below freezing, it snows instead of rains. Snow piled on the peaks becomes glaciers.
-- id: snow
-  name: Snow
-  icon: snow
-  tab: atmosphere
+# Clouds on the ground, where warm wet air meets cold water (2026-11-20).
+- id: fog
+  name: Fog
+  icon: fog
+  tab: water
   after: thaw
-  requires: [rain]
-  needs: [clouds 10]
-  days: 2
+  requires: [clouds]
+  needs: [water 30]
 
 # Storm clouds' updrafts toss raindrops up into freezing air until they fall as balls of ice.
-- id: hail
-  name: Hail
-  icon: hail
-  tab: atmosphere
-  after: thaw
-  requires: [storms]
-  needs: [clouds 20]
-  days: 2
-
 - id: lightning
   name: Lightning
   icon: bolt
-  tab: atmosphere
+  tab: storms
   after: thaw
   requires: [rain]
-  needs: [clouds 20]
-  days: 2
-
-- id: storms
-  name: Thunderstorms
-  icon: storm
-  tab: atmosphere
-  after: storms
-  requires: [lightning]
-  needs: [strikes 10]
-  days: 2
-  lightning: 0.4
-  boltMult: 2
+  needs: [rains 3]
 
 - id: earthquake
   name: Earthquake
   icon: quake
-  tab: land
+  tab: plates
   after: thaw
   disaster: true
   requires: [faults]
-  days: 1
 
 # The ultra of Puzzle pieces: the coasts on both sides of an ocean fit, and so do the fossils and rocks. Solving it
 # splits the continent in two (see driftTick in play.js).
 - id: drift
   name: Continental Drift
   icon: drift
-  tab: land
+  tab: plates
   ultra: true
   card: 'Continents drift a few centimetres a year, as fast as fingernails grow. 200 million years ago they were one: Pangaea.'
   puzzle: coasts
   after: thaw
   requires: [earthquake]
   needs: [set gems]
-  days: 3
 
-- id: supereruption
-  name: Supereruption
-  icon: eruptionBig
-  tab: land
-  after: sunlit
-  disaster: true
-  requires: [supervolcano]
-  needs: [eruptions 15]
-  days: 1
+# A sea cut off by rising land dries into a plain of salt (2026-11-20).
+- id: saltflats
+  name: Salt Flats
+  icon: saltflat
+  tab: plates
+  after: thaw
+  requires: [collision]
+  needs: [desert 10]
 
 - id: solarstorm
   name: Solar Storm
   icon: solarStorm
   tab: sun
   disaster: true
-  requires: [ozonegas]
+  requires: [solarwind]
   needs: [daytime]
-  days: 1
+
+- id: aurora
+  name: Aurora
+  icon: aurora
+  tab: sun
+  ultra: true
+  card: 'Particles from the sun, steered by the magnetic field, make the air high above the poles glow.'
+  requires: [solarstorm]
+  puzzle: fieldlines
+  needs: [set glows, night]
+
+# The water cycle's disaster: a storm cloud throws a burst of lightning (its rule in src/core/disasters/rules.js). Each bolt
+# can start a wildfire like any other, and the storm itself kills a share of the land life. One card since
+# 2026-11-18 (the user: "Merge the thunderstorms cards"): it was Thunderstorms, then the Thunderstorm disaster
+# after it. Developed, the storms throw more lightning, and the bolts hit twice as hard.
+- id: thunderstorm
+  name: Thunderstorm
+  icon: thunderstorm
+  tab: storms
+  after: storms
+  disaster: true
+  requires: [lightning]
+  needs: [strikes 10]
+  lightning: 0.4
+  boltMult: 2
 
 - id: hurricane
   name: Hurricane
   icon: hurricane
-  tab: atmosphere
+  tab: storms
   after: storms
   disaster: true
-  requires: [storms]
+  requires: [currents, thunderstorm]
   needs: [temp 15, water 30]
-  days: 1
 
-- id: flood
-  name: Flood
-  icon: flood
-  tab: freshwater
-  after: ozone
-  disaster: true
-  requires: [wetlands]
-  needs: [clouds 40]
-  days: 1
+# More weather (2026-11-20): tornadoes out of the thunderstorms, the monsoon that the seasons turn.
+- id: tornado
+  name: Tornadoes
+  icon: tornado
+  tab: storms
+  after: storms
+  requires: [thunderstorm]
+  needs: [strikes 30]
 
+- id: monsoon
+  name: Monsoon
+  icon: monsoon
+  tab: storms
+  after: storms
+  requires: [lightning]
+  needs: [done tilt, water 30]
+  rainMult: 1.1
+
+# The Year's disaster. It shows on the Cryosphere page, with the snow and the ice.
 - id: iceage
   name: Ice Age
   icon: iceAge
-  tab: moon
+  tab: ice
   disaster: true
-  requires: [circadian]
-  days: 1
-
-- id: redtide
-  name: Red Tide
-  icon: redTide
-  tab: tides
-  after: life
-  disaster: true
-  requires: [blooms]
-  needs: [water 20]
-  days: 1
-
-- id: drought
-  name: Drought
-  icon: drought
-  tab: landlife
-  after: ozone
-  disaster: true
-  requires: [roots]
-  needs: [temp 17]
-  days: 1
+  requires: [tilt]
 
 - id: asteroid
   name: Asteroid Impact
@@ -1146,6 +6147,28 @@
   tab: comets
   after: life
   disaster: true
-  requires: [asteroids]
-  needs: [comets 30]
-  days: 1
+  requires: [cometsight]
+  needs: [comets 10]
+
+# Ten famous comets come in all, rare among the ordinary ones once Famous Comets is known. The last one brings
+# the Meteor Shower (the comet story itself was dropped on 2026-11-11: its chapters only counted the comets caught).
+- id: meteors
+  name: Meteor Shower
+  icon: meteors
+  tab: comets
+  card: 'Dust left by a comet burns up as the planet crosses its trail: shooting stars.'
+  puzzle: radiant
+  requires: [asteroid]
+  needs: [set comets, night]
+
+# The comets' control: a dial on the computer's Space screen sets how many comets come (none, low: one every other
+# night, medium: one a night, high: four a night; cometsPerNight in src/core/cards/behaviour.js) and scales the odds
+# of the asteroid. None stops both; high lets the asteroid strike again and again (rules.js), so an asteroid that
+# came before the dinosaurs can still end their age.
+- id: cometcontrol
+  name: Comet Control
+  icon: dialComet
+  tab: comets
+  control: cosmos
+  after: life
+  requires: [meteors]

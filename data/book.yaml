@@ -1,116 +1,211 @@
-# The science book. The game loads this file; edit it and reload.
+# The book: everything behind the four buttons, in one place. The game loads this file; edit it and reload.
 #
-# subjects: one tab (chapter) each, in this order, as colored squares with the sprite subject<Name>.
-# A subject can split its page into headed groups: `groups` (each a name and sections) instead of `sections`.
-# A group shows once one of its sections has opened.
-# The page title uses the tab color, or `text` when the tab is too dark to read on the page.
-# A subject marked hidden is not a tab (the game page, opened from the book's header).
-# sections: the title of each section. When a section unlocks is code: SECTION_UNLOCKED in game.js.
+# screens: what a button opens, in this order: the book, the lab, the computer (the terminal) and the settings.
+#   id, name   the id is used in code; the name is the screen's title
+#   color      the color of its title
+#   pages      its pages, in order. The book and the lab are runs of pages, swiped left and right; the computer
+#              and the settings have one page each.
+# A page:
+#   id, name   the name shows at the top of the page. A page shows once one of its sections has opened.
+#   sections   its parts, stacked down the page in this order.
+# A section:
+#   id         used in code and by the other files: a research card's `tab` (research.yaml) and a collection's
+#              `section` (collections.yaml) name the section they show in. The cards of a section show in the
+#              order of research.yaml.
+#   name       its heading on the page.
+#   chapter    the chapter (chapters.yaml) the section belongs to: it stays hidden, and its research cannot be
+#              done, until that chapter is reached. A section without one is never gated.
+#   night      true: a dark panel for the night sky (a collection says `night: true` itself).
+# When a section opens is code: SECTION_UNLOCKED in game.js; a section of research opens by itself once anything
+# on it is known or can be researched, in a chapter that is reached.
 
-subjects:
-  - id: space
-    name: Space
-    color: '#141220'
-    text: '#f2f0ff'
-    sections: [sun, moon, phases, stars, signs, planets, comets, cometcards, meteorites]
+screens:
+  # The book: one page per sphere (space, air, rock, water, ice, life), its research sections and its card collections.
+  - id: book
+    name: Book
+    pages:
+      - id: space
+        name: Space
+        sections:
+          - { id: stars, name: Stars, chapter: fire }
+          - { id: wanderers, name: Planets, chapter: fire }
+          - { id: sun, name: Sun, chapter: fire }
+          - { id: moon, name: Moon, chapter: fire }
+          - { id: phases, name: Moon phases }
+          - { id: year, name: Year, chapter: stone }
+          - { id: comets, name: Comets }
+          - { id: cometcards, name: Famous comets }
+          - { id: signs, name: Star signs, night: true }
+          - { id: planets, name: Planets, night: true }
+          - { id: meteorites, name: Meteorites }
+      - id: atmosphere
+        name: Atmosphere
+        sections:
+          - { id: air, name: Air, chapter: stone }
+          - { id: atmosphere, name: Atmosphere }
+          - { id: airlife, name: Air life }
+          - { id: noble, name: Noble gases }
+          - { id: storms, name: Storms, chapter: stone }
+          - { id: glows, name: Glowing gases }
+      - id: geosphere
+        name: Geosphere
+        sections:
+          - { id: core, name: Molten heart, chapter: fire }
+          - { id: volcanoes, name: Volcanoes, chapter: stone }
+          - { id: plates, name: Plates, chapter: stone }
+          - { id: gems, name: Gems of the plates }
+          - { id: rocks, name: Volcanic rocks }
+      # All the water that moves: the sea, the water cycle that lifts it into clouds and rains it down, and the
+      # rivers and lakes that carry it back.
+      - id: hydrosphere
+        name: Hydrosphere
+        sections:
+          - { id: sea, name: Sea, chapter: stone }
+          - { id: water, name: Water cycle, chapter: stone }
+          - { id: rivers, name: Rivers and lakes, chapter: stone }
+          - { id: lights, name: Lights of the sea }
+          - { id: crystals, name: Cave crystals }
+      # All the water that is frozen: snow, the ice on the peaks and at the poles, and the ice age.
+      - id: cryosphere
+        name: Cryosphere
+        sections:
+          - { id: ice, name: Snow and ice, chapter: stone }
+          - { id: snowflakes, name: Snowflakes }
+      # Everything that lives: the research of life, from the first cells to warm blood, and its card sets. The
+      # tree of life stays in the lab (Biology); the species found are on the Flora and Fauna pages.
+      - id: biosphere
+        name: Biosphere
+        sections:
+          - { id: cells, name: First cells, chapter: life }
+          - { id: sealife, name: Life in the sea, chapter: life }
+          - { id: shells, name: Shells }
+          - { id: fossils, name: Fossils }
+          - { id: meadow, name: Green land, chapter: life }
+          - { id: flowers, name: Flowers and pollinators }
+          - { id: land, name: Onto land, chapter: life }
+          - { id: warm, name: Warm blood, chapter: life }
+          - { id: feathers, name: Feathers }
+          - { id: eggs, name: Eggs }
+      # People: the first humans' fire, tools, hunting and gathering, then farming, huts, villages and houses.
+      - id: anthroposphere
+        name: Anthroposphere
+        sections:
+          - { id: firstpeople, name: First people, chapter: hands }
+          - { id: settling, name: Farming and villages, chapter: hands }
+          - { id: cities, name: Cities and writing, chapter: hands }
+          - { id: beliefs, name: Myths and thinkers, chapter: hands }
+          - { id: rule, name: Rule and law, chapter: hands }
+          - { id: trade, name: Trade and travel, chapter: hands }
+          - { id: healing, name: Healers, chapter: hands }
+          - { id: naturalphil, name: Natural philosophy, chapter: hands }
+          - { id: rights, name: Rights, chapter: smoke }
+          - { id: commerce, name: Trade of the world, chapter: smoke }
+          - { id: medicine, name: Medicine, chapter: smoke }
+          - { id: science, name: Science, chapter: smoke }
+          - { id: modern, name: Modern life, chapter: smoke }
+          - { id: food, name: Feeding billions, chapter: smoke }
+      # Tools and machines, from the first metals to the starship: the technosphere (2026-12-01).
+      - id: technosphere
+        name: Technosphere
+        sections:
+          - { id: metals, name: Metals, chapter: hands }
+          - { id: crafts, name: Crafts and machines, chapter: hands }
+          - { id: building, name: Building, chapter: hands }
+          - { id: ships, name: Ships, chapter: hands }
+          - { id: instruments, name: Clocks and lenses, chapter: hands }
+          - { id: steam, name: Coal and steam, chapter: smoke }
+          - { id: metals2, name: Steel and alloys, chapter: smoke }
+          - { id: building2, name: Cities of steel, chapter: smoke }
+          - { id: ships2, name: Steamships, chapter: smoke }
+          - { id: chemistry, name: Chemistry, chapter: smoke }
+          - { id: electricity, name: Electricity, chapter: smoke }
+          - { id: oil, name: Oil and engines, chapter: smoke }
+          - { id: messages, name: Messages, chapter: smoke }
+          - { id: computing, name: Computers, chapter: smoke }
+          - { id: atom, name: The atom, chapter: smoke }
+          - { id: smokewaste, name: Smoke and waste, chapter: smoke }
+          - { id: cleanenergy, name: Clean energy, chapter: repair }
+          - { id: mending, name: Mending the planet, chapter: repair }
+          - { id: rockets, name: Rockets, chapter: skies }
+          - { id: spacefaring, name: Spacefaring, chapter: skies }
 
-  # Physics: light first (the first research of all), then the units and the laws of nature.
-  - id: physics
-    name: Physics
-    color: '#ffe08a'
-    groups:
-      - name: Electromagnetism
-        sections: [light, spectrum, bands]
-      - name: Measures and laws
-        sections: [units, laws]
+      # The other planets (planets.yaml): a page each, shown only on that planet, where its cards are (2026-12-01).
+      - id: lunar
+        name: Moon
+        sections:
+          - { id: lunarbase, name: Outpost }
+          - { id: lunarmining, name: Mining }
+          - { id: lunarlaunch, name: Launch site }
+      - id: marsplanet
+        name: Mars
+        sections:
+          - { id: marscamp, name: Base }
+          - { id: marsair, name: Air }
+          - { id: marswarm, name: Warmth }
+          - { id: marswater, name: Water }
+          - { id: marslife, name: Life }
 
-  - id: atmosphere
-    name: Atmosphere
-    color: '#5a8aff'
-    sections: [atmosphere, glow, snowflakes, airlife]
+      # What has been found alive on the squares of the close-up: plants on one page, animals on the other.
+      - id: flora
+        name: Flora
+        sections:
+          - { id: flora, name: Flora }
+      - id: fauna
+        name: Fauna
+        sections:
+          - { id: fauna, name: Fauna }
 
-  # The solid planet, from the core out to the crust: all of Restless Earth on one tab.
-  - id: geosphere
-    name: Geosphere
-    color: '#b07a4a'
-    sections: [core, land, treasures, gems]
+  # The lab: chemistry (the periodic table, the molecule puzzles), physics (electromagnetism: the Spectrum of
+  # visible light and the waves beyond it, found with the wave game), biology (the tree of life) and mathematics.
+  - id: lab
+    name: Lab
+    color: '#8ad8ff'
+    pages:
+      - id: chemistry
+        name: Chemistry
+        sections:
+          - { id: particles, name: Particles }
+          - { id: elements, name: Periodic table }
+          - { id: molecules, name: Molecules, chapter: stone }
+      - id: physics
+        name: Physics
+        sections:
+          - { id: spectrum, name: Spectrum, chapter: fire }
+          - { id: colors, name: Spectrum }
+          - { id: bands, name: Beyond the rainbow }
+      - id: biology
+        name: Biology
+        sections:
+          - { id: life, name: Tree of life }
+      # Mathematics, from the first people on, in the order it was found (research.yaml, Lab › Mathematics).
+      - id: mathematics
+        name: Mathematics
+        sections:
+          - { id: mathfirst, name: First numbers, chapter: hands }
+          - { id: mathancient, name: Ancient mathematics, chapter: hands }
+          - { id: mathmiddle, name: Zero and algebra, chapter: hands }
 
-  - id: land
-    name: Land
-    color: '#6ee07a'
-    sections: [freshwater, landlife, grasses, flowers]
+  # The computer: the weather and the air as numbers and graphs of the last hour, and the state of land and sea.
+  - id: climate
+    name: Terminal
+    color: '#ff9a5a'
+    pages:
+      - id: climate
+        name: Terminal
+        sections:
+          - { id: climate, name: Climate }
+          - { id: weather, name: Weather }
+          - { id: ground, name: Land }
+          - { id: seas, name: Ocean }
+          - { id: skies, name: Atmosphere }
+          - { id: cosmos, name: Space }
 
-  - id: ocean
-    name: Ocean
-    color: '#5ad8e8'
-    sections: [ocean, tides, oceanlife, lights]
-
-  # Life: biology, from the genes to the tree of life and the species. The first cell will move here too.
-  - id: biology
-    name: Life
-    color: '#a0e05a'
-    sections: [genes, traits, life, index]
-
-  # Science holds chemistry, and math later.
-  - id: science
-    name: Science
-    color: '#ff8ad8'
-    groups:
-      - name: Chemistry
-        sections: [elements, molecules, noble]
-      - name: Math
-        sections: []
-
-  - id: stories
-    name: Stories
-    color: '#ffb43a'
-    sections: [stories, ultras, disasters]
-
+  # The settings.
   - id: game
     name: Game
     color: '#a09cc8'
-    sections: [world]
-    hidden: true
-
-sections:
-  core: Core
-  land: Crust
-  treasures: Deep treasures
-  gems: Gems of the plates
-  freshwater: Rivers and lakes
-  moon: Moon
-  sun: Sun
-  atmosphere: Atmosphere
-  glow: Glowing gases
-  snowflakes: Snowflakes
-  noble: Noble gases
-  ocean: Ocean
-  tides: Tides
-  oceanlife: Ocean life
-  lights: Lights of the sea
-  landlife: Land life
-  grasses: Wild grasses
-  flowers: Flowers and pollinators
-  meteorites: Meteorites
-  airlife: Air life
-  stories: Stories
-  genes: Genes
-  traits: Traits
-  life: Tree of life
-  elements: Periodic table
-  laws: Laws of nature
-  phases: Moon phases
-  units: SI units
-  light: Light
-  spectrum: Spectrum
-  bands: Beyond the rainbow
-  stars: Stars
-  comets: Comets
-  cometcards: Famous comets
-  ultras: Ultras
-  molecules: Molecules
-  disasters: Natural disasters
-  signs: Star signs
-  planets: Planets
-  index: Species
-  world: Game
+    pages:
+      - id: game
+        name: Game
+        sections:
+          - { id: world, name: Game }

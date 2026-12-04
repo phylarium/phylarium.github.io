@@ -1,6 +1,9 @@
 :root {
   --ink: #05060f;
   --panel: rgba(12, 10, 26, 0.8);
+  /* The posters' paper and its faint lines, recolored with the colors found like the rest of the page. */
+  --paper: #f2e8d2;
+  --paper-line: #d8c8a4;
   --panel-2: #1c1a36;
   --line: #3a3660;
   --text: #f2f0ff;
@@ -74,7 +77,7 @@ button {
 
 /* ---------- HUD ---------- */
 
-/* Only the temperature itself takes taps, so comets flying behind the rest of the HUD can still be caught. */
+/* The HUD takes no taps, so comets flying behind it can still be caught. */
 #hud {
   pointer-events: none;
   text-align: center;
@@ -82,21 +85,6 @@ button {
   text-shadow: 2px 2px 0 #000;
 }
 
-.temp {
-  font-family: var(--pixel-font);
-  font-size: clamp(30px, 10vw, 44px);
-  color: var(--temp-color, #9fd3ff);
-  letter-spacing: -1px;
-}
-
-.temp-sub {
-  font-family: var(--pixel-font);
-  font-size: 10px;
-  color: var(--muted);
-  margin-top: 8px;
-}
-
-/* The date, above the temperature. */
 .hud-line {
   min-height: 22px;
   margin-bottom: 4px;
@@ -104,17 +92,10 @@ button {
   color: var(--muted);
 }
 
-.temp-sub:empty {
-  display: none;
-}
-
-/* The opening movie: only the big number and its caption stay on screen. */
+/* The opening movie: nothing but the scene stays on screen. */
 body.cinema .book-btn,
 body.cinema .hud-line {
   visibility: hidden;
-}
-body.cinema .temp {
-  font-size: clamp(16px, 5.5vw, 26px);
 }
 
 /* ---------- Science book ---------- */
@@ -123,17 +104,81 @@ body.cinema .temp {
   position: fixed;
   right: 14px;
   bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 52; /* over the open book, under the splashes */
   width: 60px;
   height: 60px;
   background: var(--panel-2);
   border: 2px solid var(--line);
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
 }
+/* The planets of the world's system (planets.js): one button each, bottom left, the one on screen lit. */
+#planet-bar {
+  position: fixed;
+  left: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 52;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+}
+#planet-bar.hidden,
+body.cinema #planet-bar,
+body.in-menu #planet-bar,
+#book:not(.hidden) ~ #planet-bar {
+  display: none;
+}
+#planet-bar .planet {
+  width: 60px;
+  padding: 4px 0 2px;
+  background: var(--panel-2);
+  border: 2px solid var(--line);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+  color: var(--muted);
+  font-size: 11px;
+}
+#planet-bar .planet.here {
+  background: var(--accent);
+  border-color: #fff0c0;
+  color: #000;
+}
+#planet-bar img {
+  display: block;
+  width: 35px;
+  height: 35px;
+  margin: 0 auto 2px;
+  image-rendering: pixelated;
+}
+/* The button of what is open is lit; a tap on it closes it. */
+.book-btn.active {
+  background: var(--accent);
+  border-color: #fff0c0;
+}
 
 .book-btn img {
   width: 48px;
   height: 48px;
   image-rendering: pixelated;
+}
+/* The poster book and the computer stack above the science book, each once it has something in it. */
+/* From the bottom up: settings, book, computer, lab. */
+.settings-btn {
+  bottom: calc(14px + env(safe-area-inset-bottom));
+}
+#book-btn {
+  bottom: calc(14px + 68px + env(safe-area-inset-bottom));
+}
+.computer-btn {
+  bottom: calc(14px + 136px + env(safe-area-inset-bottom));
+}
+.lab-btn {
+  bottom: calc(14px + 204px + env(safe-area-inset-bottom));
+}
+.book-btn.none {
+  display: none;
+}
+.book-btn .ready-badge {
+  bottom: -5px;
+  right: -5px;
 }
 
 .dot {
@@ -146,27 +191,75 @@ body.cinema .temp {
   border: 2px solid var(--ink);
 }
 
-/* The open book covers the whole screen: subject tabs down the right edge, like bookmarks. */
+/* The open book covers the whole screen: a leather-bound volume with the page inside, and the subject tabs
+   sticking out of its right edge like bookmarks. Around the volume the scene shows through. */
 .book {
+  --tabs-w: 54px;
+  --cover: #6b2f22;
+  --cover-dark: #3a160f;
+  --cover-light: #8e4a32;
+  --page: #1d1930;
+  --leaf: #c9bfa4;
   position: fixed;
   inset: 0;
   z-index: 40;
   display: flex;
   flex-direction: column;
-  max-width: 640px;
+  max-width: 680px;
   margin: 0 auto;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  background: var(--panel-2);
-  border-left: 2px solid var(--line);
-  border-right: 2px solid var(--line);
+  padding: calc(8px + env(safe-area-inset-top)) env(safe-area-inset-right) 0 calc(4px + env(safe-area-inset-left));
+  background: transparent;
+}
+/* The cover: leather with a pixel grain, a darker spine down the left edge and stitches along it. */
+.book::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(2px + env(safe-area-inset-top));
+  left: env(safe-area-inset-left);
+  right: calc(var(--tabs-w) + env(safe-area-inset-right) - 4px);
+  bottom: calc(-4px + env(safe-area-inset-bottom));
+  background:
+    linear-gradient(90deg, var(--cover-dark) 0 14px, transparent 14px),
+    repeating-linear-gradient(180deg, transparent 0 10px, #d9b98a 10px 14px) 6px 0 / 2px 100% no-repeat,
+    repeating-conic-gradient(var(--cover) 0 25%, #64291d 0 50%) 0 0 / 4px 4px;
+  border: 2px solid var(--cover-dark);
+  box-shadow:
+    inset 2px 2px 0 var(--cover-light),
+    inset -2px -2px 0 var(--cover-dark),
+    4px 4px 0 rgba(0, 0, 0, 0.6);
 }
 
+/* Brass corners on the cover, top and bottom of the outer edge. */
+.book::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(2px + env(safe-area-inset-top));
+  right: calc(var(--tabs-w) + env(safe-area-inset-right) - 4px);
+  bottom: calc(-4px + env(safe-area-inset-bottom));
+  width: 14px;
+  background:
+    linear-gradient(#e0b04a, #e0b04a) 0 0 / 14px 4px no-repeat,
+    linear-gradient(#e0b04a, #e0b04a) 10px 0 / 4px 14px no-repeat,
+    linear-gradient(#e0b04a, #e0b04a) 0 100% / 14px 4px no-repeat,
+    linear-gradient(#e0b04a, #e0b04a) 10px 100% / 4px 14px no-repeat;
+  pointer-events: none;
+}
+
+/* The page: head and body share one sheet, with the edges of the leaves showing on the right and below. */
 .book-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin: 6px calc(var(--tabs-w) + 8px) 0 16px;
   padding: 6px 6px 6px 12px;
-  border-bottom: 2px solid var(--line);
+  background: var(--page);
+  border-bottom: 2px dashed var(--line);
+  box-shadow:
+    2px 0 0 var(--leaf),
+    4px 0 0 #8f866f,
+    6px 0 0 var(--leaf);
 }
 
 .book-head h2 {
@@ -182,6 +275,56 @@ body.cinema .temp {
   height: 44px;
   font-size: 24px;
 }
+/* The terminal's status line: the date (the time played before there are days). Only the terminal shows it. */
+.book-time {
+  display: none;
+  margin-right: 10px;
+  font-family: var(--pixel-font);
+  font-size: 10px;
+  color: var(--muted);
+}
+#book[data-mode='computer'] .book-time {
+  display: inline;
+  white-space: nowrap;
+  color: var(--text);
+  text-shadow: 0 0 4px var(--glow);
+}
+/* The settings page: a few buttons floating in the middle of the dimmed scene, nothing else. */
+#book[data-mode='settings'] .book-tabs {
+  display: none;
+}
+#book[data-mode='settings'] #cat-game.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: rgba(4, 4, 12, 0.72);
+}
+#book[data-mode='settings'] .section-title,
+#book[data-mode='settings'] .blank-page,
+#book[data-mode='settings'] .stats,
+#book[data-mode='settings'] .world-name {
+  display: none;
+}
+#book[data-mode='settings'] #world {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: min(280px, 80vw);
+}
+#book[data-mode='settings'] .worlds-btn,
+#book[data-mode='settings'] .danger {
+  width: 100%;
+  margin: 0;
+  padding: 14px 20px;
+  font-size: 12px;
+  box-shadow: 4px 4px 0 #000;
+}
+#book[data-mode='settings'] .version {
+  margin-top: 24px;
+  font-size: 12px;
+}
 
 .book-body {
   flex: 1;
@@ -189,33 +332,37 @@ body.cinema .temp {
   display: flex;
 }
 
+/* The tabs hang off the cover's right edge, over the scene; no strip of their own behind them. */
 .book-tabs {
+  flex: none;
+  width: var(--tabs-w);
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom)) 0;
-  border-left: 2px solid var(--line);
+  padding: 2px 0 calc(8px + env(safe-area-inset-bottom)) 0;
   overflow-y: auto;
+  scrollbar-width: none;
 }
 
-/* Square tabs in the subject's color; the open one sticks out toward the page. */
+/* Bookmark tabs in the subject's color, tucked under the cover; the open one sticks out further. */
 .book-tab {
   position: relative;
   flex: none;
-  width: 46px;
+  width: 44px;
   height: 46px;
   display: grid;
   place-items: center;
+  padding-left: 4px;
   background: var(--tab);
   border: 2px solid var(--ink);
-  opacity: 0.55;
+  border-left: 0;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+  filter: brightness(0.6);
 }
 
 .book-tab.active {
-  opacity: 1;
-  margin-left: -6px;
   width: 52px;
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+  filter: none;
 }
 .book-tab .sprite {
   width: 30px;
@@ -228,7 +375,6 @@ body.cinema .temp {
 /* A subject with nothing open yet: a grey tab with a question mark. */
 .book-tab.unknown {
   background: var(--panel-2);
-  opacity: 0.7;
   cursor: default;
 }
 .book-tab.unknown .sprite {
@@ -259,6 +405,96 @@ body.cinema .temp {
 }
 
 /* Periodic table: 18 columns, lanthanides and actinides below a small gap. */
+/* The atom being built (atombuild.js), above the periodic table: shells round a nucleus, and the parts to tap. */
+.atom-build {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.atom-build.hidden {
+  display: none;
+}
+.bench {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+.bench .shell {
+  position: absolute;
+  left: calc(50% - var(--r));
+  top: calc(50% - var(--r));
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border: 2px dashed #c9b58c;
+  border-radius: 50%;
+}
+.bench.whole .shell {
+  border-color: var(--good);
+}
+.bench .bit {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.3);
+}
+.bench .bit.p {
+  background: #d83a2a;
+}
+.bench .bit.n {
+  background: #8a8a96;
+}
+.bench .bit.e {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: #3a6ad8;
+}
+/* Pulled in: from the button it was tapped on, gathering speed into its place. */
+.bench .bit.pulled {
+  animation: pull-in 0.35s cubic-bezier(0.6, 0, 1, 0.6);
+}
+@keyframes pull-in {
+  from {
+    transform: translate(var(--dx), var(--dy)) scale(2);
+  }
+}
+.bench .made {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--pixel-font);
+  font-size: 16px;
+  color: #fff;
+  text-shadow:
+    0 0 3px #000,
+    1px 1px 0 #000;
+  pointer-events: none;
+}
+.bench-parts {
+  display: flex;
+  gap: 10px;
+}
+.bench-part,
+.bench-clear {
+  width: 52px;
+  height: 52px;
+  background: #e9dcbd;
+  border: 2px solid #c9b58c;
+  box-shadow: 2px 2px 0 #c9b58c;
+  color: #3b2b1e;
+  font-size: 18px;
+}
+.bench-part img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
 .ptable {
   display: grid;
   grid-template-columns: repeat(18, 1fr);
@@ -341,59 +577,15 @@ body.cinema .temp {
 }
 .planet-dot {
   display: block;
-  width: 18px;
-  height: 18px;
-  margin: 4px;
-  border: 2px solid var(--ink);
-}
-
-/* Species index: a card per species found. */
-.species-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
-  gap: 6px;
-}
-
-.species-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 2px;
-  font-size: 15px;
-  line-height: 1;
-  background: var(--ink);
-  border: 2px solid var(--line);
-}
-
-.species-card .sprite {
   width: 36px;
   height: 36px;
+  background: #02040f;
 }
-.species-card.extinct {
-  opacity: 0.45;
-}
-.species-card.picked {
-  border-color: var(--accent);
-}
-.species-info {
-  margin-top: 10px;
-}
-.species-head {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.species-head .sprite {
-  width: 56px;
-  height: 56px;
-  flex: none;
-}
-.species-head p {
-  margin: 4px 0 0;
-  color: var(--muted);
+.planet-dot svg {
+  display: block;
 }
 
+/* Sections on a page. */
 .section + .section {
   margin-top: 14px;
 }
@@ -428,7 +620,14 @@ body.cinema .temp {
   flex: 1;
   min-width: 0;
   min-height: 0;
+  margin: 0 8px 0 16px;
   padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--page);
+  box-shadow:
+    inset 6px 0 0 rgba(0, 0, 0, 0.25),
+    2px 0 0 var(--leaf),
+    4px 0 0 #8f866f,
+    6px 0 0 var(--leaf);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -506,7 +705,8 @@ body.cinema .temp {
 .item.affordable:active {
   transform: translate(2px, 2px);
 }
-.item.mystery {
+.item.mystery,
+.item.locked {
   opacity: 0.55;
 }
 .locked-by {
@@ -590,45 +790,10 @@ body.cinema .temp {
 .item.disaster.researched .icon {
   border-color: var(--bad);
 }
-.law-card.disaster-card b {
-  color: var(--bad);
-}
 /* A new discovery: an orange badge on its card until it is tapped. */
 .law-card,
 .atom {
   position: relative;
-}
-.law-card.new::after,
-.atom.new::after {
-  content: '';
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 10px;
-  height: 10px;
-  background: var(--accent);
-  border: 2px solid var(--ink);
-  pointer-events: none;
-}
-/* An ultra card: a turning rainbow edge and twinkles, like the ultra's research card. */
-.law-card.ultra-card {
-  position: relative;
-  border: 3px solid transparent;
-  background:
-    linear-gradient(#0a0c1a, #0a0c1a) padding-box,
-    conic-gradient(from var(--ultra-turn), #ff5a4a, #ffb43a, #ffe24a, #6ee07a, #5ad8e8, #5a8aff, #c07aff, #ff5a4a)
-      border-box;
-  animation: ultra-turn 4s steps(24) infinite;
-}
-.law-card.ultra-card img {
-  width: 28px;
-  height: 28px;
-  image-rendering: pixelated;
-}
-@media (prefers-reduced-motion: reduce) {
-  .law-card.ultra-card {
-    animation: none;
-  }
 }
 
 .item .icon {
@@ -671,6 +836,22 @@ body.cinema .temp {
 
 .item .side {
   text-align: right;
+}
+/* What a card not yet found asks for, at its right: Develop (a tap), or Discover (found by doing). */
+.item .verb {
+  font-family: var(--pixel-font);
+  font-size: 9px;
+  color: var(--muted);
+}
+.item.affordable .verb {
+  color: var(--good);
+}
+.item.discover {
+  opacity: 0.8;
+  border-style: dashed;
+}
+.item.discover .verb {
+  color: var(--accent);
 }
 .item .count {
   font-family: var(--pixel-font);
@@ -732,20 +913,6 @@ h3 {
   text-align: center;
   color: var(--muted);
   font-size: 14px;
-}
-
-.update {
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 50;
-  padding: 10px 14px;
-  font-family: var(--pixel-font);
-  font-size: 10px;
-  color: var(--text);
-  background: var(--panel-2);
-  border: 2px solid var(--accent);
 }
 
 /* ---------- Early game ---------- */
@@ -821,8 +988,18 @@ h3 {
   font-weight: normal;
 }
 
-/* ---------- Life tab ---------- */
+/* ---------- Life tab: the tree of life, on the lab's paper ---------- */
 
+/* Ink colors for the paper: brown for lines and words, and darker green, amber and red for how a species is doing. */
+#life {
+  --pen: #3b2b1e;
+  --pen-soft: #7a5a3e;
+  --pen-line: rgba(59, 43, 30, 0.35);
+  --pen-good: #2f6a3a;
+  --pen-hot: #a8641a;
+  --pen-bad: #a0302a;
+  color: var(--pen);
+}
 .tree-summary {
   display: flex;
   flex-wrap: wrap;
@@ -830,137 +1007,108 @@ h3 {
   font-size: 18px;
 }
 .tree-summary .alive {
-  color: var(--good);
+  color: var(--pen-good);
 }
 .tree-summary .available {
-  color: var(--accent);
+  color: var(--pen-hot);
 }
 .tree-summary .waiting {
-  color: var(--muted);
+  color: var(--pen-soft);
 }
-.tree-summary .blocked,
 .tree-summary .extinct {
-  color: var(--bad);
+  color: var(--pen-bad);
 }
-
-.tree,
-.tree ul {
-  list-style: none;
-  margin: 0;
+.tol-info {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  border-bottom: 2px dashed rgba(59, 43, 30, 0.2);
+}
+/* The squares, the first cell at the bottom; it scrolls sideways. */
+.tol-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 0;
+}
+.tol {
+  position: relative;
+  margin: 0 8px;
+}
+.tol svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tol path {
+  fill: none;
+  stroke: var(--pen-line);
+  stroke-width: 2;
+}
+.tol path.alive,
+.tol path.evolving {
+  stroke: var(--pen-good);
+}
+.tol-node {
+  position: absolute;
+  width: 30px;
+  height: 30px;
   padding: 0;
-}
-.tree ul {
-  margin-left: 6px;
-  padding-left: 5px;
-  border-left: 2px solid var(--line);
-}
-.tree li {
-  margin-top: 4px;
-}
-
-.node.available {
-  min-height: 44px;
-}
-.node {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 6px 2px 2px;
-  background: var(--panel-2);
-  border: 2px solid var(--line);
-  font-size: 17px;
-}
-
-.node-icon {
-  flex: 0 0 26px;
-  height: 26px;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(59, 43, 30, 0.06);
+  border: 2px solid var(--pen-line);
+  cursor: pointer;
 }
-.node-icon .sprite {
+.tol-node .sprite {
   width: 22px;
   height: 22px;
 }
-.node-icon .q {
+.tol-node .q {
   font-family: var(--pixel-font);
   font-size: 10px;
-  color: var(--muted);
+  color: var(--pen-soft);
 }
-.node-name {
-  flex: 1;
-  min-width: 70px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* How full a living species is, or how far one evolving has come: a bar along the square's foot. */
+.tol-node i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--pen-good);
 }
-.node-detail {
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
+/* Three looks: grey and empty until a species evolves; filled once it has (with a "?" until it is found for Flora
+   or Fauna, then its picture). */
+.tol-node.available,
+.tol-node.waiting,
+.tol-node.evolving {
+  background: rgba(59, 43, 30, 0.16);
 }
-.node-status {
-  font-family: var(--pixel-font);
-  font-size: 9px;
-  min-width: 52px;
-  text-align: right;
+.tol-node.alive {
+  border-color: var(--pen-good);
+  background: rgba(47, 106, 58, 0.24);
 }
-
-.node .bar {
-  display: inline-block;
-  width: 34px;
-  height: 6px;
-  background: #000;
-  border: 1px solid var(--line);
+.tol-node.evolving {
+  border-color: var(--pen-hot);
 }
-.node .bar i {
-  display: block;
-  height: 100%;
-  background: var(--good);
+.tol-node.evolving i {
+  background: var(--pen-hot);
 }
-.node .warn {
-  color: var(--bad);
-  font-style: normal;
+.tol-node.available {
+  border-color: var(--pen-hot);
+  border-style: dashed;
 }
-
-.node.alive {
-  border-color: #2f6a4a;
-}
-.node.alive .node-status {
-  color: var(--good);
-}
-.node.available {
-  border-color: var(--accent);
-  cursor: pointer;
-}
-.node.available .node-status {
-  color: var(--accent);
-}
-.node.available:not(.affordable) {
-  opacity: 0.7;
-}
-.node.waiting {
+.tol-node.waiting {
   opacity: 0.55;
 }
-.node.blocked {
-  opacity: 0.5;
-  border-style: dashed;
-  border-color: var(--bad);
-}
-.node.blocked .node-status,
-.node.extinct .node-status {
-  color: var(--bad);
-}
-.node.extinct {
+.tol-node.extinct {
   opacity: 0.6;
-  border-color: #4a2a2a;
+  border-color: var(--pen-bad);
+  background: rgba(160, 48, 42, 0.16);
 }
-.node.extinct .node-name {
-  text-decoration: line-through;
+.tol-node.picked {
+  outline: 2px solid var(--pen);
+  outline-offset: 1px;
 }
 
 /* ---------- Effects ---------- */
@@ -1000,6 +1148,25 @@ h3 {
 .item.researched .icon {
   border-color: var(--accent);
 }
+/* An add-on: a collection inside the frame of the card that develops it, as a row of its own under the card's
+   icon and name (addons.js). Its own part of the page, with the heading, is put away meanwhile. */
+.item.with-addon {
+  flex-wrap: wrap;
+}
+.item.with-addon > [id] {
+  flex: 0 0 100%;
+  padding-top: 6px;
+  border-top: 2px solid var(--line);
+}
+.item.with-addon .note {
+  display: none;
+}
+.item.with-addon .law-grid {
+  gap: 14px 0;
+}
+.section.in-card {
+  display: none;
+}
 .item.researched .meta .meter {
   margin: 4px 0 2px;
 }
@@ -1012,61 +1179,230 @@ h3 {
 
 /* ---------- Start menu: worlds ---------- */
 
+/* ---------- Start menu: the title over a living planet (title.js), then the worlds ---------- */
+
+/* The menu keeps its own colors: the rest of the page stays grey until the player finds colors in the game. */
 #menu {
+  --accent: #ffb43a;
+  --line: #3a3660;
+  --text: #f2f0ff;
+  --muted: #a09cc8;
+  --bad: #ff6a5a;
   position: fixed;
   inset: 0;
   z-index: 50;
+  color: var(--text);
+  overflow: hidden;
+  background: #2f7fe0;
+}
+
+.title-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.title-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 24px;
+  width: 100%;
+  padding-top: calc(18vh + env(safe-area-inset-top));
+  transition: opacity 0.4s;
+}
+.title-screen.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+.title-word {
+  margin: 0;
+  font-family: var(--pixel-font);
+  font-size: clamp(26px, 9vw, 56px);
+  font-weight: normal;
+  color: var(--accent);
+  text-shadow:
+    -2px 0 0 #5a2a00,
+    2px 0 0 #5a2a00,
+    0 -2px 0 #5a2a00,
+    0 2px 0 #5a2a00,
+    4px 4px 0 #5a2a00,
+    6px 6px 0 rgba(0, 0, 0, 0.35);
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+/* The start menu's buttons under the title: Play, signing in, Update. */
+.title-menu {
+  display: grid;
+  gap: 12px;
+  width: min(260px, 100% - 32px);
+}
+.title-menu button {
+  padding: 14px 12px;
+  overflow: hidden;
+  font-family: var(--pixel-font);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+  background: rgba(8, 12, 40, 0.8);
+  border: 2px solid var(--line);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+}
+.title-menu #play-btn {
+  color: #1a1206;
+  background: var(--accent);
+  border-color: #5a2a00;
+}
+
+/* The footer of the start menu: the version, with "beta" on the beta. Taps pass through it to the title. */
+.menu-version {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  margin: 0;
+  text-align: center;
+  font-family: var(--pixel-font);
+  font-size: 9px;
+  color: var(--muted);
+  text-shadow: 1px 1px 0 #1a3a70;
+  pointer-events: none;
+}
+
+/* Signing in (account.js): a panel over the start menu. */
+.account {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(5, 6, 15, 0.6);
+  background: rgba(4, 6, 20, 0.7);
 }
-
-.menu-box {
-  width: min(100%, 420px);
-  max-height: 100%;
-  overflow-y: auto;
-  padding: 16px;
-  background: var(--panel-2);
+.account-box {
+  position: relative;
+  width: min(340px, 100%);
+  padding: 20px 18px 18px;
+  color: var(--text);
+  background: #14122a;
+  border: 2px solid var(--line);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.5);
+}
+.account-form {
+  display: grid;
+  gap: 12px;
+}
+.account-form h2 {
+  margin: 0;
+  font-family: var(--pixel-font);
+  font-size: 13px;
+  font-weight: normal;
+  color: var(--accent);
+}
+.account-form p {
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.account-form .account-note {
+  color: var(--bad);
+}
+.account-input {
+  width: 100%;
+  padding: 10px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--text);
+  background: #0b0a1c;
   border: 2px solid var(--line);
 }
-
-#menu-title {
-  margin: 4px 0 16px;
+.account-go {
+  padding: 12px;
   font-family: var(--pixel-font);
-  font-size: 18px;
-  color: var(--accent);
-  text-align: center;
+  font-size: 11px;
+  color: #1a1206;
+  background: var(--accent);
+  border: 0;
 }
-
-.worlds {
-  margin: 0 0 12px;
+.account-go:disabled {
+  opacity: 0.5;
+}
+.account-back {
+  padding: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+.account-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 6px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
+/* The worlds: square pictures, two to a row on a phone, newest first; the last square starts a new one. */
+.world-pick {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  background: rgba(8, 12, 40, 0.6);
+  animation: appear 0.4s;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.world-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  max-width: 640px;
+  margin: 0 auto;
   padding: 0;
   list-style: none;
 }
-
-.world {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 8px;
+.world-tile {
+  position: relative;
 }
-
-.world button {
-  font-family: var(--body-font);
-  color: var(--text);
-  background: var(--ink);
-  border: 2px solid var(--line);
-}
-
 .world-open {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 10px;
+  display: block;
+  width: 100%;
+  padding: 0;
   text-align: left;
+  -webkit-touch-callout: none;
 }
-
+.world-pic {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #000 center / cover no-repeat;
+  image-rendering: pixelated;
+  border: 2px solid var(--line);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.6);
+}
+.world-open:active .world-pic {
+  border-color: var(--accent);
+}
 .world-open b {
   display: block;
+  margin-top: 8px;
   font-family: var(--pixel-font);
   font-size: 10px;
   font-weight: normal;
@@ -1074,41 +1410,58 @@ h3 {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-.world-open span {
+.world-open small {
   display: block;
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 16px;
   color: var(--muted);
 }
-
+.world-new .world-pic {
+  font-family: var(--pixel-font);
+  font-size: 32px;
+  color: #6c6a80;
+  background: #2b2a38;
+  border-style: dashed;
+  border-color: #55536a;
+}
+.world-new b {
+  color: var(--muted);
+}
 .world-del {
-  padding: 0 10px;
-  font-size: 16px;
-}
-
-.world-del.armed {
-  color: var(--bad);
-  border-color: var(--bad);
-}
-
-.menu-new {
-  display: flex;
-  gap: 6px;
-}
-
-.menu-new input {
-  flex: 1;
-  min-width: 0;
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
   padding: 10px;
-  font-family: var(--body-font);
-  font-size: 18px;
-  color: var(--text);
-  background: var(--ink);
-  border: 2px solid var(--line);
+  font-family: var(--pixel-font);
+  font-size: 10px;
+  color: #fff;
+  background: var(--bad);
+  border: 2px solid #3a0a05;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
 }
 
-.menu-new button,
+/* Black over everything while one page hands over to the next: each page fades in from black by itself, and
+   fades out when the class "on" is set. */
+.fade {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+  animation: unfade 0.4s;
+}
+@keyframes unfade {
+  from {
+    opacity: 1;
+  }
+}
+.fade.on {
+  opacity: 1;
+}
+
 .worlds-btn {
   display: block;
   width: 100%;
@@ -1122,14 +1475,24 @@ h3 {
 }
 
 .world-name {
+  display: block;
+  width: 100%;
   margin: 16px 0 0;
+  padding: 6px 0;
   font-family: var(--pixel-font);
   font-size: 10px;
   color: var(--accent);
+  background: none;
+  border: 0;
+  border-bottom: 2px dashed var(--line);
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 body.in-menu #hud,
-body.in-menu #book-btn {
+body.in-menu .book-btn,
+body.loading #hud,
+body.loading .book-btn {
   display: none;
 }
 
@@ -1651,14 +2014,27 @@ a.version {
 }
 
 /* ---------- On screen: research bar and story splash ---------- */
-/* The research in progress, at the bottom of the screen next to the book button. */
-.research-bar {
+/* The research in progress, at the bottom of the screen next to the book button: a bar per slot in use,
+   stacked upwards. */
+.research-bars {
   position: fixed;
   left: 14px;
   right: 88px;
   bottom: calc(22px + env(safe-area-inset-bottom));
   z-index: 20;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
   max-width: 360px;
+  pointer-events: none;
+}
+.research-bar {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+  width: 100%;
   padding: 6px 10px;
   text-align: left;
   font-family: var(--pixel-font);
@@ -1667,6 +2043,12 @@ a.version {
   background: var(--panel);
   border: 2px solid var(--line);
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+}
+.research-bar .sprite {
+  grid-row: span 2;
+  width: 26px;
+  height: 26px;
+  image-rendering: pixelated;
 }
 .research-bar i {
   display: block;
@@ -1688,8 +2070,143 @@ a.version {
 .research-bar.finished b {
   background: var(--good);
 }
-body.cinema .research-bar,
-body.in-menu .research-bar {
+body.cinema .research-bars,
+body.in-menu .research-bars,
+body:has(#puzzle:not(.hidden)) .research-bars {
+  display: none;
+}
+/* With the book, the lab or the computer open, the bars stay in sight, over the page just above its foot. */
+body:has(#book:not(.hidden)) .research-bars {
+  z-index: 53; /* over the book and its buttons, under the splashes */
+  bottom: calc(54px + env(safe-area-inset-bottom));
+}
+body:has(#book:not(.hidden)) .research-bar {
+  background: #171430; /* the menus' bars (--bar-bg): solid over the page */
+}
+
+/* The tile view (tiles.js): a close-up of a spot of land over the dimmed planet, under the book and stories.
+   A tap beside it closes it. */
+.tiles {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 4, 12, 0.72);
+  touch-action: none;
+}
+.tiles canvas {
+  image-rendering: pixelated;
+}
+/* The tapped square's biome and climate, over the close-up. */
+.tiles-info {
+  position: absolute;
+  left: 50%;
+  top: max(16px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  background: rgba(10, 10, 24, 0.85);
+  border: 2px solid #3a3a56;
+  color: #e8e4f0;
+  font-size: 0.8em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tiles-info:empty {
+  display: none;
+}
+/* The way into the world in first person (incarnate.js), under the close-up. */
+.tiles-incarnate {
+  position: absolute;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: rgba(10, 10, 24, 0.85);
+  border: 2px solid #3a3a56;
+  color: #e8e4f0;
+  font: inherit;
+}
+/* The planet in first person, over the close-up and the menu, under the splashes. */
+.incarnate {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  background: #000;
+  touch-action: none;
+  user-select: none;
+}
+.incarnate canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.incarnate-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+}
+/* The ring a walking finger moves in, and its knob. */
+.incarnate-stick {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  margin: -44px 0 0 -44px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.incarnate-stick::after {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  transform: translate(clamp(-40px, var(--kx, 0px), 40px), clamp(-40px, var(--ky, 0px), 40px));
+}
+/* Building the village in first person (incarnate-build.js): what is in store, the bar of buildings, and the
+   button that opens it or puts a building down. */
+.incarnate-stock {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  color: #f0f0f0;
+  font-family: var(--pixel-font);
+  font-size: 0.8em;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 4px #000;
+}
+.incarnate-builds {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
+  width: min(100% - 32px, 480px);
+  transform: translateX(-50%);
+  color: #f0f0f0;
+  font-family: var(--pixel-font);
+}
+.incarnate-act,
+.incarnate-back {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  font-family: var(--pixel-font);
+}
+.incarnate-act {
+  transform: translateX(-50%);
+}
+.incarnate-back {
+  transform: translateX(calc(-50% + 90px));
+}
+.incarnate-stock.hidden,
+.incarnate-builds.hidden,
+.incarnate-do.hidden {
   display: none;
 }
 
@@ -1708,6 +2225,28 @@ body.in-menu .research-bar {
   background: rgba(5, 6, 15, 0.95);
   animation: splash-in 0.4s steps(4);
 }
+/* Updating: over everything, a bar that fills as the new build's files come in (update.js). */
+.splash.updating {
+  z-index: 90;
+}
+.update-bar {
+  width: min(240px, 70vw);
+  height: 14px;
+  background: var(--panel-2);
+  border: 2px solid var(--ink);
+}
+.update-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s steps(6);
+}
+/* A new version is ready (update.js): the settings button has a dot, and the Update button says so. */
+#update-btn.ready {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
 .splash-kicker {
   margin: 0;
   font-family: var(--pixel-font);
@@ -1721,10 +2260,53 @@ body.in-menu .research-bar {
   color: var(--accent);
   text-shadow: 3px 3px 0 #000;
 }
+/* The thing a splash names, as its card shows it but large: a sprite, a sign, a star sign or a planet. */
+.splash-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  margin: 6px 0;
+  font-size: 72px;
+  line-height: 1;
+}
+.splash-picture[hidden] {
+  display: none;
+}
+.splash-picture b {
+  display: contents;
+  font-weight: normal;
+}
+.splash-picture img,
+.splash-picture svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
 #splash-count {
   margin: 0;
   color: var(--text);
   font-size: 18px;
+}
+/* A completed collection: pick one perk. */
+.splash-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 14px;
+}
+.splash-choice {
+  padding: 10px 16px;
+  font-family: var(--pixel-font);
+  font-size: 11px;
+  color: var(--text);
+  background: var(--page);
+  border: 2px solid var(--accent);
+  box-shadow: 3px 3px 0 #000;
+  cursor: pointer;
 }
 .splash-close {
   margin-top: 14px;
@@ -1754,42 +2336,46 @@ body.in-menu .research-bar {
   }
 }
 
-/* Stories page: each open story with what has been done of it; the rest are blanks. */
-.story-entry {
-  margin-bottom: 12px;
-  padding: 8px 10px;
-  background: var(--panel-2);
-  border: 2px solid var(--line);
+/* The stories by chapter of the game: the chapter the player is in open, earlier ones folded, the next a blank. */
+details.chapter {
+  margin-bottom: 14px;
 }
-.story-entry h4 {
+details.chapter > summary {
   display: flex;
-  justify-content: space-between;
-  margin: 0 0 6px;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
   font-family: var(--pixel-font);
-  font-size: 12px;
-  color: var(--accent);
+  font-size: 13px;
+  color: var(--text);
+  border-bottom: 2px solid var(--line);
+  cursor: pointer;
+  list-style: none;
 }
-.story-entry h4 span {
+details.chapter > summary::-webkit-details-marker {
+  display: none;
+}
+details.chapter > summary::before {
+  content: '▸';
+  margin-right: 6px;
+  color: var(--muted);
+}
+details[open].chapter > summary::before {
+  content: '▾';
+}
+details.chapter > summary span {
+  margin-left: auto;
   color: var(--muted);
   font-size: 10px;
 }
-.story-entry ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-}
-.story-entry li {
+details.chapter.unknown > summary {
   color: var(--muted);
-  font-size: 17px;
+  cursor: default;
+  pointer-events: none;
 }
-.story-entry li.done {
-  color: var(--text);
-}
-.story-entry.unknown h4 {
-  color: var(--muted);
+details.chapter.unknown > summary::before {
+  content: '';
 }
 
 /* A save that can't be read or written: shown at the top until the page reloads. */
@@ -1819,64 +2405,1238 @@ body.in-menu .research-bar {
 }
 
 /* The Spectrum collection's color wheel: a slice per color, dark until found. */
-.color-wheel {
-  width: 120px;
-  height: 120px;
-  margin: 10px auto;
-  border-radius: 50%;
-  border: 2px solid var(--line);
-  image-rendering: pixelated;
+/* The Spectrum in the lab: twelve squares in a row, red to violet; one not found yet is an empty outline. */
+.spectrum-squares {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  max-width: 480px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.spectrum-squares li {
+  aspect-ratio: 1;
+  border: 2px dashed var(--paper-line);
+}
+.spectrum-squares li.lit {
+  border: 0;
 }
 
-/* A story's research tree on the Stories page: nodes under what they grow from, joined by lines. */
-.story-tree {
-  position: relative;
-  margin: 8px auto 4px;
-  max-width: 100%;
-  overflow-x: auto;
+/* ---------- Collections: a poster per set, swiped left and right ---------- */
+
+/* The posters lie over the dimmed scene, one at a time; swiping snaps to the next. */
+#panel > .tab.under {
+  display: block;
 }
-.story-tree svg {
+#cat-book.active,
+#cat-collections.active,
+#cat-lab.active {
   position: absolute;
   inset: 0;
+  z-index: 70;
+  display: block;
+  background: rgba(4, 4, 12, 0.72);
 }
-.story-tree line {
-  stroke: var(--line);
-  stroke-width: 2;
+.poster-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
-.tree-node {
-  position: absolute;
-  width: 76px;
+.poster-track::-webkit-scrollbar {
+  display: none;
+}
+.poster-track > .poster-slide,
+.poster-track > .poster-slide + .poster-slide {
+  display: flex;
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--poster-gap);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+#cat-book,
+#cat-collections,
+#cat-lab {
+  --poster-gap: max(20px, 6vw, env(safe-area-inset-top), env(safe-area-inset-bottom));
+}
+
+/* A poster is flat paper, cream or black, filling the screen within an even margin: the pictures with their
+   names, spread evenly, and the title below. It always fits on one screen. */
+.poster {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 7% 6% 6%;
+  overflow: hidden;
+  color: #3b2b1e;
+  background: var(--paper);
+  box-shadow:
+    8px 8px 0 rgba(0, 0, 0, 0.55),
+    0 14px 48px rgba(0, 0, 0, 0.8);
+}
+.poster > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+/* A page of the book or the lab: its name at the top, its parts (research sections, card sets) stacked under it,
+   the whole page scrolling. */
+.poster.page-notes > .page-body {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.part + .part {
+  margin-top: 22px;
+}
+.part-title {
+  margin: 0 0 8px;
+  font-family: var(--pixel-font);
+  font-size: 10px;
+  color: #8a6a4a;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+/* A night-sky card set on the cream page: a dark panel of its own. */
+.part.night {
+  padding: 10px;
+  color: #e8e8ff;
+  background: #0b0c1a;
+}
+.part.night .part-title {
+  color: #8a8ab0;
+}
+/* The book's pages are the old dark blue page, cream only in the lab. */
+#cat-book .poster.page-notes {
+  color: var(--text);
+  background: var(--page);
+  box-shadow:
+    8px 8px 0 rgba(0, 0, 0, 0.55),
+    0 14px 48px rgba(0, 0, 0, 0.8);
+}
+#cat-book .part-title {
+  color: var(--muted);
+}
+#cat-book .part.night {
+  background: #0b0c1a;
+}
+#cat-book .item.researched {
+  opacity: 1;
+}
+#cat-lab .page-notes .list {
+  gap: 6px;
+}
+#cat-lab .page-notes .item {
+  color: #3b2b1e;
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(59, 43, 30, 0.3);
+}
+#cat-lab .page-notes .item.researched {
+  opacity: 1;
+  background: none;
+  border-color: transparent;
+  border-bottom: 2px dashed rgba(59, 43, 30, 0.2);
+}
+#cat-lab .page-notes .item .name,
+#cat-lab .page-notes .item .desc,
+#cat-lab .page-notes .item .meta,
+#cat-lab .page-notes .item .cost,
+#cat-lab .page-notes .note {
+  color: #3b2b1e;
+}
+#cat-lab .page-notes .item .meta span,
+#cat-lab .page-notes .item .desc {
+  color: #7a5a3e;
+}
+#cat-lab .page-notes .meter {
+  background: rgba(59, 43, 30, 0.15);
+}
+.poster .section-title {
+  order: 2;
+  margin: 6% 0 0;
+  font-family: var(--body-font);
+  font-size: clamp(24px, 7vw, 34px);
+  font-weight: normal;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: inherit;
+}
+.poster .note,
+.poster .atom-info {
+  display: none;
+}
+/* The pictures in an even grid (2, 3 or 4 across by how many there are, set in book.js), centred on the page. */
+.poster .law-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: clamp(20px, 5dvh, 44px) 0;
+  min-height: 0;
+}
+.poster .law-card {
+  flex: 0 0 calc(100% / var(--cols, 3));
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+  font-size: calc(19px - var(--cols, 3) * 1px);
+  line-height: 1.05;
+  text-align: center;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+.poster .law-card span {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.poster .law-card b {
+  font-size: 26px;
+  color: #8a3a1a;
+}
+.poster .law-card b .sprite {
+  width: 64px;
+  height: 64px;
+}
+.poster .law-card > img {
+  width: 64px;
+  height: auto;
+}
+.poster .law-card.unknown b {
+  font-size: 34px;
+  color: var(--paper-line);
+}
+/* Pale symbols (a white snowflake, a lilac formula) are inked darker on cream paper. */
+.poster:not(.night) .law-card b:not(:has(img)) {
+  filter: brightness(0.55) saturate(1.6);
+}
+.poster .law-card.picked {
+  outline: none;
+}
+/* Black paper for space: pale ink. */
+.poster.night {
+  color: #e8ecf6;
+  background: #000;
+}
+.poster.night .law-card b {
+  color: #ffd27a;
+}
+.poster.night .law-card.unknown b {
+  color: #343a52;
+}
+
+/* The periodic table as a chart: cells ruled in ink, the atoms found filled in. */
+.poster .ptable {
+  gap: 2px;
+}
+.poster .atom {
+  font-size: clamp(8px, 2.6vw, 13px);
+  color: #b8a888;
+  background: none;
+  border: 1px solid var(--paper-line);
+}
+.poster .atom:not(.found) {
+  font-size: clamp(6px, 1.8vw, 10px);
+}
+/* The usual colors of the groups: a faint wash on every cell, full on the atoms found. */
+.atom.alkali {
+  --group: #ff6b6b;
+}
+.atom.alkaline {
+  --group: #ffb347;
+}
+.atom.transition {
+  --group: #ffd84a;
+}
+.atom.post {
+  --group: #8fd18f;
+}
+.atom.metalloid {
+  --group: #4fc3b8;
+}
+.atom.nonmetal {
+  --group: #5aa9ff;
+}
+.atom.halogen {
+  --group: #b48cff;
+}
+.atom.noble {
+  --group: #ff8ad8;
+}
+.atom.lanthanide {
+  --group: #9fd6ff;
+}
+.atom.actinide {
+  --group: #d2b48c;
+}
+.atom:not(.found),
+.poster .atom:not(.found) {
+  background: color-mix(in srgb, var(--group) 18%, transparent);
+  border-color: color-mix(in srgb, var(--group) 40%, transparent);
+}
+.atom.found,
+.poster .atom.found {
+  color: #1a1408;
+  background: var(--group);
+  border-color: var(--group);
+}
+.atom.picked,
+.poster .atom.picked {
+  color: var(--paper, #fff);
+  background: #3b5a7a;
+  border-color: #3b5a7a;
+}
+
+/* The picked atom under the table: its Bohr model in ink, and its name and text under it. */
+.atom-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--text);
-  font-size: 10px;
-  line-height: 1.1;
+  gap: 8px;
+  min-height: 190px;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.35;
   text-align: center;
 }
-.tree-node .sprite {
-  width: 28px;
-  height: 28px;
-  padding: 3px;
-  background: var(--panel);
-  border: 2px solid var(--line);
+.atom-card b {
+  font-family: var(--pixel-font);
+  font-size: 12px;
+  color: #3b5a7a;
 }
-.tree-node.done .sprite {
-  border-color: var(--accent);
+.bohr {
+  flex: 0 0 132px;
+  width: 132px;
+  height: 132px;
 }
-.tree-node.open .sprite {
-  border-color: var(--good);
+.bohr .nucleus {
+  fill: #3b5a7a;
 }
-.tree-node.locked {
+.bohr text {
+  font-family: var(--pixel-font);
+  font-size: 9px;
+  text-anchor: middle;
+  fill: var(--paper);
+}
+.bohr .shell {
+  fill: none;
+  stroke: var(--paper-line);
+  stroke-width: 1;
+}
+.bohr .electron {
+  fill: #3b5a7a;
+}
+.poster.night .atom-card {
+  color: var(--paper);
+}
+
+/* Climate: a card per series, its number over a line graph of the last hour. */
+.climate-now {
+  min-height: 1em;
+  margin: 0 4px 8px;
+  color: var(--accent);
+}
+.climate-card {
+  margin: 0 4px 14px;
+}
+/* A dial: a control card's four settings in a row, the one in force lit. */
+.control-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px 14px;
+  color: var(--muted);
+}
+.dial {
+  display: flex;
+  gap: 4px;
+}
+.dial button {
+  font: inherit;
+  padding: 4px 8px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.dial button.on {
+  color: var(--text);
+  border-color: var(--text);
+}
+#book[data-mode='computer'] .dial button.on {
+  filter: drop-shadow(0 0 2px var(--glow));
+}
+.climate-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--muted);
+}
+.climate-head b {
+  color: var(--text);
+  font-weight: normal;
+  font-size: 1.3em;
+}
+.climate-graph {
+  display: block;
+  width: 100%;
+  height: 56px;
+  border-bottom: 1px solid var(--line);
+  touch-action: none;
+}
+.climate-graph polyline {
+  fill: none;
+  stroke: #ff9a5a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.climate-graph .cursor {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+.climate-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+/* Electromagnetism: a wave per band, long to short, each with its name and wavelength. */
+.em-poster {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-height: 0;
+}
+.em-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  font-size: clamp(15px, 4.4vw, 20px);
+}
+.em-row .em-wave {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: clamp(22px, 5dvh, 40px);
+}
+.em-row .em-wave polyline {
+  fill: none;
+  stroke-width: 2;
+}
+.em-row span:last-child {
+  opacity: 0.7;
+}
+.em-row.unknown .em-wave {
+  border-bottom: 1px dashed rgba(232, 236, 246, 0.25);
+}
+.em-row.unknown {
   opacity: 0.5;
 }
-.tree-node.disaster .sprite {
-  border-color: var(--bad);
+
+/* Four or more research at once: slim bars, the name beside its progress, so they cover less of the planet. */
+.research-bars:has(> :nth-child(4)) {
+  gap: 3px;
 }
-.tree-node.ultra.done .sprite {
-  border-color: #b07aff;
+.research-bars:has(> :nth-child(4)) .research-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  font-size: 8px;
+}
+.research-bars:has(> :nth-child(4)) .research-bar span {
+  flex: 0 0 45%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.research-bars:has(> :nth-child(4)) .research-bar .sprite {
+  width: 14px;
+  height: 14px;
+}
+.research-bars:has(> :nth-child(4)) .research-bar i {
+  flex: 1;
+  margin: 0;
+}
+
+/* ---------- Story posters: a picture in layers, one per concept (book.js, posters/<art>/) ---------- */
+
+/* A concept's layer, exactly where the art puts it; its name hangs below. */
+.pslot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+  color: inherit;
+}
+.pslot img {
+  width: 100%;
+  height: 100%;
+}
+.pslot b {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 24px;
+  line-height: 1;
+  color: var(--paper-line);
+}
+/* A name hangs under its picture, centred on it, or sits on it (rings nested inside one another). Names and ?
+   marks sit above every layer's picture, so a later layer never covers an earlier one's name. */
+.pslot span,
+.pslot b {
+  z-index: 1;
+}
+.pslot span {
+  position: absolute;
+  top: 100%;
+  transform: translateX(-50%);
+  margin-top: 1px;
+  padding: 0 3px;
+  white-space: nowrap;
+  background: color-mix(
+    in srgb,
+    var(--paper) 85%,
+    transparent
+  ); /* the paper, so a name reads over the picture under it */
+}
+.pslot span.on {
+  transform: translate(-50%, -50%);
+}
+/* Ready: the picture shows faded and breathes, waiting for a tap. */
+.pslot.ready img {
+  opacity: 0.3;
+  animation: pslot-breathe 1.6s ease-in-out infinite;
+}
+@keyframes pslot-breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+.pslot.running img {
+  opacity: 0.5;
+}
+.pslot-bar {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 4px;
+  margin-top: 3%;
+  background: var(--paper-line);
+}
+.pslot-bar + .pslot-bar {
+  margin-top: 4px;
+}
+.pslot-bar i {
+  display: block;
+  height: 100%;
+  background: #3b2b1e;
+}
+/* On a night poster the names and the ? marks are pale on black. */
+.poster.night .pslot span {
+  background: rgba(0, 0, 0, 0.7);
+}
+.poster.night .pslot-bar {
+  background: #343a52;
+}
+.poster.night .pslot-bar i {
+  background: #e8ecf6;
+}
+.poster.night .pslot b {
+  color: #343a52;
+}
+/* A story on posters: a way to each of its posters, under its name on the Stories page. */
+.poster-link {
+  display: block;
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  font-family: var(--pixel-font);
+  font-size: 10px;
+  color: #2a1600;
+  background: var(--accent);
+  border: 2px solid #fff0c0;
+}
+
+/* ---------- The computer: the Climate page as a terminal. A beige monitor with a rounded glass screen; the
+   page's head is the screen's status line, the sections are prompts, and a cursor blinks after the last line.
+   Everything scrolls inside the glass. ---------- */
+
+#book[data-mode='computer'] {
+  --tabs-w: 0px;
+  --bezel: #d8ccae;
+  --bezel-dark: #8a7d62;
+  --bezel-light: #f2ead6;
+  --page: #041208;
+  --leaf: #041208;
+  --text: #8cff9a;
+  --muted: #3fb055;
+  --accent: #c8ff6e;
+  --line: #1e5a2a;
+  --glow: rgba(140, 255, 154, 0.5);
+  max-width: 600px;
+  padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)) 8px;
+}
+/* The casing: a wide bezel, deeper below the screen, with a pixel grain. */
+#book[data-mode='computer']::before {
+  inset: calc(2px + env(safe-area-inset-top)) 4px calc(2px + env(safe-area-inset-bottom)) 4px;
+  background: repeating-conic-gradient(var(--bezel) 0 25%, #cfc2a2 0 50%) 0 0 / 4px 4px;
+  border: 2px solid var(--bezel-dark);
+  border-radius: 14px;
+  box-shadow:
+    inset 2px 2px 0 var(--bezel-light),
+    inset -2px -2px 0 var(--bezel-dark),
+    4px 4px 0 rgba(0, 0, 0, 0.6);
+}
+/* The power light, low on the bezel. */
+#book[data-mode='computer']::after {
+  display: block;
+  top: auto;
+  right: auto;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: 8px;
+  height: 8px;
+  background: #6ee07a;
+  border-radius: 50%;
+  box-shadow:
+    0 0 6px #6ee07a,
+    inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  transform: translateX(-50%);
+}
+#book[data-mode='computer'] .book-tabs,
+#book[data-mode='posters'] .book-tabs {
+  display: none;
+}
+/* The posters hang alone over the dimmed scene: no cover, no page, no head; only the close button stays, in the
+   top right corner. */
+#book[data-mode='posters'],
+#book[data-mode='settings'] {
+  --tabs-w: 0px;
+  max-width: none;
+  padding: 0;
+}
+#book[data-mode='posters']::before,
+#book[data-mode='posters']::after,
+#book[data-mode='settings']::before,
+#book[data-mode='settings']::after {
+  display: none;
+}
+#book[data-mode='posters'] .book-head,
+#book[data-mode='settings'] .book-head {
+  position: absolute;
+  top: calc(6px + env(safe-area-inset-top));
+  right: calc(6px + env(safe-area-inset-right));
+  z-index: 80;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#book[data-mode='posters'] .book-head h2,
+#book[data-mode='settings'] .book-head h2 {
+  display: none;
+}
+#book[data-mode='posters'] .book-close,
+#book[data-mode='settings'] .book-close {
+  color: var(--leaf);
+  text-shadow: 0 0 6px #000;
+}
+#book[data-mode='posters'] #panel,
+#book[data-mode='settings'] #panel {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  overflow: hidden;
+}
+#book[data-mode='posters'] #panel > .tab.under {
+  display: none;
+}
+/* Room above the poster for the close button. */
+#book[data-mode='posters'] .poster-track > .poster-slide {
+  padding-top: max(var(--poster-gap), calc(52px + env(safe-area-inset-top)));
+}
+/* The computer's screens: one page each, side by side, swiped like the posters. */
+#book[data-mode='computer'] #panel {
+  overflow: hidden;
+}
+#book[data-mode='computer'] #cat-climate.active {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+#book[data-mode='computer'] #cat-climate::-webkit-scrollbar {
+  display: none;
+}
+#book[data-mode='computer'] #cat-climate > .section {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  padding-right: 4px;
+  overflow-y: auto;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+#book[data-mode='computer'] #cat-climate > .section + .section {
+  margin-top: 0;
+}
+#book[data-mode='computer'] #cat-climate > .blank-page {
+  flex: 0 0 100%;
+}
+/* The login: until the password is in, the terminal shows nothing else. */
+#cat-climate.locked > .section:not(.login),
+#cat-climate.locked > .blank-page,
+#cat-climate:not(.locked) > .login {
+  display: none;
+}
+.login-text,
+.login-row {
+  margin: 0 0 10px;
+  font-family: var(--pixel-font);
+  font-size: 13px;
+  color: var(--text);
+  text-shadow: 0 0 4px var(--glow);
+}
+.login-rows {
+  margin-bottom: 16px;
+}
+.login-slot {
+  display: inline-block;
+  width: 1.2em;
+  text-align: center;
+}
+.login-slot.hit {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.login-slot.near {
+  color: var(--accent);
+}
+.login-slot.miss {
+  color: var(--muted);
+}
+.login-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  max-width: 240px;
+}
+.login-key {
+  padding: 12px 0;
+  font-family: var(--pixel-font);
+  font-size: 12px;
+  color: var(--text);
+  background: #0b2a12;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.login-key.del {
+  font-size: 16px;
+}
+.login-key[data-key='0'],
+.login-key.enter {
+  grid-column: span 2;
+}
+.login-key.enter {
+  color: var(--accent);
+}
+/* The glass: the head and the panel share one dark pane with rounded corners. */
+#book[data-mode='computer'] .book-head {
+  margin: 14px 18px 0;
+  padding: 10px 8px 6px 14px;
+  border: 2px solid #2a2a26;
+  border-bottom: 1px solid var(--line);
+  border-radius: 12px 12px 0 0;
+  box-shadow: none;
+}
+#book[data-mode='computer'] .book-head h2 {
+  font-family: var(--pixel-font);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent) !important;
+  text-shadow: 0 0 6px var(--glow);
+}
+#book[data-mode='computer'] .book-head h2::before {
+  content: '> ';
+}
+/* The buttons are key caps on the status line. */
+#book[data-mode='computer'] .book-close {
+  width: 38px;
+  height: 32px;
+  margin-left: 6px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--text);
+  background: #0b2a12;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-shadow: 0 0 4px var(--glow);
+}
+#book[data-mode='computer'] #panel {
+  margin: 0 18px 36px;
+  padding: 10px 14px 16px;
+  border: 2px solid #2a2a26;
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  text-shadow: 0 0 4px var(--glow);
+  /* Faint scan lines over the glass, and the glass darker towards its edges. */
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  background-attachment: local, local;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7);
+  overscroll-behavior: contain;
+}
+/* The cursor after the last line. */
+#book[data-mode='computer'] #panel::after {
+  content: '█';
+  display: block;
+  margin-top: 6px;
+  color: var(--text);
+  animation: blink 1s steps(1) infinite;
+}
+#book[data-mode='computer'] .section + .section {
+  margin-top: 18px;
+}
+#book[data-mode='computer'] .section-title {
+  margin-bottom: 6px;
+  font-family: var(--pixel-font);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+}
+#book[data-mode='computer'] .section-title::before {
+  content: '> ';
+}
+#book[data-mode='computer'] .climate-card {
+  margin: 0 0 12px;
+}
+#book[data-mode='computer'] .climate-head b {
+  font-size: 1.4em;
+}
+#book[data-mode='computer'] .climate-graph {
+  border-bottom: 1px dotted var(--line);
+}
+#book[data-mode='computer'] .climate-graph polyline {
+  stroke: var(--text);
+  filter: drop-shadow(0 0 2px var(--glow));
+}
+#book[data-mode='computer'] .meter {
+  background: #0b2a12;
+}
+#book[data-mode='computer'] .meter i {
+  background: var(--text);
+}
+/* The game page (the gear) on the same screen. */
+#book[data-mode='computer'] .danger,
+#book[data-mode='computer'] .worlds-btn {
+  color: var(--text);
+  background: #0b2a12;
+  border: 1px solid var(--line);
+}
+/* An item of a collection on a poster: a tap tells how it was found. */
+.pslot.found {
+  cursor: pointer;
+}
+
+/* ---------- Menus fill the screen, with a bar on top and a bar at the foot ----------
+   Every menu (the book, the lab, the computer, the settings) covers the whole screen: nothing of the world shows
+   beside or behind it. The bar on top holds the menu's name and the close button and never scrolls away; the bar
+   at the foot turns the pages (menu-nav.js). Nothing inside a page scrolls sideways, so a swipe always turns the
+   page. These rules come last, over the looks of each menu above. */
+.book {
+  --head-h: calc(48px + env(safe-area-inset-top));
+  --foot-h: calc(48px + env(safe-area-inset-bottom));
+  --menu-bg: #0b0a16;
+  --bar-bg: #171430;
+}
+#book {
+  background: var(--menu-bg);
+  /* The colour reaches past the menu's own box, to the edges of a wide screen. */
+  box-shadow: 0 0 0 100vmax var(--menu-bg);
+}
+/* The other buttons wait under the menu while the settings are open: its own bar closes it. */
+body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
+  display: none;
+}
+#book[data-mode='posters'] .book-head,
+#book[data-mode='settings'] .book-head {
+  position: relative;
+  top: auto;
+  right: auto;
+  z-index: 80;
+  flex: 0 0 var(--head-h);
+  padding: env(safe-area-inset-top) 4px 0 14px;
+  background: var(--bar-bg);
+  border-bottom: 2px solid var(--line);
+}
+#book[data-mode='posters'] .book-head h2,
+#book[data-mode='settings'] .book-head h2 {
+  display: block;
+}
+#book[data-mode='posters'] .book-close,
+#book[data-mode='settings'] .book-close {
+  color: var(--text);
+  text-shadow: none;
+}
+/* The pages take all the room between the two bars, edge to edge. */
+#cat-book.active,
+#cat-collections.active,
+#cat-lab.active {
+  top: var(--head-h);
+  bottom: var(--foot-h);
+  background: var(--menu-bg);
+}
+#book[data-mode='posters'] .poster-track > .poster-slide {
+  padding: 0;
+}
+#book[data-mode='posters'] .poster {
+  padding: 16px 14px 0;
+  box-shadow: none;
+}
+.poster.page-notes > .page-body,
+#book[data-mode='computer'] #cat-climate > .section {
+  overflow-x: hidden;
+}
+.book-foot {
+  position: relative;
+  z-index: 80;
+  display: flex;
+  flex: 0 0 var(--foot-h);
+  align-items: stretch;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--bar-bg);
+  border-top: 2px solid var(--line);
+}
+.page-turn {
+  flex: 1;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--text);
+  background: none;
+  border: 0;
+}
+.page-turn:disabled {
+  opacity: 0.25;
+}
+.page-count {
+  display: grid;
+  place-items: center;
+  min-width: 76px;
+  font-family: var(--pixel-font);
+  font-size: 10px;
+  color: var(--muted);
+  border-left: 2px solid var(--line);
+  border-right: 2px solid var(--line);
+}
+/* The computer keeps its casing: the bar at the foot sits inside it, as a row of keys under the screen. */
+#book[data-mode='computer'] .book-foot {
+  flex-basis: 44px;
+  margin: 0 18px 14px;
+  padding: 0;
+  background: #0b2a12;
+  border: 2px solid #2a2a26;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 12px 12px;
+}
+#book[data-mode='computer'] .page-turn {
+  text-shadow: 0 0 4px var(--glow);
+}
+#book[data-mode='computer']::after {
+  display: none;
+}
+
+/* ---------- The puzzle screen: part of the menu it was opened from ----------
+   A puzzle fills the screen like the menus, with the same bar on top. A game of the lab (the molecules, the
+   waves) is on the lab's paper, in its browns; a puzzle of the book stays on the dark page (menu-nav.js sets
+   data-skin). The colours are the page's own variables, so every puzzle's parts follow. */
+#puzzle {
+  max-width: none;
+  padding: 0;
+  background: var(--menu-bg);
+  box-shadow: 0 0 0 100vmax var(--menu-bg);
+}
+#puzzle::before,
+#puzzle::after {
+  display: none;
+}
+#puzzle .book-head {
+  flex: 0 0 var(--head-h);
+  margin: 0;
+  padding: env(safe-area-inset-top) 4px 0 14px;
+  background: var(--bar-bg);
+  border-bottom: 2px solid var(--line);
+  box-shadow: none;
+}
+#puzzle .book-close {
+  color: var(--text);
+}
+#puzzle[data-skin='lab'] .puzzle-body {
+  --text: #3b2b1e;
+  --muted: #8a6a48;
+  --ink: #fbf6e8;
+  --line: #c9b58c;
+  --panel-2: #e9dcbd;
+  --accent: #b0621a;
+  color: var(--text);
+  background: var(--paper);
+}
+#puzzle[data-skin='lab'] .tray .tile {
+  box-shadow: 2px 2px 0 #c9b58c;
+}
+#puzzle[data-skin='lab'] .reaction .slot.grey {
+  background: #d9ccb0;
+  border-color: #b8a680;
+}
+/* The wave game: the spectrum as a row of places, longest wave on the left. */
+.wave-scale {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  max-width: 460px;
+}
+.wave-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 92px;
+  padding: 6px 1px;
+  font-family: var(--pixel-font);
+  color: var(--text);
+  background: var(--panel-2);
+  border: 2px solid var(--line);
+}
+.wave-place svg {
+  width: 100%;
+  height: 18px;
+}
+.wave-place polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  shape-rendering: crispEdges;
+}
+.wave-place b {
+  font-family: var(--body-font);
+  font-size: 13px;
+  font-weight: normal;
+  line-height: 1;
+  white-space: nowrap;
+}
+.wave-place span {
+  font-size: 7px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.wave-place.found {
+  background: #2f7a3a;
+  border-color: #6ee07a;
+  color: #fff;
+}
+.wave-place.visible {
+  background: linear-gradient(90deg, #d83a2a, #ff8a1a, #ffd23f, #4aa84a, #3a6ad8, #b07aff);
+  border-color: #fff;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+.wave-place.longer,
+.wave-place.shorter {
+  background: #8a6a1a;
+  border-color: #ffd23f;
+  color: #fff;
+}
+.wave-place.longer span,
+.wave-place.shorter span {
+  font-size: 14px;
+}
+.wave-place.out {
+  opacity: 0.3;
+}
+/* A button on the lab's paper is of the paper too. */
+#cat-lab .view-toggle {
+  color: #3b2b1e;
+  background: #e9dcbd;
+  border-color: #c9b58c;
+  box-shadow: 2px 2px 0 #c9b58c;
+}
+
+/* The village's own screen (village-view.js), over everything. */
+.village {
+  position: fixed;
+  inset: 0;
+  z-index: 55; /* over the menu and the book's buttons, under the splashes */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+  background: #0b0a16;
+  color: #f0f0f0;
+  font-family: var(--pixel-font);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.village.hidden,
+.village-mark.hidden {
+  display: none;
+}
+.village-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+  min-height: 44px;
+}
+.village-head .book-close {
+  position: static;
+}
+.village-stock,
+.village-wild,
+.incarnate-stock {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.village .sprite,
+.village-mark .sprite,
+.incarnate-build .sprite,
+.incarnate-stock .sprite {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+/* The picture fills the screen behind the head and the cards, so the village is all round the player. */
+.village-pic {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 0;
+  width: min(100%, 480px);
+  transform: translateX(-50%);
+}
+.village-pic canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
+  image-rendering: pixelated;
+}
+.village-head,
+.village-wild,
+.village-builds {
+  position: relative;
+  z-index: 1;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 4px #000;
+}
+.village-wild {
+  margin-top: auto;
+  width: 100%;
+  max-width: 480px;
+  justify-content: flex-end;
+  min-height: 44px;
+}
+.village-walk,
+.incarnate-do {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 2px 10px;
+  color: #0b0a16;
+  background: #ffd23f;
+  border: 0;
+  font: inherit;
+  font-size: 0.8em;
+}
+.incarnate-do:disabled {
+  opacity: 0.45;
+}
+/* Small cards in three columns, so the village shows: the building's picture, its levels and the next cost. */
+.village-builds,
+.incarnate-builds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+  max-width: 480px;
+}
+.village-build {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  gap: 0 6px;
+  min-height: 44px;
+  padding: 3px 6px;
+  color: inherit;
+  background: rgba(23, 20, 48, 0.7);
+  border: 1px solid #3a3a56;
+  font: inherit;
+  text-align: left;
+}
+.village-build .sprite {
+  grid-row: span 2;
+  width: 28px;
+  height: 28px;
+}
+.village-build:disabled {
+  opacity: 0.55;
+}
+button.village-build:not(:disabled) {
+  border-color: #ffd23f;
+}
+.village-pips {
+  color: #ffd23f;
+  font-size: 0.65em;
+}
+.village-cost {
+  font-size: 0.6em;
+  white-space: nowrap;
+}
+.village-mark {
+  position: fixed;
+  left: -20px;
+  top: -40px;
+  z-index: 5;
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+  background: rgba(10, 10, 24, 0.6);
+  border: 2px solid #c9b58c;
+  border-radius: 50%;
+}
+.village-mark .sprite {
+  width: 100%;
+  height: 100%;
 }

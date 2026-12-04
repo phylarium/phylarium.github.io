@@ -6,23 +6,33 @@
 
 /* ================= Stories ================= */
 
-// A story opens with its minigame's first win. A big splash names it the first time, and the Stories page
-// lists every story: open ones with what has been done of them, the rest as blanks.
-const storyOpen = st => gameWon(st.minigame) || st.chapters.some(has);
-const storyItems = st => [
-  ...st.chapters.map(id => ({ id, name: RESEARCH_BY_ID[id].name, done: () => has(id) })),
-  { id: st.disaster, name: RESEARCH_BY_ID[st.disaster].name, done: () => has(st.disaster) },
-  { id: st.ultra, name: RESEARCH_BY_ID[st.ultra].name, done: () => has(st.ultra) },
-];
-const storyDone = st => storyItems(st).filter(it => it.done());
+// A story opens with its minigame's first win, once the chapter of the game it belongs to is reached
+// (data/chapters.yaml; a minigame won earlier opens the story when the chapter comes). A big splash names it the first
+// time, and the Stories page lists the stories of the chapters reached: open ones with what has been done of them, the
+// rest as blanks. The chapter of the game a story belongs to: that of the first poster its research is on
+// (chapters.yaml), or the first chapter for a story whose research is all on science book pages.
+const storyChapter = st =>
+  st.chapters.map(id => CHAPTER_OF_POSTER[RESEARCH_BY_ID[id].tab]).find(Boolean) || CHAPTERS[0];
+const storyOpen = st =>
+  chapterReached(storyChapter(st)) && ((!!st.minigame && gameWon(st.minigame)) || st.chapters.some(has));
+// A story's steps: its chapters, its disaster (if it has one) and its ultra.
+// A story's items (chapters, disaster, ultra), built once per story: `done` reads the state each time.
+const storyItemsOf = new Map();
+const storyItems = st => {
+  let items = storyItemsOf.get(st.id);
+  if (!items) {
+    items = [...st.chapters, st.disaster, st.ultra]
+      .filter(Boolean)
+      .map(id => ({ id, name: RESEARCH_BY_ID[id].name, done: () => has(id) }));
+    storyItemsOf.set(st.id, items);
+  }
+  return items;
+};
 const storyComplete = st => storyItems(st).every(it => it.done());
-// A story opening or completed shows a splash, one at a time, covering the screen until closed.
+// Splashes show one at a time, covering the screen until closed; none while the stars rise and the planet fades in.
 // oxlint-disable-next-line prefer-const -- the smoke test empties it by assignment
 let splashQueue = [];
 const SPLASH_S = 15;
-// A story splash shows at once. The one exception: Restless Earth opens at the spin lock, the moment the moon flies
-// out, so its splash waits for the moon's flight to end.
-const MOON_FLIGHT_S = 3.5;
 function queueSplash(s) {
   s.at ??= performance.now();
   const last = s.merge && splashQueue.findLast(q => q.merge === s.merge);
@@ -31,15 +41,6 @@ function queueSplash(s) {
     last.sub = [last.sub, s.sub].filter(Boolean).join('  ');
   } else splashQueue.push(s);
 }
-// A discovery gets no splash: its card in the book carries a "new" badge until it is tapped there.
-const markNew = key => state.unseen.includes(key) || state.unseen.push(key);
-const isNew = key => state.unseen.includes(key);
-function seenNow(key) {
-  state.unseen = state.unseen.filter(k => k !== key);
-  updateDots();
-}
-const newClass = key => (isNew(key) ? ' new' : '');
-
 function storyTick() {
   if (state.quietStories) {
     state.storiesSeen = STORIES.filter(storyOpen).map(st => st.id);
@@ -50,33 +51,33 @@ function storyTick() {
     delete state.quietDone;
   }
   if (!state.banged) return;
-  for (const st of STORIES) {
-    if (state.storiesSeen.includes(st.id) || !storyOpen(st)) continue;
-    state.storiesSeen.push(st.id);
-    queueSplash({
-      kicker: 'A new story',
-      title: st.name,
-      sub: `${storyDone(st).length} of ${storyItems(st).length}`,
-      at: st.minigame === 'spin' ? performance.now() + MOON_FLIGHT_S * 1000 : undefined,
-    });
+  // A perk still to be picked (after a reload): its splash again.
+  for (const id of state.perksDue)
+    if (!splashQueue.some(s => s.perk === id) && $('#splash').classList.contains('hidden')) {
+      const c = COLLECTION_NAME(id);
+      queuePerkSplash(id, c.name, c.full);
+    }
+  // The end of the opening: the fifth tapped star. No splash here: the stars lighting up is the moment, and the
+  // book appears (its button shows).
+  if (!state.opened && gameWon('twinkle')) {
+    state.opened = true;
+    Scene.setCinema(null, 0);
+    Scene.reveal(); // the stars rise and the planet fades in, before any splash
+    save();
   }
-  // A story is completed once its chapters, disaster and ultra are all done.
-  for (const st of STORIES) {
-    if (state.storiesDone.includes(st.id) || !storyComplete(st)) continue;
-    state.storiesDone.push(st.id);
-    queueSplash({
-      kicker: 'Story completed',
-      title: st.name,
-      sub: `${storyItems(st).length} of ${storyItems(st).length}`,
-      done: true,
-    });
-  }
+  // Stories open and complete without a splash of their own (checkEvents names what became known): only remembered.
+  for (const st of STORIES) if (!state.storiesSeen.includes(st.id) && storyOpen(st)) state.storiesSeen.push(st.id);
+  for (const st of STORIES) if (!state.storiesDone.includes(st.id) && storyComplete(st)) state.storiesDone.push(st.id);
   nextSplash();
 }
 
-// Story splashes show one after another.
 function nextSplash() {
-  if (splashQueue.length && $('#splash').classList.contains('hidden') && performance.now() >= splashQueue[0].at)
+  if (
+    splashQueue.length &&
+    $('#splash').classList.contains('hidden') &&
+    performance.now() >= splashQueue[0].at &&
+    !Scene.revealing()
+  )
     showSplash(splashQueue.shift());
 }
 
@@ -86,111 +87,57 @@ function showSplash(s) {
   $('#splash-title').textContent = s.title;
   $('#splash-count').textContent = s.sub;
   $('#splash').classList.toggle('completed', !!s.done);
+  // oxlint-disable-next-line fp/no-mutating-methods -- the splash on screen shows the thing it names, big
+  Object.assign($('#splash-picture'), { hidden: !s.picture, innerHTML: s.picture || '' });
+  const choices = $('#splash-choices'); // a choice of perks instead of the Close button, until one is picked
+  choices.innerHTML = '';
+  choices.classList.toggle('hidden', !s.choices);
+  $('#splash-close').classList.toggle('hidden', !!s.choices);
+  for (const c of s.choices || []) {
+    const b = document.createElement('button');
+    b.className = 'splash-choice';
+    b.dataset.id = c.id;
+    b.textContent = c.name;
+    b.addEventListener('click', () => {
+      s.pick(c.id);
+      hideSplash();
+    });
+    choices.appendChild(b);
+  }
   $('#splash').classList.remove('hidden');
   buzz(s.discovery ? [20, 30, 20] : [30, 30, 60]);
   // Every splash fills the screen until its Close button is tapped (or 15 s pass), so a player busy tapping
   // (catching stars, cracking ice) does not miss it or close it by accident.
   clearTimeout(splashTimer);
-  splashTimer = setTimeout(hideSplash, SPLASH_S * 1000);
+  if (!s.choices) splashTimer = setTimeout(hideSplash, SPLASH_S * 1000);
 }
 function hideSplash() {
   $('#splash').classList.add('hidden');
   setTimeout(nextSplash, 250);
-  // The end of the opening: after the lone star's story splash the book appears for the first time (its button
-  // shows), with Starlight to research.
-  if (state.banged && !state.opened && gameWon('twinkle')) {
-    state.opened = true;
-    save();
-  }
 }
 
-function renderStories(force) {
-  const root = $('#stories'),
-    key = STORIES.map(st =>
-      storyOpen(st)
-        ? storyDone(st)
-            .map(it => it.id)
-            .join('.')
-        : '?',
-    ).join('|');
-  if (!force && root.dataset.key === key) return;
-  root.dataset.key = key;
-  root.innerHTML = STORIES.map(st => {
-    if (!storyOpen(st)) return '<div class="story-entry unknown"><h4>?</h4></div>';
-    const items = storyItems(st),
-      done = storyDone(st);
-    return `<div class="story-entry"><h4>${st.name}<span>${done.length} of ${items.length}</span></h4>${storyTreeHtml(st)}</div>`;
-  }).join('');
-  root
-    .querySelectorAll('.tree-node[data-tab]')
-    .forEach(n => n.addEventListener('click', () => openTab(/** @type {HTMLElement} */ (n).dataset.tab)));
-}
-
-// A story's research as a tree: each node under the research it grows from, top to bottom. Done research
-// shows its icon and name, research that can be done now its name, the rest a padlock and ???.
-const TREE_ROW = 70,
-  TREE_COL = 76;
-function storyParents(st) {
-  const ids = storyItems(st).map(it => it.id),
-    own = new Set(ids);
-  // The nearest research of this story that each one grows from, looking back through what it requires.
-  const parentsOf = id => {
-    const found = new Set(),
-      seen = new Set(),
-      queue = [...(RESEARCH_BY_ID[id].requires || [])];
-    while (queue.length) {
-      const p = queue.shift();
-      if (seen.has(p)) continue;
-      seen.add(p);
-      if (own.has(p)) found.add(p);
-      else queue.push(...(RESEARCH_BY_ID[p]?.requires || []));
-    }
-    return [...found];
-  };
-  return Object.fromEntries(ids.map(id => [id, parentsOf(id)]));
-}
-function storyTreeHtml(st) {
-  const ids = storyItems(st).map(it => it.id),
-    parents = storyParents(st),
-    depth = {};
-  for (const id of ids) depth[id] = Math.max(-1, ...parents[id].map(p => depth[p] ?? 0)) + 1;
-  const rows = [];
-  for (const id of ids) (rows[depth[id]] ||= []).push(id);
-  const width = Math.max(...rows.map(r => r.length)) * TREE_COL,
-    at = {};
-  rows.forEach((row, y) =>
-    row.forEach((id, k) => (at[id] = { x: (width * (k + 0.5)) / row.length, y: y * TREE_ROW + 24 })),
-  );
-  const lines = ids
-    .flatMap(id =>
-      parents[id].map(p => `<line x1="${at[p].x}" y1="${at[p].y + 18}" x2="${at[id].x}" y2="${at[id].y - 18}"/>`),
-    )
-    .join('');
-  const nodes = ids
-    .map(id => {
-      const u = RESEARCH_BY_ID[id],
-        state = has(id) ? 'done' : researchVisible(u) ? 'open' : 'locked',
-        kind = u.ultra ? ' ultra' : u.disaster ? ' disaster' : '';
-      return `<button class="tree-node ${state}${kind}" style="left:${at[id].x - TREE_COL / 2}px;top:${at[id].y - 18}px"${state === 'locked' ? ' disabled' : ` data-tab="${u.tab}"`}>
-        ${spriteImg(state === 'locked' ? 'lock' : u.icon)}<span>${state === 'locked' ? '???' : u.name}</span></button>`;
-    })
-    .join('');
-  return `<div class="story-tree" style="width:${width}px;height:${rows.length * TREE_ROW}px"><svg width="${width}" height="${rows.length * TREE_ROW}">${lines}</svg>${nodes}</div>`;
-}
-
-// The research in progress shows at the bottom of the screen, also with the book closed. Tap it to open its page.
+// The research in progress shows at the bottom of the screen, over the book too: a bar per slot, with its icon.
+// A finished one flashes, then goes. Tap a bar to open its page.
 function renderResearchBar() {
-  const bar = $('#research-bar'),
-    r = state.researching;
-  if (r) {
-    bar.classList.remove('hidden', 'finished');
-    bar.querySelector('span').textContent = RESEARCH_BY_ID[r.id].name;
-    bar.querySelector('b').style.width = pct(r.done);
-    bar.dataset.id = r.id;
-  } else if (bar.dataset.id && !bar.classList.contains('hidden') && !bar.classList.contains('finished')) {
+  const box = $('#research-bars');
+  for (const r of state.researching) {
+    let bar = /** @type {HTMLElement | null} */ (box.querySelector(`[data-id="${r.id}"]`));
+    if (!bar) {
+      bar = document.createElement('button');
+      bar.className = 'research-bar';
+      bar.dataset.id = r.id;
+      bar.innerHTML = spriteImg(RESEARCH_BY_ID[r.id]?.['icon'] ?? r.id) + '<span></span><i><b></b></i>'; // book.js
+      box.appendChild(bar);
+      /** @type {HTMLElement} */ (bar.querySelector('span')).textContent = RESEARCH_BY_ID[r.id].name;
+    }
+    bar.classList.remove('finished');
+    /** @type {HTMLElement} */ (bar.querySelector('b')).style.width = pct(Math.min(1, r.done));
+  }
+  for (const bar of /** @type {NodeListOf<HTMLElement>} */ (box.querySelectorAll('.research-bar:not(.finished)'))) {
+    if (researchingNow(bar.dataset.id || '')) continue;
     bar.classList.add('finished');
-    bar.querySelector('b').style.width = '100%';
-    setTimeout(() => bar.classList.contains('finished') && bar.classList.add('hidden'), 2500);
+    /** @type {HTMLElement} */ (bar.querySelector('b')).style.width = '100%';
+    setTimeout(() => bar.classList.contains('finished') && bar.remove(), 2500);
   }
 }
 
@@ -199,15 +146,17 @@ function renderResearchBar() {
 function playTick(dt) {
   const moonReady = MINIGAMES.moon.ready();
   Scene.setMoonPlay(moonReady);
-  Scene.setMountainSnow(MINIGAMES.river.ready());
+  Scene.setMountainSnow(MINIGAMES.river.ready() && (has('rivers') ? 2 : 1));
   if (moonReady && !gameWon('moon') && Math.random() < dt / 3) Scene.sparkleMoon();
   if (MINIGAMES.moonlit.ready() && !gameWon('moonlit') && Math.random() < dt / 2) Scene.sparkleMoon();
   for (const [id, g] of Object.entries(MINIGAMES)) {
     if (!g.spot || !g.ready()) continue;
-    const won = gameWon(id) || !STORY_OF_GAME[id]; // a game that opens no story only brings rewards
+    const won = gameWon(id) || !gameOpens(id), // a game that opens nothing only brings rewards
+      pace = controlMult(g.control); // a dial (the volcanism dial for the cracks) sets the pace; none stops the spots
     if (
+      !pace ||
       Scene.spotCount(g.spot) >= (g.max || (won ? 1 : 2)) ||
-      Math.random() >= dt / (g.every * (won ? PLAY_REPEAT : 1))
+      Math.random() >= (dt * pace) / (g.every * (won ? PLAY_REPEAT : 1))
     )
       continue;
     if (g.spot === 'sunspot') Scene.sunspot();
@@ -217,48 +166,188 @@ function playTick(dt) {
 
 const PLAY_OF = {
   twinkle: 'twinkle',
-  crack: 'cracks',
-  seed: 'seeds',
   ice: 'ice',
   sunspot: 'sunspots',
   moon: 'moon',
-  plates: 'plates',
+  ray: 'shine', // a ray from the sun that lands on open water
   river: 'river', // snow on a mountain (scene.js, snowOnMountain)
 };
+// A glowing crack tapped (the cracks game, Man in a Red Cloak): it finds red, and once Volcanoes is developed a
+// volcano cone rises on it; three cones win the game. Taps on a cone erupt it (main.js, onVolcanoTap).
+function crackTap(x, y) {
+  findColor('red', x, y);
+  if (!has('volcano') || (state.cones || 0) >= CONES) {
+    buzz(10);
+    return;
+  }
+  state.cones = Math.min(CONES, (state.cones || 0) + 1);
+  buzz([20, 20, 30]);
+  playHit('cracks', x, y);
+}
 function playHit(id, x = innerWidth / 2, y = innerHeight / 2) {
-  const was = gameWon(id),
-    story = STORY_OF_GAME[id];
+  const was = gameWon(id);
   state.games[id] = (state.games[id] || 0) + 1;
   buzz(10);
-  if (GAME_COLLECTS[id]) collect(GAME_COLLECTS[id], x, y);
-  if (was || !story) return MINIGAMES[id].reward(x, y);
+  if (was || !gameOpens(id)) return MINIGAMES[id].reward(x, y);
   if (!gameWon(id)) return;
   buzz([30, 30, 60]);
   recalc();
 }
-// Tapping the lit moon: the first tap opens its story; from then on each tap finds the phase it shows now.
+// Tapping the lit moon: the first tap opens its story (Reflect the Sun and Phases come with it), and each tap finds
+// the phase the moon shows now.
 Scene.onMoonTap((x, y) => {
   if (!MINIGAMES.moonlit.ready()) return;
   if (!gameWon('moonlit')) playHit('moonlit', x, y);
-  // Phases (research, after Moonlight) brings the phases: from then on each tap finds the phase the moon shows.
-  if (!has('moonphases')) return;
   if (collect('phases', x, y, moonPhaseId())) return;
   floatText(x, y - 14, COLLECTION_BY_ID.phases.items.find(it => it.id === moonPhaseId()).name, 'critter good');
 });
+// A sun ray that landed on open water (the shine game, once Evaporation is researched): the water steams. Four
+// rays open Clouds; once Clouds is developed, the steam of a ray gathers into a cloud over the spot.
+function rayHit(x, y) {
+  playHit('shine', x, y);
+  if (has('clouds') && state.cloudList.length < cloudCap()) {
+    state.cloudList.push(newCloud(Scene.cloudAngleAt(x)));
+    Scene.plopCloud(x, y);
+  }
+  checkEvents();
+}
+// A volcano that has erupted itself empty, or that rain closed, is a mountain now: the next crack can glow.
+Scene.onVolcanoSpent(() => {
+  state.cones = Math.max(0, (state.cones || 0) - 1);
+  state.spent = (state.spent || 0) + 1;
+  state.mountains = Math.min(1, state.mountains + 0.15);
+  checkEvents();
+});
+// A cloud at an angle round the planet (0 at the top), at its own height, width and speed.
+function newCloud(a = Math.random() * Math.PI * 2) {
+  return {
+    a,
+    alt: 0.3 + Math.random() * 0.4,
+    w: 10 + Math.floor(Math.random() * 10),
+    speed: 1.5 + Math.random() * 3,
+    rain: CLOUD_RAIN,
+    storm: false,
+  };
+}
+const seedClouds = n => Array.from({ length: n }, () => newCloud());
+// Clouds: the sea breeds them once Clouds is known, each drizzles its rains out by itself (the scene wets the
+// ground under those in view), two that meet merge into a storm cloud, and the cover share follows the count.
+let cloudBirth = 0;
+function cloudTick(dt) {
+  const list = state.cloudList;
+  // The sun passing over open water steams a cloud up now and then, fewer as the sky fills or the sea ices over, once
+  // Evaporation and Clouds are known; the weather dial sets the pace (none stops it).
+  const sea = has('evap') && has('clouds') ? Scene.sunSeaPoint() : null,
+    cap = cloudCap();
+  if (sea)
+    cloudBirth += ((1 - list.length / cap) * dt * controlMult('weather') * Ocean.cloudWater(state.ice)) / CLOUD_BIRTH_S;
+  while (cloudBirth >= 1) {
+    cloudBirth -= 1;
+    if (sea && list.length < cap) {
+      list.push(newCloud(Scene.cloudAngleAt(sea.x)));
+      Scene.plopCloud(sea.x, sea.y);
+    }
+  }
+  // Each cloud circles the planet at its own speed (in game time, so the pacing bot sees them meet too). Only a
+  // storm cloud rains by itself; a plain cloud keeps its water until it grows into one. Mountains draw the storm
+  // clouds: one near a peak drifts to it and lingers over it, where it rains and snows (orographic lift), so a
+  // mountain under a storm cloud is a thing to find, not luck.
+  const peaks = has('mountains') ? Terrain.peaks().map(p => Scene.angleOfU(p.u)) : [];
+  for (const c of list) {
+    let v = c.speed;
+    if (c.storm && peaks.length) {
+      const d = peaks
+        .map(a => ((a - c.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI)
+        .sort((x, y) => Math.abs(x) - Math.abs(y))[0];
+      if (Math.abs(d) < 0.05) v = c.speed * MOUNTAIN_HOLD;
+      else if (Math.abs(d) < MOUNTAIN_PULL_RAD) v = Math.sign(d) * c.speed;
+    }
+    c.a = (c.a + (v * dt) / CLOUD_TURN_PX + Math.PI * 2) % (Math.PI * 2);
+    if (c.storm && has('rain')) c.rain -= dt / STORM_DRIZZLE_S; // it rains once Rain is known
+  }
+  // Two clouds that meet merge into one bigger cloud; wide enough (STORM_W), it is a storm cloud.
+  for (let i = 0; i < list.length; i++)
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i],
+        b = list[j];
+      if (a.storm && b.storm) continue;
+      const gap = Math.abs(((a.a - b.a + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+      if (gap > CLOUD_MERGE_RAD || Math.abs(a.alt - b.alt) > 0.25) continue;
+      a.rain = Math.min(STORM_RAIN, Math.max(a.rain, 0) + Math.max(b.rain, 0));
+      a.w = Math.min(CLOUD_W_MAX, Math.max(a.w, b.w) + 8);
+      a.storm = a.storm || b.storm || a.w >= STORM_W;
+      list.splice(j, 1);
+      j--;
+    }
+  state.cloudList = list.filter(c => c.rain > 0);
+  state.clouds = Math.min(1, state.cloudList.reduce((n, c) => n + c.w / 16, 0) / CLOUD_CAP);
+  // The sun dries the tidal pools out; a dry one is gone.
+  for (const p of state.pools) p.fills -= dt / POOL_DRY_S;
+  state.pools = state.pools.filter(p => p.fills > 0);
+  // Once the moon has pulled its first tide, the tides come by themselves: a wave rolls along the shore now and
+  // then and leaves pools.
+  if (gameWon('moon')) {
+    tideTimer += dt;
+    if (tideTimer >= TIDE_EVERY_S) {
+      tideTimer = 0;
+      Scene.rollTide(Math.random() < 0.5 ? 1 : -1);
+      tideWash();
+    }
+  }
+}
+let tideTimer = 0;
+// A tide washes the coast in view: it fills the pools there and leaves new ones.
+function tideWash() {
+  for (const p of state.pools) p.fills = POOL_FILLS;
+  const centre = Scene.centre();
+  for (let k = 0; k < POOLS_PER_TIDE && has('pools') && state.pools.length < POOL_CAP; k++) {
+    const s = Terrain.findSpot('surge', centre);
+    if (!s || state.pools.some(p => Terrain.texDist(p, s) < 4)) continue;
+    state.pools.push({ u: s.u, v: s.v, fills: POOL_FILLS, soup: 0 });
+    state.poolsMade = (state.poolsMade || 0) + 1;
+  }
+  checkEvents();
+}
+// The pool within reach of a texel, if any.
+const poolAt = (u, v, reach = 3) => state.pools.find(p => Terrain.texDist(p, { u, v }) <= reach);
+// A tap on a storm cloud: one rain on the ground under it (hit.u, hit.v when over land); a spent cloud fades. A
+// plain cloud holds its water: a tap on it does nothing.
+function rainTap(c, x, y, hit) {
+  if (!c.storm || !has('rain')) return; // only a storm cloud rains, and only once Rain is known
+  c.rain = Math.max(0, c.rain - 1);
+  state.rains = (state.rains || 0) + 1;
+  if (hit.u >= 0) {
+    Terrain.rainAt(hit.u, hit.v, 1);
+    // Rain into a volcano's crater closes it: it stands as a mountain, its island as big as it got.
+    const k = Scene.volcanoSpots().find(s => Terrain.texDist(Terrain.volcanoSpot(s), { u: hit.u, v: hit.v }) <= 4);
+    if (k !== undefined) Scene.spendVolcano(k);
+    // Rain on a mountain starts its river; rain into a tidal pool fills it.
+    else if (has('rivers') && Terrain.flowFrom(hit.u, hit.v)) Scene.repaint();
+    const pool = poolAt(hit.u, hit.v);
+    if (pool) pool.fills = POOL_FILLS;
+  }
+  floatText(x, y, hit.land > 0 ? 'Rain on the land' : 'Rain on the sea', hit.land > 0 ? 'rain' : 'miss');
+  buzz(4);
+  checkEvents();
+}
 Scene.onPlay((kind, x, y, band) => {
+  if (kind === 'ray') return rayHit(x, y);
+  if (kind === 'moon') {
+    tideWash();
+    return playHit('moon', x, y);
+  }
   if (kind === 'band') return collect('bands', x, y, band);
-  if (kind === 'flower') return collect('flowers', x, y) || evolveReward(x, y);
-  if (kind === 'plankton') return collect('lights', x, y) || evolveReward(x, y);
-  if (kind === 'meteorite') return collect('meteorites', x, y) || mineralReward(x, y);
-  if (kind === 'gem') return collect('gems', x, y) || mineralReward(x, y);
-  if (kind === 'treasure') return collect('treasures', x, y) || mineralReward(x, y);
+  if (kind === 'meteorite') return collect('meteorites', x, y) || evolveReward(x, y);
+  if (kind === 'gem') return collect('gems', x, y) || evolveReward(x, y);
+  if (kind === 'treasure') return collect('rocks', x, y) || evolveReward(x, y);
+  if (kind === 'crack') return crackTap(x, y);
   playHit(PLAY_OF[kind], x, y);
 });
 
-// Light beyond the rainbow (collection `bands`): once Rainbow is gained, a shimmer shows where nature gives off
-// each band; tapping it finds the band. Radio shimmers at lightning strikes and infrared over eruptions (see
+// Light beyond the rainbow (collection `bands`): once Invisible Light is developed, a shimmer shows where nature
+// gives off each band; tapping it finds the band. Radio shimmers at lightning strikes and infrared over eruptions (see
 // lightningHit and erupt); the rest show now and then, about once per `every` seconds while `when` holds.
-const bandHunt = id => has('rainbow') && !found('bands').includes(id);
+const bandHunt = id => has('invisible') && !found('bands').includes(id);
 const BAND_GLIMMER = {
   radio: {},
   infrared: {},
@@ -269,7 +358,7 @@ const BAND_GLIMMER = {
 };
 
 function bandTick(dt) {
-  if (!has('rainbow') || Scene.spotCount('band') > 0) return;
+  if (!has('invisible') || Scene.spotCount('band') > 0) return;
   for (const [id, g] of Object.entries(BAND_GLIMMER)) {
     if (!g.when || !bandHunt(id) || !g.when() || Math.random() >= dt / g.every) continue;
     Scene.glimmer(id, g.where(), g.seconds);
@@ -277,14 +366,15 @@ function bandTick(dt) {
   }
 }
 
-// Gems of the plates: after an earthquake, gems glint where the ground split open for a while. Deep treasures: now
-// and then an eruption over lava fields leaves one glinting in the fresh rock (see erupt).
+// Gems of the plates: once Gemstones is developed, gems glint a while where an earthquake split the ground. Volcanic
+// rocks: once Rocks is developed, now and then an eruption leaves one glinting (see erupt; its spot is `treasure`).
 // About two gems glint per earthquake, so the set takes a few quakes.
 const GEM_RUSH_S = 15;
 let gemRush = 0;
 function gemTick(dt) {
   gemRush = Math.max(0, gemRush - dt);
-  if (gemRush > 0 && !setDone('gems') && Scene.spotCount('gem') === 0 && Math.random() < dt / 5) Scene.spawnSpot('gem');
+  if (gemRush > 0 && has('gemstone') && !setDone('gems') && Scene.spotCount('gem') === 0 && Math.random() < dt / 5)
+    Scene.spawnSpot('gem');
 }
 
 // The snowflake that grows at an air temperature (°C), from the Snowflakes collection's `temp` ranges.
@@ -301,73 +391,74 @@ function driftTick(dt) {
   state.drift = Math.min(1, state.drift + dt / DRIFT_S);
 }
 
-// Collections (data/collections.yaml), opened by ultra-research. Wild grasses come with planted seeds (where
-// their climate is on the planet), flowers in a superbloom (after a drought ends)
-// and meteorites where a meteor shower comes down (rare, at night).
+// Collections (data/collections.yaml). Flowers come in a superbloom after a drought, meteorites in a meteor shower.
 const COLLECTIONS = DATA.collections;
 const COLLECTION_BY_ID = Object.fromEntries(COLLECTIONS.map(c => [c.id, c]));
-const COLLECTION_BY_SECTION = Object.fromEntries(COLLECTIONS.map(c => [c.section, c]));
-const GAME_COLLECTS = { seeds: 'grasses' };
+// Card posters: collections that are not layers of a phenomenon's poster (collections.yaml `section`).
+const COLLECTION_BY_SECTION = Object.fromEntries(COLLECTIONS.filter(c => c.section).map(c => [c.section, c]));
 const BLOOM_S = 30,
   SHOWER_S = 25,
   SHOWER_EVERY_S = 400;
 // Bioluminescence: on about half the nights the waves glow blue, and glowing water can be tapped.
 const glowTonight = () =>
   has('biolum') && state.spinLocked && !sunUp() && nightRandom(Math.floor((state.clock + 6) / 24), 7) < 0.5;
-const setDone = id => (state.found[id] || []).length === COLLECTION_BY_ID[id].items.length;
-const setGauge = id => {
-  const n = (state.found[id] || []).length,
-    all = COLLECTION_BY_ID[id].items.length;
-  return [n / all, `${n} of ${all} ${COLLECTION_BY_ID[id].name.toLowerCase()}`];
-};
-// Grasses only where their climate is; the rest in any order.
 const found = id => state.found[id] || [];
-const collectable = (c, it) =>
-  c.id === 'grasses' ? Terrain.zones()[it.zone] > 0.01 : c.id === 'glows' ? GLOW_IN_AIR[it.id]() : true;
+const setDone = id => found(id).length === COLLECTION_BY_ID[id].items.length;
+const collectable = (c, it) => (c.id === 'glows' ? GLOW_IN_AIR[it.id]() : true);
 
-// Finds an item of a collection (the given one, or the next that can be found now); returns whether one was found.
+// An item's picture, on its card and big on the splash that names it. collect finds an item not found yet (the
+// given one, or the next findable), with a splash: true if one was found.
+const itemPicture = it =>
+  `<b${it.color ? ` style="color:${Hues.css(it.color)}"` : ''}>${it.icon ? spriteImg(it.icon) : it.sign}</b>`;
 function collect(id, x, y, itemId) {
   const c = COLLECTION_BY_ID[id];
   const list = (state.found[id] ||= []);
   const item = c.items.find(it => !list.includes(it.id) && (itemId ? it.id === itemId : collectable(c, it)));
   if (!item) return false;
   list.push(item.id);
-  // The first find opens the collection. The find's card is marked new.
-  markNew(`${c.id}:${item.id}`);
-  updateDots();
+  const sub = `${list.length} of ${c.items.length}`;
+  queueSplash({ kicker: c.splash || c.name, title: item.name, sub, picture: itemPicture(item) });
+  updateDots(); // the first find opens the collection; the last completes it
+  if (setDone(c.id)) collectionComplete(c.id, c.name, c.full);
   return true;
 }
+// A completed collection: a splash names it and what it opens, and the player picks one perk (PERKS) from two or
+// three that mean something now. The pick waits (state.perksDue) until it is made, across reloads.
+function collectionComplete(id, name, full) {
+  if (state.perksDue.includes(id)) return;
+  state.perksDue.push(id);
+  queuePerkSplash(id, name, full);
+}
+function queuePerkSplash(id, name, full) {
+  const all = Object.keys(PERKS).filter(p => PERKS[p].when()),
+    start = [...id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % Math.max(1, all.length),
+    choices = [...all.slice(start), ...all.slice(0, start)].slice(0, 3);
+  queueSplash({
+    kicker: 'Collection Complete!',
+    title: name,
+    sub: (full || '').replace(/^None yet\.$/, ''),
+    perk: id,
+    choices: choices.map(p => ({ id: p, name: PERKS[p].name })),
+    pick: p => {
+      state.perks.push(p);
+      state.perksDue = state.perksDue.filter(d => d !== id);
+      recalc();
+      save();
+    },
+  });
+}
+const COLLECTION_NAME = id =>
+  id === 'signs' ? { name: 'Star signs', full: 'Opens Milky Way.' } : COLLECTION_BY_ID[id] || { name: id, full: '' };
 
 // Superbloom: when a drought ends, the land bursts into flower for a while. Meteor showers come rarely at night.
 let wasDry = false;
-// SI units (collection `units`): each base unit is found the first time the planet shows what it measures.
-// Time begins with the Big Bang, so the second comes first.
-const UNIT_FOUND = {
-  second: () => state.banged,
-  kelvin: () => has('starlight'), // the temperature shows from then on
-  candela: () => state.ignition >= 1, // the sun shines
-  metre: () => state.laws.includes('light'),
-  kilogram: () => state.laws.includes('gravity'),
-  ampere: () => state.laws.includes('electricity'),
-  mole: () => RESEARCH.some(u => u.tab === 'molecules' && has(u.id)),
-};
-// A unit counts as read once it is found and its card has been tapped (its new badge is gone).
-const unitRead = id => found('units').includes(id) && !isNew(`units:${id}`);
-
-function unitTick() {
-  for (const [id, when] of Object.entries(UNIT_FOUND))
-    if (!found('units').includes(id) && when()) collect('units', innerWidth / 2, innerHeight / 2, id);
-}
-
 function collectTick(dt) {
-  unitTick();
   if (has('superbloom') && wasDry && state.drought <= 0) {
     state.bloom = BLOOM_S;
     announce('Superbloom!', innerWidth / 2, innerHeight * 0.45, 'disaster big');
   }
   wasDry = state.drought > 0;
   state.bloom = Math.max(0, state.bloom - dt);
-  if (state.bloom > 0 && Scene.spotCount('flower') < 3 && Math.random() < dt / 2) Scene.spawnSpot('flower');
   state.meteorShower = Math.max(0, state.meteorShower - dt);
   if (
     has('meteors') &&
@@ -381,49 +472,67 @@ function collectTick(dt) {
   }
   if (state.meteorShower > 0 && Scene.spotCount('meteorite') < 2 && Math.random() < dt / 4)
     Scene.spawnSpot('meteorite');
-  if (glowTonight() && Scene.spotCount('plankton') < 2 && Math.random() < dt / 5) Scene.spawnSpot('plankton');
   // The whole tree of life, known once: the key to what comes after.
   if (has('dna') && !state.treeDone && SPECIES.every(known)) {
     state.treeDone = true;
   }
 }
 
+// The Spectrum in the lab: twelve squares in order, red to violet. Six are the colors of the Spectrum collection,
+// lit once found; the six between them have a color of their own and light once both of their neighbours are
+// found (`needs`: the found colors a square waits for). A square not lit yet is an empty outline.
+const SPECTRUM_SQUARES = [
+  { needs: ['red'] },
+  { needs: ['red', 'orange'], color: '#ec6222' },
+  { needs: ['orange'] },
+  { needs: ['orange', 'yellow'], color: '#ffae2c' },
+  { needs: ['yellow'] },
+  { needs: ['yellow', 'green'], color: '#a4c044' },
+  { needs: ['green'] },
+  { needs: ['green', 'blue'], color: '#3fae8e' },
+  { needs: ['green', 'blue'], color: '#3a9ccc' },
+  { needs: ['blue'] },
+  { needs: ['blue', 'violet'], color: '#6a5ae8' },
+  { needs: ['violet'] },
+];
+function spectrumSquares(c, list) {
+  const squares = SPECTRUM_SQUARES.map(sq => {
+    const lit = sq.needs.every(id => list.includes(id));
+    const color = sq.color || c.items.find(it => it.id === sq.needs[0]).color;
+    return `<li${lit ? ` class="lit" style="background:${Hues.css(color)}"` : ''}></li>`;
+  });
+  return `<ol class="spectrum-squares">${squares.join('')}</ol>`;
+}
+
 function renderCollection(c, force) {
   const root = $(`#${c.section}`),
     list = state.found[c.id] || [],
     picked = root.dataset.picked || '';
-  const key = list.join() + picked + (c.id === 'bands' ? state.heatView : '') + state.unseen.join() + Hues.key();
+  const key = list.join() + picked + (c.id === 'bands' ? `${state.heatView}${has('rainbow')}` : '') + Hues.key();
   if (!force && root.dataset.key === key) return;
   root.dataset.key = key;
+  // The Spectrum is squares only: no cards, no names.
+  if (c.id === 'colors') return void (root.innerHTML = spectrumSquares(c, list));
   const pickedItem = c.items.find(it => it.id === picked);
-  // The Spectrum collection is a color wheel: each color found fills its slice.
-  const wheel =
-    c.id === 'colors'
-      ? `<div class="color-wheel" style="background:conic-gradient(${c.items
-          .map(
-            (it, k) =>
-              `${list.includes(it.id) ? Hues.css(it.color) : 'var(--panel)'} ${(k * 360) / c.items.length}deg ${((k + 1) * 360) / c.items.length}deg`,
-          )
-          .join(',')})"></div>`
-      : '';
-  root.innerHTML = `<p class="note">${list.length} of ${c.items.length} found</p>${wheel}
+  root.innerHTML = `<p class="note">${list.length} of ${c.items.length} found</p>
     <div class="law-grid">${c.items
       .map(it =>
         list.includes(it.id)
-          ? `<button class="law-card${it.id === picked ? ' picked' : ''}${newClass(`${c.id}:${it.id}`)}" data-id="${it.id}"><b${it.color ? ` style="color:${Hues.css(it.color)}"` : ''}>${it.icon ? spriteImg(it.icon) : it.sign}</b><span>${it.name}</span></button>`
+          ? `<button class="law-card${it.id === picked ? ' picked' : ''}" data-id="${it.id}">${itemPicture(it)}<span>${it.name}</span></button>`
           : '<button class="law-card unknown" disabled><b>?</b><span></span></button>',
       )
       .join('')}</div>
-    <p class="atom-info">${pickedItem ? `<b>${pickedItem.name}</b><br>${pickedItem.how}` : 'Tap one.'}</p>
-    ${c.id === 'bands' && setDone('bands') ? `<button id="heat-view" class="view-toggle${state.heatView ? ' on' : ''}">Infrared</button>` : ''}`;
+    <div class="atom-info">${pickedItem ? cardInfo(c, pickedItem) : 'Tap one.'}</div>
+    ${c.id === 'bands' && setDone('bands') ? `<button id="heat-view" class="view-toggle${state.heatView ? ' on' : ''}">Infrared</button>` : ''}
+    ${waveButton(c)}`;
   root.querySelectorAll('.law-card[data-id]').forEach(b =>
     b.addEventListener('click', () => {
       root.dataset.picked = b.dataset.id;
-      seenNow(`${c.id}:${b.dataset.id}`);
       renderCollection(c);
     }),
   );
-  // The full set of bands lets the planet be seen in infrared.
+  // The wave game finds the bands (waves.js, which listens for its Tune button); the full set lets the planet be
+  // seen in infrared.
   root.querySelector('#heat-view')?.addEventListener('click', () => {
     state.heatView = !state.heatView;
     Scene.setHeatView(state.heatView);
@@ -466,7 +575,7 @@ Scene.onAuroraTap((x, y) => {
 });
 
 // A puzzle gets its own history entry, so the back button closes the puzzle and not the book under it.
-let puzzleOpen = null;
+let puzzleOpen = /** @type {string | null} */ (null);
 function openPuzzle(item) {
   if (!puzzleOpen) history.pushState({ puzzle: true, book: !!history.state?.book }, '');
   puzzleOpen = item.id;
@@ -495,7 +604,6 @@ function solvePuzzle(item) {
   save();
   setTimeout(() => {
     if (puzzleOpen === item.id) closePuzzle(); // unless the player already closed it, or opened another
-    if (item.ultra) markNew(`ultra:${item.id}`);
     renderCategory(true);
   }, 1400);
 }
@@ -519,7 +627,12 @@ Scene.onEclipseTap((x, y) => {
 const RAINBOW_EVERY_S = 90;
 const RAINBOW_SHIELD_S = 120;
 const calamity = () =>
-  state.drought > 0 || state.solarStorm > 0 || state.redTide > 0 || state.iceAge > 0 || stormBurst > 0;
+  state.drought > 0 ||
+  state.solarStorm > 0 ||
+  state.redTide > 0 ||
+  state.iceAge > 0 ||
+  state.blizzard > 0 ||
+  stormBurst > 0;
 function rainbowTick(dt) {
   const hour = state.clock % 24,
     day = !state.spinLocked || (hour > 7 && hour < 17);
@@ -533,6 +646,8 @@ Scene.onRainbowTap((x, y) => {
   state.solarStorm = 0;
   state.redTide = 0;
   state.iceAge = 0;
+  state.blizzard = 0;
+  Scene.blizzard(false);
   stormBurst = 0;
   Scene.aurora(0);
   state.rainbowShield = RAINBOW_SHIELD_S;
@@ -543,28 +658,30 @@ Scene.onRainbowTap((x, y) => {
 // Unlocked disasters strike again now and then on their own, never two close together, and not while
 // a rainbow's calm lasts.
 let lastDisaster = -1e9;
-// What each disaster does when it strikes; returns whether it happened. checkData (main.js) makes sure every
-// disaster that can strike has an entry.
-const DISASTER_EFFECT = {
-  supereruption: () => (erupt(-1, true), true),
-  flood: () => flood(),
-  hurricane: () => hurricane(),
-  earthquake: () => quake(),
-  drought: () => drought(),
-  solarstorm: () => solarStorm(),
-  redtide: () => redTide(),
-  iceage: () => iceAge(),
-  asteroid: () => asteroidImpact(),
-  supernova: () => supernova(),
-};
-
 // Disasters that last a while wear off with time, also while the player is away (applyOffline in main.js).
 function disasterTimers(dt) {
+  // A surge on its way lands when its time is up, unless a rainbow's calm has come meanwhile.
+  if (state.surge && (state.surge.in -= dt) <= 0) {
+    const s = state.surge;
+    state.surge = null;
+    if (state.rainbowShield <= 0) {
+      Terrain.spread('surge', s.u, s.v, s.size);
+      hitReefs(s.reefs);
+      if (s.tsunami) disaster('tsunami');
+      if (s.sweep) state.pools = state.pools.filter(p => Terrain.texDist(p, s) > s.size);
+    }
+  }
   state.drought = Math.max(0, state.drought - dt);
   state.solarStorm = Math.max(0, state.solarStorm - dt);
   state.supernova = Math.max(0, state.supernova - dt);
   if (state.solarStorm <= 0) state.auroraShield = false;
   state.iceAge = Math.max(0, state.iceAge - dt);
+  if (state.blizzard > 0) {
+    state.blizzard = Math.max(0, state.blizzard - dt);
+    for (const sp of SPECIES)
+      if (sp.domain !== 'ocean' && evolved(sp.id)) state.species[sp.id] *= 1 - BLIZZARD_KILL * dt;
+  }
+  Scene.blizzard(state.blizzard > 0); // also after a reload in the middle of one
   if (state.redTide > 0) {
     state.redTide = Math.max(0, state.redTide - dt);
     for (const sp of SPECIES)
@@ -578,12 +695,9 @@ function disasterTick(dt, now) {
   disasterTimers(dt);
   rainbowTick(dt);
   if (state.rainbowShield > 0 || now - lastDisaster < DISASTER_GAP_S * 1000) return;
-  for (const [id, d] of Object.entries(DISASTER_ODDS)) {
-    if (!d.when() || Math.random() >= d.rate * disasterOdds(id) * dt) continue;
-    const happened = DISASTER_EFFECT[id]?.();
-    if (happened) lastDisaster = now;
-    return;
-  }
+  // The rules pick which one strikes (src/core/disasters/odds.js); disasters.js makes it happen.
+  const id = CORE.disasters.nextStrike(disasterView(), dt, Math.random);
+  if (id && strikeDisaster(id)) lastDisaster = now;
 }
 
 let stormBurst = 0; // strikes left in a climax storm
@@ -601,16 +715,14 @@ function erupt(volcano = -1, huge = false, tapped = false) {
   const co2 = (tapped ? TAPPED_CO2 : 150) * size;
   state.co2 += co2;
   const spot = Scene.erupt(size, volcano);
+  // Each eruption adds land round the volcanoes, up to ISLAND_SHARE for each volcano that has stood and
+  // VOLCANIC_LAND in all: past that the cones only raise the land they stand on.
+  const islands = Math.min(VOLCANIC_LAND, ISLAND_SHARE * (Scene.volcanoSpots().length + Terrain.spentCount()));
+  if (state.land < islands) state.land = Math.round(1e4 * Math.min(islands, state.land + ISLAND_STEP)) / 1e4;
   if (spot && bandHunt('infrared') && Scene.spotCount('band') === 0) Scene.glimmer('infrared', spot, 8);
-  if (spot && has('lavafields'))
+  if (spot && has('eruption'))
     Terrain.spread('lava', spot.u, spot.v, huge ? 10 + Math.random() * 5 : 2 + Math.random() * 2);
-  if (
-    has('lavafields') &&
-    !tapped &&
-    !setDone('treasures') &&
-    Scene.spotCount('treasure') === 0 &&
-    Math.random() < 0.25
-  )
+  if (has('rock') && !tapped && !setDone('rocks') && Scene.spotCount('treasure') === 0 && Math.random() < 0.25)
     Scene.spawnSpot('treasure');
   if (huge) {
     state.land = Math.min(MAX_LAND, state.land + SUPER_LAND);

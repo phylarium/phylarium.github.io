@@ -1,0 +1,40 @@
+// The village part of CORE.life: the village people build walking round it in first person, and its own screen.
+import { VILLAGE_ART } from '../adapters/scene-art/art.js';
+import {
+  BUILDINGS,
+  BUILDING_ORDER,
+  REACH,
+  RING,
+  build,
+  buildable,
+  canBuild,
+  canPlace,
+  fromSave,
+  gather,
+  levelOf,
+  needsSpot,
+  newVillage,
+  nextCost,
+  perDay,
+  storeOf,
+} from '../core/humans/village.js';
+
+export const VILLAGE = Object.freeze({
+  BUILDINGS,
+  BUILDING_ORDER,
+  REACH,
+  RING,
+  build,
+  buildable,
+  canBuild,
+  canPlace,
+  fromSave,
+  gather,
+  levelOf,
+  needsSpot,
+  newVillage,
+  nextCost,
+  perDay,
+  storeOf,
+  villageArt: VILLAGE_ART,
+});

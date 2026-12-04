@@ -1,28 +1,35 @@
-# Collections. A collection opens the first time one of its items is found: a banner says "New collection"
-# and its section shows in the book. How an item is found is code (see collect and its callers): bands by
-# tapping their shimmer (BAND_GLIMMER, once Rainbow is gained), glows by tapping auroras (GLOW_IN_AIR), grasses
-# by planting seeds, flowers in a superbloom, meteorites after a meteor shower, lights
-# on glowing nights, comets by catching comets. The ultras themselves are cards in the Ultras deck (book.js).
+# Collections. A collection opens the first time one of its items is found, and its card set shows on its page of
+# the book. How an item is found is code (see collect and its callers): bands by
+# tapping their shimmer (BAND_GLIMMER, once Rainbow is gained), glows by tapping auroras (GLOW_IN_AIR), flowers in
+# a superbloom, meteorites after a meteor shower, lights on glowing nights, comets by catching comets.
 # A full set brings a big reward (in the code, by collection id).
 # The game loads this file; edit it and reload.
 #
 # Fields:
 #   id, name      id is used in code and saves
-#   section       book section it shows in (see book.yaml)
+#   section       its card set's section id (see book.yaml)
+#   opens         a card that opens its section before anything is found (the bands: Rainbow opens the wave game)
+#   card          the card that develops it: once that card is developed, the set shows inside the card's frame
+#                 (addons.js) instead of as a part of the page with a heading of its own
 #   ultra         the ultra of the story it belongs to, if any (for the wiki)
 #   gates         the ultra this set opens: that ultra needs `set <id>` (check-data makes sure)
 #   full          what the full set does, in words (the effect itself is code, see setDone in game.js)
-#   items         id, name, sign (short text on the card), icon (optional sprite shown instead of the sign), color (optional), how; `zone` for grasses: the climate it grows in
+#   splash        the heading of the splash that names each item as it is found, with its picture; the set's name
+#                 when left out (every find has a splash)
+#   night         true: a dark card poster (the night sky) instead of cream paper (posters say so themselves)
+#   art           a card poster drawn in layers instead: the folder posters/<art>/ with one picture per item
+#   items         id, name, sign (short text on the card), icon (optional sprite shown instead of the sign), color (optional), how
 
 - id: colors
   name: Spectrum
-  section: spectrum
+  section: colors
   ultra: rainbow
   gates: rainbow
   full: Opens Rainbow.
+  card: prism
   items:
-    - { id: red, name: Red, sign: '●', color: '#d83a2a', how: 'Glowing lava: the longest waves the eye can see. (620–750 nm)' }
-    - { id: orange, name: Orange, sign: '●', color: '#ff8a1a', how: 'A comet burning up as it falls through the air. (590–620 nm)' }
+    - { id: red, name: Red, sign: '●', color: '#d83a2a', how: 'The burning sun, and glowing lava: the longest waves the eye can see. (620–750 nm)' }
+    - { id: orange, name: Orange, sign: '●', color: '#ff8a1a', how: 'The burning sun, and a comet burning up as it falls through the air. (590–620 nm)' }
     - { id: yellow, name: Yellow, sign: '●', color: '#ffd23f', how: 'The sun, once it burns. (570–590 nm)' }
     - { id: green, name: Green, sign: '●', color: '#4aa84a', how: 'Life that makes food from light reflects the green it does not use. (495–570 nm)' }
     - { id: blue, name: Blue, sign: '●', color: '#3a6ad8', how: 'Air thick enough to scatter sunlight: short blue waves scatter most. (450–495 nm)' }
@@ -31,8 +38,10 @@
 - id: bands
   name: Beyond the rainbow
   section: bands
+  opens: rainbow
   ultra: rainbow
   full: Lets the planet be seen in infrared.
+  card: invisible
   items:
     - { id: radio, name: Radio waves, sign: "1 m", how: "Lightning crackles with radio waves as well as light." }
     - { id: microwave, name: Microwaves, sign: "1 mm", how: "The afterglow of the Big Bang still fills the whole night sky, cooled to microwaves." }
@@ -43,7 +52,8 @@
 
 - id: glows
   name: Glowing gases
-  section: glow
+  section: glows
+  card: aurora
   ultra: aurora
   gates: aurora
   full: Opens Aurora, and the ozone layer forms fully at 1.5% oxygen instead of 2%.
@@ -55,104 +65,109 @@
     - { id: argon, name: Argon, sign: "420 nm", color: '#c08aff', how: "Argon glows lavender, and is the third most common gas in the air." }
     - { id: krypton, name: Krypton, sign: "587 nm", color: '#f0f0ff', how: "Krypton glows a soft white, rare in the air but bright in a tube." }
 
-- id: treasures
-  name: Deep treasures
-  section: treasures
-  ultra: richsoil
+# Research first, then the world: once Rocks is developed, an eruption now and then leaves a rock glinting in the
+# fresh ground (see erupt in play.js); the set shows inside the Rocks card.
+- id: rocks
+  name: Volcanic rocks
+  section: rocks
+  card: rock
   gates: richsoil
   full: Opens Rich Soil.
   items:
-    - { id: diamond, name: Diamond, sign: C, color: '#e8f4ff', how: 'Carbon squeezed 150 km down, carried up fast by the deepest eruptions, through pipes of kimberlite.' }
-    - { id: geode, name: Geode, sign: SiO₂, color: '#b07aff', how: 'A gas bubble in cooled lava, slowly lined with crystals by water seeping through.' }
-    - { id: amethyst, name: Amethyst, sign: SiO₂, color: '#9a5ad8', how: 'Quartz turned purple by a trace of iron, often grown inside geodes.' }
-    - { id: obsidian, name: Obsidian, sign: Glass, color: '#2a2430', how: 'Lava that cooled too fast to grow crystals: natural glass, sharp enough for the first knives.' }
-    - { id: peridot, name: Peridot, sign: Olivine, color: '#9ad83a', how: 'The gem form of olivine, the green mineral of the mantle, brought up in lava.' }
-    - { id: opal, name: Opal, sign: SiO₂·nH₂O, color: '#c8e8f0', how: 'Silica jelly from water in volcanic rock, set into tiny spheres that split light into colors.' }
+    - { id: basalt, name: Basalt, sign: Lava, icon: rockBasalt, color: '#4a4a56', how: 'Dark lava that cooled at the surface. Most of the ocean floor is basalt.' }
+    - { id: obsidian, name: Obsidian, sign: Glass, icon: trObsidian, color: '#2a2430', how: 'Lava that cooled too fast to grow crystals: natural glass, sharp enough for the first knives.' }
+    - { id: pumice, name: Pumice, sign: Foam, icon: rockPumice, color: '#f0f0f0', how: 'Lava frothed with gas and frozen as foam: a rock so full of holes that it floats on water.' }
+    - { id: tuff, name: Tuff, sign: Ash, icon: rockTuff, color: '#c8a070', how: 'Volcanic ash that settled and hardened into soft rock. The statues of Easter Island are carved from it.' }
+    - { id: granite, name: Granite, sign: Deep, icon: rockGranite, color: '#f0a0d0', how: 'Magma that cooled slowly deep underground, so its crystals grew large enough to see. The continents are built on it.' }
+    - { id: geode, name: Geode, sign: SiO₂, icon: trGeode, color: '#b07aff', how: 'A gas bubble in cooled lava, slowly lined with crystals by water seeping through. (SiO₂)' }
 
+# Once Gemstones is developed, an earthquake leaves gems glinting where the ground split open (gemTick in play.js);
+# the set shows inside the Gemstones card. The fourteen are the user's list (2026-11-16).
 - id: gems
-  name: Gems of the plates
+  name: Gemstones
   section: gems
+  card: gemstone
+  splash: Gemstone Found!
   ultra: drift
   gates: drift
   full: Opens Continental Drift.
   items:
-    - { id: ruby, name: Ruby, sign: Al₂O₃, color: '#d83a4a', how: 'Corundum turned red by chromium, baked where India crashed into Asia.' }
-    - { id: sapphire, name: Sapphire, sign: Al₂O₃, color: '#3a6ad8', how: 'The same corundum as ruby, blue from iron and titanium.' }
-    - { id: garnet, name: Garnet, sign: Silicate, color: '#a02a3a', how: 'Grows in rock squeezed and heated deep under colliding mountains.' }
-    - { id: jade, name: Jade, sign: Jadeite, color: '#4aa86a', how: 'Formed under high pressure but low heat, where one plate dives under another.' }
-    - { id: emerald, name: Emerald, sign: Beryl, color: '#2ac87a', how: 'Beryl turned green by chromium, grown from hot fluids where mountains rose.' }
-    - { id: lapis, name: Lapis lazuli, sign: Lazurite, color: '#2a4ab0', how: 'Deep blue rock from limestone baked by colliding plates; ground up, it was the costliest blue paint.' }
+    - { id: diamond, name: Diamond, sign: C, icon: gemDiamond, color: '#e8f4ff', how: 'Carbon squeezed 150 km down and carried up fast by the deepest eruptions. The hardest natural material. (C)' }
+    - { id: ruby, name: Ruby, sign: Al₂O₃, icon: gemRuby, color: '#d83a4a', how: 'Corundum turned red by chromium, baked where India crashed into Asia. (Al₂O₃)' }
+    - { id: sapphire, name: Sapphire, sign: Al₂O₃, icon: gemSapphire, color: '#3a6ad8', how: 'The same corundum as ruby, blue from iron and titanium. (Al₂O₃)' }
+    - { id: emerald, name: Emerald, sign: Beryl, icon: gemEmerald, color: '#2ac87a', how: 'Beryl turned green by chromium, grown from hot fluids where mountains rose. (Beryl)' }
+    - { id: amethyst, name: Amethyst, sign: SiO₂, icon: gemAmethyst, color: '#9a5ad8', how: 'Quartz turned purple by a trace of iron, often grown inside geodes. (SiO₂)' }
+    - { id: aquamarine, name: Aquamarine, sign: Beryl, icon: gemAquamarine, color: '#8ad8ff', how: 'The same beryl as emerald, turned sea-blue by iron. (Beryl)' }
+    - { id: opal, name: Opal, sign: SiO₂·nH₂O, icon: gemOpal, color: '#c8e8f0', how: 'Silica jelly from water in volcanic rock, set into tiny spheres that split light into colors. (SiO₂·nH₂O)' }
+    - { id: pearl, name: Pearl, sign: CaCO₃, icon: gemPearl, color: '#f0f0f0', how: 'Not a mineral: an oyster or mussel coats a grain inside its shell with layer upon layer of nacre. (CaCO₃)' }
+    - { id: amber, name: Amber, sign: Resin, icon: gemAmber, color: '#ff8a1a', how: 'Not a mineral either: tree resin hardened over millions of years, sometimes with an insect caught inside. (Resin)' }
+    - { id: turquoise, name: Turquoise, sign: Phosphate, icon: gemTurquoise, color: '#7af0a0', how: 'Grows in dry land where water seeps through rock rich in copper, which makes it blue-green. (Phosphate)' }
+    - { id: jade, name: Jade, sign: Jadeite, icon: gemJade, color: '#4aa86a', how: 'Formed under high pressure but low heat, where one plate dives under another. (Jadeite)' }
+    - { id: topaz, name: Topaz, sign: Silicate, icon: gemTopaz, color: '#ffd23f', how: 'Grows from the last fluids of cooling granite. Clear when pure; traces turn it yellow or blue. (Silicate)' }
+    - { id: garnet, name: Garnet, sign: Silicate, icon: gemGarnet, color: '#a02a3a', how: 'Grows in rock squeezed and heated deep under colliding mountains. (Silicate)' }
+    - { id: tourmaline, name: Tourmaline, sign: Borosilicate, icon: gemTourmaline, color: '#f0a0d0', how: 'Grows in cooling granite in almost any color; one crystal can be pink at one end and green at the other. (Borosilicate)' }
 
 # A snowflake's shape is set by the temperature of the air it grows in (Ukichiro Nakaya's diagram). Tapping a
 # snowing cloud finds the shape for the air under it (`temp`: from, to in °C, at the cloud).
 - id: snowflakes
   name: Snowflakes
   section: snowflakes
+  card: snow
   ultra: delta
   gates: delta
   full: Opens Fertile Delta.
   items:
-    - { id: plate, name: Hexagonal plate, sign: '0 to −4 °C', color: '#e8f4ff', temp: [-4, 0], how: 'Just below freezing, ice grows as thin six-sided plates.' }
-    - { id: needle, name: Needle, sign: '−4 to −6 °C', color: '#e8f4ff', temp: [-6, -4], how: 'A little colder, the crystal grows long and thin instead.' }
-    - { id: column, name: Hollow column, sign: '−6 to −10 °C', color: '#e8f4ff', temp: [-10, -6], how: 'Six-sided columns, often hollow at the ends, like tiny pencils.' }
-    - { id: sectored, name: Sectored plate, sign: '−10 to −13 °C', color: '#e8f4ff', temp: [-13, -10], how: 'Plates again, now with ridges that divide them into six sectors.' }
-    - { id: dendrite, name: Stellar dendrite, sign: '−13 to −18 °C', color: '#e8f4ff', temp: [-18, -13], how: 'The classic six-armed star, branching fast in moist air near −15 °C. No two alike.' }
-    - { id: rosette, name: Bullet rosette, sign: 'below −18 °C', color: '#e8f4ff', temp: [-80, -18], how: 'In very cold, high clouds, columns sprout from one frozen drop like a burst.' }
-
-- id: grasses
-  name: Wild grasses
-  section: grasses
-  ultra: superbloom
-  gates: superbloom
-  full: Opens Superbloom, and droughts no longer dry out the land.
-  items:
-    - { id: wheat, name: Wild wheat, sign: Einkorn, color: '#e0c080', zone: moist, how: 'Einkorn, a wild grass of dry hills, was the first wheat people would sow.' }
-    - { id: rice, name: Wild rice, sign: Oryza, color: '#c8e0a0', zone: wet, how: 'A grass of warm swamps, its seeds ripen standing in water.' }
-    - { id: teosinte, name: Teosinte, sign: Zea, color: '#ffd23f', zone: dry, how: 'A bushy grass with a few hard seeds, the wild ancestor of maize.' }
-    - { id: barley, name: Wild barley, sign: Hordeum, color: '#d8b870', zone: cold, how: 'Tough enough for cool, short summers.' }
-    - { id: millet, name: Wild millet, sign: Panicum, color: '#c8884a', zone: dry, how: 'Ripens fast in heat and drought.' }
+    - { id: plate, name: Hexagonal plate, sign: '0 to −4 °C', icon: flakePlate, color: '#e8f4ff', temp: [-4, 0], how: 'Just below freezing, ice grows as thin six-sided plates. (0 to −4 °C)' }
+    - { id: needle, name: Needle, sign: '−4 to −6 °C', icon: flakeNeedle, color: '#e8f4ff', temp: [-6, -4], how: 'A little colder, the crystal grows long and thin instead. (−4 to −6 °C)' }
+    - { id: column, name: Hollow column, sign: '−6 to −10 °C', icon: flakeColumn, color: '#e8f4ff', temp: [-10, -6], how: 'Six-sided columns, often hollow at the ends, like tiny pencils. (−6 to −10 °C)' }
+    - { id: sectored, name: Sectored plate, sign: '−10 to −13 °C', icon: flakeSectored, color: '#e8f4ff', temp: [-13, -10], how: 'Plates again, now with ridges that divide them into six sectors. (−10 to −13 °C)' }
+    - { id: dendrite, name: Stellar dendrite, sign: '−13 to −18 °C', icon: flakeDendrite, color: '#e8f4ff', temp: [-18, -13], how: 'The classic six-armed star, branching fast in moist air near −15 °C. No two alike. (−13 to −18 °C)' }
+    - { id: rosette, name: Bullet rosette, sign: 'below −18 °C', icon: flakeRosette, color: '#e8f4ff', temp: [-80, -18], how: 'In very cold, high clouds, columns sprout from one frozen drop like a burst. (below −18 °C)' }
 
 - id: flowers
   name: Flowers and pollinators
   section: flowers
+  card: superbloom
   ultra: superbloom
   full: Droughts last half as long.
   items:
-    - { id: poppy, name: Poppy, sign: bee, color: '#ff5a4a', how: 'Opens wide and red in the sun; bees roll in its pollen.' }
-    - { id: lupine, name: Lupine, sign: bumblebee, color: '#7a8aff', how: 'Only a heavy bumblebee can push its petals open.' }
-    - { id: primrose, name: Evening primrose, sign: moth, color: '#fff0a0', how: 'Opens pale at dusk for night-flying moths.' }
-    - { id: lily, name: Desert lily, sign: hawkmoth, color: '#f0f0ff', how: 'Waits years as a bulb, then flowers after rare rain.' }
-    - { id: sunflower, name: Sunflower, sign: beetle, color: '#ffb43a', how: 'Turns with the sun; beetles crawl over its broad head.' }
+    - { id: poppy, name: Poppy, sign: bee, icon: flPoppy, color: '#ff5a4a', how: 'Opens wide and red in the sun; bees roll in its pollen.' }
+    - { id: lupine, name: Lupine, sign: bumblebee, icon: flLupine, color: '#7a8aff', how: 'Only a heavy bumblebee can push its petals open.' }
+    - { id: primrose, name: Evening primrose, sign: moth, icon: flPrimrose, color: '#fff0a0', how: 'Opens pale at dusk for night-flying moths.' }
+    - { id: lily, name: Desert lily, sign: hawkmoth, icon: flLily, color: '#f0f0ff', how: 'Waits years as a bulb, then flowers after rare rain.' }
+    - { id: sunflower, name: Sunflower, sign: beetle, icon: flSunflower, color: '#ffb43a', how: 'Turns with the sun; beetles crawl over its broad head.' }
 
 - id: meteorites
   name: Meteorites
   section: meteorites
-  ultra: meteors
+  card: meteors
   full: Solar storms burn surface life a third as much.
   items:
-    - { id: iron, name: Iron meteorite, sign: Fe, color: '#9a9aa8', how: 'Almost pure iron and nickel from the core of a broken little planet. The first iron people worked fell from the sky.' }
-    - { id: chondrite, name: Chondrite, sign: rock, color: '#8a7a6a', how: 'Stone full of tiny beads, unchanged since the planets formed.' }
-    - { id: pallasite, name: Pallasite, sign: olivine, color: '#a8c860', how: 'Green olivine crystals set in iron, from where a core met its mantle.' }
-    - { id: carbonaceous, name: Carbonaceous, sign: C, color: '#3a3a40', how: 'Dark and crumbly, rich in water and carbon, even amino acids.' }
-    - { id: iridium, name: Iridium dust, sign: Ir, color: '#d0d0e0', how: 'A metal rare on the ground and common in space: a thin layer of it marks a great impact.' }
+    - { id: iron, name: Iron meteorite, sign: Fe, icon: metIron, color: '#9a9aa8', how: 'Almost pure iron and nickel from the core of a broken little planet. The first iron people worked fell from the sky.' }
+    - { id: chondrite, name: Chondrite, sign: rock, icon: metChondrite, color: '#8a7a6a', how: 'Stone full of tiny beads, unchanged since the planets formed.' }
+    - { id: pallasite, name: Pallasite, sign: olivine, icon: metPallasite, color: '#a8c860', how: 'Green olivine crystals set in iron, from where a core met its mantle.' }
+    - { id: carbonaceous, name: Carbonaceous, sign: C, icon: metCarbonaceous, color: '#3a3a40', how: 'Dark and crumbly, rich in water and carbon, even amino acids.' }
+    - { id: iridium, name: Iridium dust, sign: Ir, icon: metIridium, color: '#d0d0e0', how: 'A metal rare on the ground and common in space: a thin layer of it marks a great impact.' }
 
 - id: lights
   name: Lights of the sea
   section: lights
+  card: biolum
   ultra: biolum
   full: Ocean life evolves 25% faster.
   items:
-    - { id: seasparkle, name: Sea sparkle, sign: Noctiluca, color: '#5ad8ff', how: 'A one-celled plankton that flashes blue when the water moves: the glow in breaking waves.' }
-    - { id: combjelly, name: Comb jelly, sign: ctenophore, color: '#b07aff', how: 'Rows of beating hairs scatter light into running rainbows, and some glow blue as well.' }
-    - { id: fireflysquid, name: Firefly squid, sign: Watasenia, color: '#3a8aff', how: 'Thumb-sized squid that rise to the shore in spring and light the bays with blue dots.' }
-    - { id: lanternfish, name: Lanternfish, sign: Myctophidae, color: '#8ad8ff', how: 'Lights along its belly hide its shadow from hunters below.' }
-    - { id: anglerfish, name: Anglerfish, sign: Lophiiformes, color: '#6aff9a', how: 'A glowing lure on its head draws prey through the dark deep sea.' }
+    - { id: seasparkle, name: Sea sparkle, sign: Noctiluca, icon: seaSparkle, color: '#5ad8ff', how: 'A one-celled plankton that flashes blue when the water moves: the glow in breaking waves. (Noctiluca)' }
+    - { id: combjelly, name: Comb jelly, sign: ctenophore, icon: combJelly, color: '#b07aff', how: 'Rows of beating hairs scatter light into running rainbows, and some glow blue as well. (ctenophore)' }
+    - { id: fireflysquid, name: Firefly squid, sign: Watasenia, icon: fireflySquid, color: '#3a8aff', how: 'Thumb-sized squid that rise to the shore in spring and light the bays with blue dots. (Watasenia)' }
+    - { id: lanternfish, name: Lanternfish, sign: Myctophidae, icon: lanternFish, color: '#8ad8ff', how: 'Lights along its belly hide its shadow from hunters below. (Myctophidae)' }
+    - { id: anglerfish, name: Anglerfish, sign: Lophiiformes, icon: anglerFish, color: '#6aff9a', how: 'A glowing lure on its head draws prey through the dark deep sea. (Lophiiformes)' }
 
 
 - id: comets
   name: Famous comets
   section: cometcards
-  ultra: meteors
+  card: famous
+  night: true
   gates: meteors
   full: Opens Meteor Shower, and comets come twice as often.
   items:
@@ -167,31 +182,227 @@
     - { id: neowise, icon: cNeowise, name: NEOWISE, sign: 6800 y, how: 'A bright comet with a long dusty tail, seen from all over the world.' }
     - { id: wild2, icon: cWild2, name: Wild 2, sign: 6.4 y, how: 'A spacecraft flew through its dust and brought grains of it back to Earth.' }
 
-- id: units
-  name: SI units
-  section: units
-  full: None yet.
-  items:
-    - { id: second, name: Second, sign: s, how: 'Time. At the Big Bang time began; today one second is 9,192,631,770 ticks of a caesium atom.' }
-    - { id: kelvin, name: Kelvin, sign: K, how: 'Temperature, counted up from absolute zero, the coldest anything can be: −273.15 °C.' }
-    - { id: candela, name: Candela, sign: cd, how: 'How bright a light shines, about the glow of one candle.' }
-    - { id: metre, name: Metre, sign: m, how: 'Length: the distance light travels in 1/299,792,458 of a second.' }
-    - { id: kilogram, name: Kilogram, sign: kg, how: 'Mass: how much stuff there is, and how hard gravity pulls on it.' }
-    - { id: ampere, name: Ampere, sign: A, how: 'Electric current: how much charge flows each second, as in a bolt of lightning.' }
-    - { id: mole, name: Mole, sign: mol, how: 'An amount of substance: 602,214,076,000,000,000,000,000 atoms or molecules.' }
-
 - id: phases
   name: Moon phases
   section: phases
+  card: moonphases
+  night: true
   ultra: eclipse
   gates: eclipse
   full: Opens Eclipse.
   items:
-    - { id: newmoon, name: New moon, sign: 🌑, how: 'The moon sits between the planet and the sun: its lit side faces away, and it hides in the glare.' }
-    - { id: waxcrescent, name: Waxing crescent, sign: 🌒, how: 'A thin sliver at dusk, growing a little each night.' }
-    - { id: firstquarter, name: First quarter, sign: 🌓, how: 'Half lit: a quarter of the way round its orbit.' }
-    - { id: waxgibbous, name: Waxing gibbous, sign: 🌔, how: 'More than half and still growing.' }
-    - { id: fullmoon, name: Full moon, sign: 🌕, how: 'Opposite the sun, the whole face is lit, rising as the sun sets.' }
-    - { id: wangibbous, name: Waning gibbous, sign: 🌖, how: 'Past full, shrinking from the other side.' }
-    - { id: lastquarter, name: Last quarter, sign: 🌗, how: 'Half lit again, the other half, rising around midnight.' }
-    - { id: wancrescent, name: Waning crescent, sign: 🌘, how: 'A last sliver before dawn, before the moon goes dark again.' }
+    - { id: newmoon, name: New moon, sign: 🌑, icon: moonNew, how: 'The moon sits between the planet and the sun: its lit side faces away, and it hides in the glare.' }
+    - { id: waxcrescent, name: Waxing crescent, sign: 🌒, icon: moonWaxCrescent, how: 'A thin sliver at dusk, growing a little each night.' }
+    - { id: firstquarter, name: First quarter, sign: 🌓, icon: moonFirstQuarter, how: 'Half lit: a quarter of the way round its orbit.' }
+    - { id: waxgibbous, name: Waxing gibbous, sign: 🌔, icon: moonWaxGibbous, how: 'More than half and still growing.' }
+    - { id: fullmoon, name: Full moon, sign: 🌕, icon: moonFull, how: 'Opposite the sun, the whole face is lit, rising as the sun sets.' }
+    - { id: wangibbous, name: Waning gibbous, sign: 🌖, icon: moonWanGibbous, how: 'Past full, shrinking from the other side.' }
+    - { id: lastquarter, name: Last quarter, sign: 🌗, icon: moonLastQuarter, how: 'Half lit again, the other half, rising around midnight.' }
+    - { id: wancrescent, name: Waning crescent, sign: 🌘, icon: moonWanCrescent, how: 'A last sliver before dawn, before the moon goes dark again.' }
+# Found on the squares of the close-up on some days once its card is developed (TILE_FINDS, tile-life.js).
+- id: fossils
+  name: Fossils
+  section: fossils
+  splash: Fossil Found!
+  full: None yet.
+  card: fossils
+  items:
+    - { id: trilobitefossil, name: Trilobite fossil, sign: trilobite, icon: fsTrilobite, how: 'Trilobites in the rock, their eyes of stone crystal still in place.' }
+    - { id: ammonitefossil, name: Ammonite fossil, sign: ammonite, icon: fsAmmonite, how: 'A coiled shell turned to stone, so common it dates the rock around it.' }
+    - { id: fernfossil, name: Fern imprint, sign: fern, icon: fsFern, how: 'The print of a leaf pressed into mud that became shale.' }
+    - { id: sharktooth, name: Shark tooth, sign: shark, icon: fsTooth, how: 'Sharks shed thousands of teeth; the sea floor keeps them.' }
+    - { id: dinoskull, name: Dinosaur skull, sign: dinosaur, icon: fsSkull, how: 'Bone turned to stone, with holes where its eyes were.' }
+    - { id: amber, name: Amber, sign: insect, icon: fsAmber, how: 'Tree resin hardened around an insect, caught for a hundred million years.' }
+
+# Found on the squares of the close-up on some days once its card is developed (TILE_FINDS, tile-life.js).
+- id: shells
+  name: Shells
+  section: shells
+  splash: Shell Found!
+  full: None yet.
+  card: shells
+  items:
+    - { id: cowrie, name: Cowrie, sign: cowrie, icon: shCowrie, how: 'Glossy as porcelain; people once paid with them.' }
+    - { id: conch, name: Conch, sign: conch, icon: shConch, how: 'A spiral horn of a shell; blow into it and it calls.' }
+    - { id: scallop, name: Scallop, sign: scallop, icon: shScallop, how: 'A fan of ribs, and a row of tiny blue eyes along its edge.' }
+    - { id: sanddollar, name: Sand dollar, sign: sand dollar, icon: shSandDollar, how: 'The flat skeleton of an urchin, a five-petal flower on its back.' }
+    - { id: moonsnail, name: Moon snail, sign: moon snail, icon: shMoonSnail, how: 'A round snail shell that drills into clams.' }
+    - { id: nautilusshell, name: Nautilus shell, sign: nautilus, icon: shNautilus, how: 'Cut in half it shows its chambers, each bigger than the last.' }
+
+# Found on the squares of the close-up on some days once its card is developed (TILE_FINDS, tile-life.js).
+- id: feathers
+  name: Feathers
+  section: feathers
+  splash: Feather Found!
+  full: None yet.
+  card: feathers
+  items:
+    - { id: down, name: Down, sign: down, icon: ftDown, how: 'Fluff close to the skin: the warmest thing a bird has.' }
+    - { id: quill, name: Flight feather, sign: flight, icon: ftQuill, how: 'Stiff and curved: one edge narrow, one wide, to cut the air.' }
+    - { id: peacock, name: Peacock feather, sign: peacock, icon: ftPeacock, how: 'An eye of blue and gold at the tip, to show off.' }
+    - { id: owlfeather, name: Owl feather, sign: owl, icon: ftOwl, how: 'A soft fringe on its edge silences the owl''s wings.' }
+    - { id: parrot, name: Parrot feather, sign: parrot, icon: ftParrot, how: 'Red and blue, from a bird that can learn words.' }
+    - { id: penguinfeather, name: Penguin feather, sign: penguin, icon: ftPenguin, how: 'Short and stiff and packed tight, for water as cold as ice.' }
+
+# Found on the squares of the close-up on some days once its card is developed (TILE_FINDS, tile-life.js).
+- id: eggs
+  name: Eggs
+  section: eggs
+  splash: Egg Found!
+  full: None yet.
+  card: eggs
+  items:
+    - { id: frogspawn, name: Frogspawn, sign: frog, icon: egSpawn, how: 'A jelly of eggs in a pond: each dot a tadpole to be.' }
+    - { id: turtleegg, name: Turtle eggs, sign: turtle, icon: egTurtle, how: 'Laid in a hole in the beach; the sand''s warmth decides boy or girl.' }
+    - { id: dinoegg, name: Dinosaur egg, sign: dinosaur, icon: egDino, how: 'A stone egg as big as a melon, from a nest of a dozen.' }
+    - { id: nest, name: 'Bird''s nest', sign: bird, icon: egNest, how: 'Blue eggs in a cup of woven twigs.' }
+    - { id: eggcase, name: 'Mermaid''s purse', sign: shark, icon: egCase, how: 'The egg case of a skate or a shark, washed up on the beach.' }
+    - { id: platypusegg, name: Platypus egg, sign: mammal, icon: egPlatypus, how: 'A mammal that lays eggs, as the first mammals did.' }
+
+# Found on the squares of the close-up on some days once its card is developed (TILE_FINDS, tile-life.js).
+- id: crystals
+  name: Cave crystals
+  section: crystals
+  splash: Crystal Found!
+  full: None yet.
+  card: caves
+  items:
+    - { id: quartz, name: Quartz, sign: quartz, icon: crQuartz, how: 'Six-sided points of glass-clear silica.' }
+    - { id: stalactite, name: Stalactite, sign: stalactite, icon: crStalactite, how: 'Drip by drip, the calcite of the rock grows down from the cave roof.' }
+    - { id: selenite, name: Selenite, sign: selenite, icon: crSelenite, how: 'Gypsum crystals as long as a tree, in caves of hot water.' }
+    - { id: amethyst, name: Amethyst geode, sign: amethyst, icon: crAmethyst, how: 'A dull stone that breaks open full of purple crystal.' }
+    - { id: cavepearl, name: Cave pearl, sign: cave pearl, icon: crPearl, how: 'A grain rolled smooth and round in a dripping pool.' }
+    - { id: desertrose, name: Desert rose, sign: desert rose, icon: crRose, how: 'Petals of gypsum and sand, grown where a salt lake dried.' }
+
+
+# Flora and Fauna: what lives on the planet, found by looking for it. A living species that is not a microbe has
+# homes on the squares of the close-up (the tile view); a tap on one there finds it (tile-life.js). The items are
+# the species of data/species.yaml, one for one: `flora: true` there puts a species here under Flora, every other
+# one under Fauna; test/data-life.test.mjs makes sure the two files agree.
+- id: flora
+  name: Flora
+  section: flora
+  splash: New Plant Found!
+  full: None yet.
+  items:
+    - { id: algae, name: Green Algae, icon: algae, how: 'Pond scum with ambition.' }
+    - { id: kelp, name: Kelp, icon: spKelp, how: 'Seaweed forests that grow half a meter a day in cold water.' }
+    - { id: moss, name: Mosses, icon: moss, how: 'The first plants on land. Green, soft, damp.' }
+    - { id: liverwort, name: Liverworts, icon: spLiverwort, how: 'Flat green lobes on wet rock, among the oldest land plants.' }
+    - { id: fern, name: Ferns, icon: plant, how: 'Plants with plumbing. They can grow tall.' }
+    - { id: horsetail, name: Horsetails, icon: spHorsetail, how: 'Jointed stems full of silica; once they grew as tall as trees.' }
+    - { id: seedfern, name: Seed Ferns, icon: spSeedfern, how: 'The first seeds: a plant packs a baby and its lunch.' }
+    - { id: conifer, name: Conifers, icon: tree, how: 'The first real forests.' }
+    - { id: cycad, name: Cycads, icon: spCycad, how: 'Palm-like and slow, they fed the dinosaurs.' }
+    - { id: flower, name: Flowering Plants, icon: spFlower, how: 'Bright flowers that pay insects to carry their pollen.' }
+    - { id: grass, name: Grasses, icon: spGrass, how: 'They grow from the base, so grazing only trims them.' }
+    - { id: broadleaf, name: Broadleaf Trees, icon: spBroadleaf, how: 'Oaks and maples: wide leaves, dropped each autumn.' }
+    - { id: birch, name: Birches, icon: spBirch, how: 'White bark and small leaves: the trees that grow highest up the mountains, and furthest into the cold.' }
+    - { id: cactus, name: Cacti, icon: spCactus, how: 'Water stored in the stem, leaves turned into spines.' }
+    - { id: fungi, name: Fungi, icon: spFungi, how: 'Threads under the ground that eat what dies.' }
+    - { id: lichen, name: Lichens, icon: spLichen, how: 'A fungus and an alga living as one, the first to cover bare rock.' }
+    - { id: mushroom, name: Mushrooms, icon: spMushroom, how: 'The fruit of a fungus. The fungus itself is the hidden web below.' }
+    - { id: seagrass, name: Seagrass, icon: spSeagrass, how: 'Flowering plants that went back to the sea: green meadows in the shallows.' }
+    - { id: mangrove, name: Mangroves, icon: spMangrove, how: 'Trees on stilts in salty mud, where rivers meet the sea.' }
+    - { id: palm, name: Palms, icon: spPalm, how: 'One tall stem and a crown of huge leaves, in the warm and the wet.' }
+    - { id: orchid, name: Orchids, icon: spOrchid, how: 'The biggest family of flowers, many made to fool one kind of bee.' }
+    - { id: pitcherplant, name: Pitcher Plants, icon: spPitcher, how: 'Living on bog soil with no food in it, they catch insects in a slippery cup.' }
+    - { id: bamboo, name: Bamboo, icon: spBamboo, how: 'A grass that grows into a forest, up to a meter a day.' }
+    - { id: saguaro, name: Saguaros, icon: spSaguaro, how: 'Cactus giants with raised arms that live two hundred years.' }
+    - { id: reindeerlichen, name: Reindeer Lichen, icon: spReindeerLichen, how: 'Pale grey tufts on the tundra, winter food for whole herds.' }
+    - { id: slimemould, name: Slime Moulds, icon: spSlime, how: 'Neither plant nor fungus: a yellow web of cells that crawls the forest floor and solves mazes.' }
+
+- id: fauna
+  name: Fauna
+  section: fauna
+  splash: New Animal Found!
+  full: None yet.
+  items:
+    - { id: sponge, name: Sponges, icon: sponge, how: 'The first animals. They mostly sit there.' }
+    - { id: jelly, name: Jellyfish, icon: jelly, how: 'No brain, no problem.' }
+    - { id: coral, name: Corals, icon: coral, how: 'Tiny animals that build stone gardens.' }
+    - { id: anemone, name: Sea Anemones, icon: spAnemone, how: 'A coral without the stone, waving stinging arms.' }
+    - { id: worm, name: Worms, icon: worm, how: 'A body with a front and a back. Revolutionary.' }
+    - { id: mollusc, name: Molluscs, icon: spMollusc, how: 'Soft bodies that grow their own shells.' }
+    - { id: snail, name: Snails, icon: spSnail, how: 'Carries its house, leaves a trail.' }
+    - { id: clam, name: Clams, icon: spClam, how: 'Two shells and a filter: they clean the water.' }
+    - { id: ammonite, name: Ammonites, icon: spAmmonite, how: 'Squid in coiled shells. Their fossils are everywhere.' }
+    - { id: octopus, name: Octopuses, icon: spOctopus, how: 'Eight arms, three hearts, and clever.' }
+    - { id: starfish, name: Starfish, icon: spStarfish, how: 'Five arms, no head, and it eats with its stomach outside.' }
+    - { id: arthropod, name: Arthropods, icon: bug, how: 'Armor and legs. Lots of legs.' }
+    - { id: trilobite, name: Trilobites, icon: trilobite, how: 'Sea-floor crawlers. Future fossils.' }
+    - { id: crustacean, name: Crustaceans, icon: spCrustacean, how: 'Shrimp, krill and their kin, food for half the sea.' }
+    - { id: crab, name: Crabs, icon: spCrab, how: 'Walks sideways, waves its claws.' }
+    - { id: spider, name: Spiders, icon: spSpider, how: 'Eight legs and silk: the first hunters on land.' }
+    - { id: insect, name: Insects, icon: insect, how: 'Six legs, endless numbers.' }
+    - { id: beetle, name: Beetles, icon: spBeetle, how: 'Hard wing covers. One animal in four is a beetle.' }
+    - { id: ant, name: Ants, icon: spAnt, how: 'Millions working as one colony.' }
+    - { id: flyer, name: Flying Insects, icon: fly, how: 'The first wings on the planet.' }
+    - { id: dragonfly, name: Dragonflies, icon: spDragonfly, how: 'Four wings, each steered on its own. Once as wide as a crow.' }
+    - { id: bee, name: Bees, icon: spBee, how: 'Flowers feed them; they carry the pollen.' }
+    - { id: butterfly, name: Butterflies, icon: spButterfly, how: 'A caterpillar that rebuilt itself with wings.' }
+    - { id: chordate, name: Chordates, icon: chordate, how: 'A rod down the back. The start of a spine.' }
+    - { id: jawless, name: Jawless Fish, icon: spJawless, how: 'A round sucking mouth and no jaw. Lampreys still live this way.' }
+    - { id: fish, name: Fish, icon: fish, how: 'Fins, gills and a backbone.' }
+    - { id: shark, name: Sharks, icon: shark, how: 'Older than trees. Still hungry.' }
+    - { id: reeffish, name: Reef Fish, icon: reeffish, how: 'Bright colors, small territories.' }
+    - { id: lobefin, name: Lobe-finned Fish, icon: lobefin, how: 'Fins that look suspiciously like legs.' }
+    - { id: amphibian, name: Amphibians, icon: frog, how: 'Half fish, half frog, all damp.' }
+    - { id: salamander, name: Salamanders, icon: spSalamander, how: 'A tail, four short legs, and it can grow a lost leg back.' }
+    - { id: reptile, name: Reptiles, icon: lizard, how: 'Eggs with shells. No more ponds needed.' }
+    - { id: turtle, name: Turtles, icon: spTurtle, how: 'A house of bone. Some went back to the sea.' }
+    - { id: crocodile, name: Crocodiles, icon: spCrocodile, how: 'Patient river hunters, almost unchanged for 200 million years.' }
+    - { id: snake, name: Snakes, icon: spSnake, how: 'A lizard that gave up its legs.' }
+    - { id: dinosaur, name: Dinosaurs, icon: spDinosaur, how: 'Rulers of the land for 160 million years.' }
+    - { id: bird, name: Birds, icon: spBird, how: 'The dinosaurs that flew away from the end of their world.' }
+    - { id: mammal, name: Small Mammals, icon: spMammal, how: 'Furry, warm-blooded and night-active, hiding from the dinosaurs.' }
+    - { id: whale, name: Whales, icon: spWhale, how: 'Land mammals that went back to the sea and became the biggest animals ever.' }
+    - { id: bat, name: Bats, icon: spBat, how: 'The only mammals that truly fly, finding their way by echo.' }
+    - { id: grazer, name: Grazing Mammals, icon: spGrazer, how: 'Herds on the open grassland, teeth made for grass.' }
+    - { id: elephant, name: Elephants, icon: spElephant, how: 'Big ears, a trunk, and a long memory.' }
+    - { id: primate, name: Primates, icon: spPrimate, how: 'Grasping hands and forward-facing eyes, made for life in the trees.' }
+    - { id: monkey, name: Monkeys, icon: spMonkey, how: 'Clever, noisy troops in the canopy.' }
+    - { id: ape, name: Apes, icon: spApe, how: 'No tail, big brains, long arms for swinging.' }
+    - { id: lucy, name: Lucy, icon: spLucy, how: 'Australopithecus afarensis, 3.2 million years ago: an ape that walked upright on two legs.' }
+    - { id: erectus, name: Homo erectus, icon: spErectus, how: 'Long legs, a bigger brain, and fire: the first people to walk out of Africa.' }
+    - { id: sapiens, name: Homo sapiens, icon: spSapiens, how: 'People like us: talkers, painters and planners, at home on every continent.' }
+    - { id: tubeworm, name: Giant Tubeworms, icon: spTubeworm, how: 'Red plumes on the black smokers. No mouth: bacteria inside them live on the vents'' chemicals.' }
+    - { id: ventshrimp, name: Vent Shrimp, icon: spVentShrimp, how: 'Swarms on the smokers, with an eye on the back that sees the vents'' glow.' }
+    - { id: urchin, name: Sea Urchins, icon: spUrchin, how: 'Spiny balls that graze kelp down to bare rock.' }
+    - { id: krill, name: Krill, icon: spKrill, how: 'Tiny shrimp in swarms so big they turn the sea pink. Whales live on them.' }
+    - { id: squid, name: Giant Squid, icon: spSquid, how: 'Eyes as big as plates, hunting in the deep.' }
+    - { id: nautilus, name: Nautiluses, icon: spNautilus, how: 'Cousins of the ammonites in a striped, chambered shell. They lived through the asteroid.' }
+    - { id: eel, name: Eels, icon: spEel, how: 'Long fish that swim up rivers to grow and back to the far sea to spawn.' }
+    - { id: anglerfish, name: Anglerfish, icon: spAngler, how: 'A lamp on a rod over a mouth full of teeth, down where the sun never reaches.' }
+    - { id: ray, name: Rays, icon: spRay, how: 'Flat sharks that fly through the water on wide fins.' }
+    - { id: plesiosaur, name: Plesiosaurs, icon: spPlesiosaur, how: 'Long necks and four flippers: sea reptiles of the dinosaurs'' age.' }
+    - { id: ichthyosaur, name: Ichthyosaurs, icon: spIchthyosaur, how: 'Sea reptiles shaped like dolphins, long before there were dolphins.' }
+    - { id: seal, name: Seals, icon: spSeal, how: 'Mammals that hunt fish under the ice and rest on top of it.' }
+    - { id: penguin, name: Penguins, icon: spPenguin, how: 'Birds that gave up flying in the air to fly under water.' }
+    - { id: cavefish, name: Blind Cave Fish, icon: spCaveFish, how: 'Pale fish in the dark water of caves, their eyes long gone.' }
+    - { id: cavecricket, name: Cave Crickets, icon: spCaveCricket, how: 'Long legs and longer feelers for a life in the dark.' }
+    - { id: glowworm, name: Glow-worms, icon: spGlowworm, how: 'Cave ceilings like a night sky: threads of sticky beads under glowing larvae.' }
+    - { id: earthworm, name: Earthworms, icon: spEarthworm, how: 'They eat their way through the ground and leave it richer.' }
+    - { id: frog, name: Frogs, icon: spFrog, how: 'Tadpoles in the pond, leapers on land, a chorus every spring night.' }
+    - { id: termite, name: Termites, icon: spTermite, how: 'Millions in one mound, a tower with its own air conditioning.' }
+    - { id: scorpion, name: Scorpions, icon: spScorpion, how: 'A sting on a curled tail, and a glow under ultraviolet light.' }
+    - { id: lizard, name: Lizards, icon: spLizard, how: 'Sun-warmed and quick, they can drop their tail to get away.' }
+    - { id: pterosaur, name: Pterosaurs, icon: spPterosaur, how: 'Reptiles on wings of skin, some as big as a small plane.' }
+    - { id: rodent, name: Rodents, icon: spRodent, how: 'Teeth that never stop growing. Squirrels, mice and beavers: almost half of all mammals.' }
+    - { id: marsupial, name: Marsupials, icon: spMarsupial, how: 'Mammals that carry their young in a pouch. Kangaroos hop.' }
+    - { id: carnivore, name: Carnivores, icon: spCarnivore, how: 'Sharp teeth for meat: the hunters among the mammals, the cats and the dogs.' }
+    - { id: wolf, name: Wolves, icon: spWolf, how: 'Hunters in packs, howling to find each other.' }
+    - { id: bear, name: Bears, icon: spBear, how: 'Big, strong and fond of honey. They sleep the winter away in a den.' }
+    - { id: arcticfox, name: Arctic Foxes, icon: spArcticFox, how: 'White in winter, brown in summer, warm at fifty below.' }
+    - { id: bigcat, name: Big Cats, icon: spBigCat, how: 'Lions, tigers and leopards: ambush hunters with a roar.' }
+    - { id: sabretooth, name: Sabre-toothed Cats, icon: spSabretooth, how: 'Fangs as long as a hand, made for the giants of the ice age.' }
+    - { id: boar, name: Wild Boar, icon: spBoar, how: 'Wild pigs that root through the forest floor with their snouts.' }
+    - { id: horse, name: Horses, icon: spHorse, how: 'Grazers of the open plains, built to run.' }
+    - { id: giraffe, name: Giraffes, icon: spGiraffe, how: 'The tallest animals, eating the leaves no one else can reach.' }
+    - { id: camel, name: Camels, icon: spCamel, how: 'Fat in their humps, and weeks without a drink.' }
+    - { id: reindeer, name: Reindeer, icon: spReindeer, how: 'Herds that walk the tundra, digging lichen out from under the snow.' }
+    - { id: mammoth, name: Mammoths, icon: spMammoth, how: 'Elephants in thick fur, with tusks curled for sweeping snow.' }
+    - { id: owl, name: Owls, icon: spOwl, how: 'Silent wings and eyes made for the night.' }
+    - { id: hummingbird, name: Hummingbirds, icon: spHummingbird, how: 'Wings that hum fifty beats a second, hovering at flowers for nectar.' }
+    - { id: seabird, name: Seabirds, icon: spSeabird, how: 'Albatrosses and gulls, gliding for days over the open sea.' }
+    - { id: goose, name: Geese, icon: spGoose, how: 'They fly south in V shapes as the year turns, and back again in spring.' }

@@ -1,8 +1,9 @@
 # The tree of life. The game loads this file; edit it and reload.
 #
-# Evolution works like research: a species that can evolve is started in the book and takes its days, one at a
-# time. There is no currency: what it takes is the planet being ready (the parent at half its population, the
-# habitat open, the species' own conditions).
+# Evolution runs by itself, one species at a time on the main line and one on the side branches, each taking its
+# days (evolve.js). A species evolves once the planet is ready for it: its parent at half its population, the
+# habitat open, its own conditions (the cards in `needs`, such as Eyes), and a home that suits it (room in its
+# zones, a temperature it can live in).
 #
 # Fields:
 #   id, name, desc   id is used in code and saves: never change a released id
@@ -13,7 +14,8 @@
 #   days             game days it takes to evolve (default 1)
 #   o2               oxygen per second at full population
 #   green            share of land it greens (land plants)
-#   temp             [min, max] global mean °C it can live in
+#   temp             [min, max] °C it can live in, spot by spot: it lives only where its zones are this warm
+#                    (the equator is about 14 °C over the planet's mean, the poles 30 under; zone-temps.js)
 #   home             climate zones a land species lives in (reef, wet, moist, dry, cold, fresh); its population
 #                    can only fill as much as those zones allow, so spreading deserts or ice push it back
 #   plenty           share of its zones that holds a full population (default 0.6); reef species need far less
@@ -21,7 +23,16 @@
 #   needs            conditions like research has (e.g. evolved flower, impact: after the asteroid that ends
 #                    the dinosaurs)
 #   survivor         true: it can evolve from its parent after the parent died out (birds from the dinosaurs)
+#   side             true: a side branch. It evolves in a slot of its own, beside the main line, so it never holds
+#                    the main line up (evolve.js)
 #   microbe          true: too small to show as a critter on the planet
+#   group            how an animal lives, and how many are seen together on the close-up (src/core/life/habitat.js):
+#                    solitary (the default), pair, pack, pride, herd, flock, school, troop, colony, pod
+#   swims            true: in the middle of the water on the close-up, not on its floor
+#   deep             true: lives only far out over the deep ocean
+#   blows            true: swims at the surface of the close-up's water and blows a spout now and then (whales)
+#   flora            true: a plant, an alga or a fungus. It is found for the Flora page; every other species
+#                    that is not a microbe is an animal, found for the Fauna page (data/collections.yaml)
 
 
 - id: cell
@@ -77,6 +88,7 @@
 - id: algae
   name: Green Algae
   icon: algae
+  flora: true
   domain: ocean
   parent: cyano
   desc: 'Pond scum with ambition.'
@@ -111,6 +123,7 @@
 - id: kelp
   name: Kelp
   icon: spKelp
+  flora: true
   domain: ocean
   parent: algae
   desc: 'Seaweed forests that grow half a meter a day in cold water.'
@@ -122,6 +135,7 @@
 - id: moss
   name: Mosses
   icon: moss
+  flora: true
   domain: ground
   parent: algae
   desc: 'The first plants on land. Green, soft, damp.'
@@ -134,6 +148,7 @@
 - id: liverwort
   name: Liverworts
   icon: spLiverwort
+  flora: true
   domain: ground
   parent: moss
   desc: 'Flat green lobes on wet rock, among the oldest land plants.'
@@ -146,6 +161,7 @@
 - id: fern
   name: Ferns
   icon: plant
+  flora: true
   domain: ground
   parent: moss
   desc: 'Plants with plumbing. They can grow tall.'
@@ -154,10 +170,12 @@
   green: 0.3
   temp: [6, 36]
   home: [wet]
+  needs: [done soil] # roots need soil; moss, liverworts and lichens grow on bare rock and help make it
 
 - id: horsetail
   name: Horsetails
   icon: spHorsetail
+  flora: true
   domain: ground
   parent: fern
   desc: 'Jointed stems full of silica; once they grew as tall as trees.'
@@ -170,6 +188,7 @@
 - id: seedfern
   name: Seed Ferns
   icon: spSeedfern
+  flora: true
   domain: ground
   parent: fern
   desc: 'The first seeds: a plant packs a baby and its lunch.'
@@ -183,6 +202,7 @@
 - id: conifer
   name: Conifers
   icon: tree
+  flora: true
   domain: ground
   parent: seedfern
   desc: 'The first real forests.'
@@ -195,6 +215,7 @@
 - id: cycad
   name: Cycads
   icon: spCycad
+  flora: true
   domain: ground
   parent: seedfern
   desc: 'Palm-like and slow, they fed the dinosaurs.'
@@ -207,6 +228,7 @@
 - id: flower
   name: Flowering Plants
   icon: spFlower
+  flora: true
   domain: ground
   parent: seedfern
   desc: 'Bright flowers that pay insects to carry their pollen.'
@@ -220,6 +242,7 @@
 - id: grass
   name: Grasses
   icon: spGrass
+  flora: true
   domain: ground
   parent: flower
   desc: 'They grow from the base, so grazing only trims them.'
@@ -232,6 +255,7 @@
 - id: broadleaf
   name: Broadleaf Trees
   icon: spBroadleaf
+  flora: true
   domain: ground
   parent: flower
   desc: 'Oaks and maples: wide leaves, dropped each autumn.'
@@ -241,9 +265,23 @@
   temp: [4, 32]
   home: [wet, moist]
 
+- id: birch
+  name: Birches
+  icon: spBirch
+  flora: true
+  domain: ground
+  parent: broadleaf
+  desc: 'White bark and small leaves: the trees that grow highest up the mountains, and furthest into the cold.'
+  days: 2
+  o2: 0.01
+  green: 0.3
+  temp: [0, 30]
+  home: [moist, cold]
+
 - id: cactus
   name: Cacti
   icon: spCactus
+  flora: true
   domain: ground
   parent: flower
   desc: 'Water stored in the stem, leaves turned into spines.'
@@ -256,6 +294,7 @@
 - id: fungi
   name: Fungi
   icon: spFungi
+  flora: true
   domain: ground
   parent: amoeba
   desc: 'Threads under the ground that eat what dies.'
@@ -266,6 +305,7 @@
 - id: lichen
   name: Lichens
   icon: spLichen
+  flora: true
   domain: ground
   parent: fungi
   desc: 'A fungus and an alga living as one, the first to cover bare rock.'
@@ -278,6 +318,7 @@
 - id: mushroom
   name: Mushrooms
   icon: spMushroom
+  flora: true
   domain: ground
   parent: fungi
   desc: 'The fruit of a fungus. The fungus itself is the hidden web below.'
@@ -288,6 +329,7 @@
 - id: sponge
   name: Sponges
   icon: sponge
+  group: colony
   domain: ocean
   parent: amoeba
   desc: 'The first animals. They mostly sit there.'
@@ -298,6 +340,8 @@
 - id: jelly
   name: Jellyfish
   icon: jelly
+  group: school
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
   domain: ocean
   parent: sponge
   desc: 'No brain, no problem.'
@@ -307,6 +351,7 @@
 - id: coral
   name: Corals
   icon: coral
+  group: colony
   domain: ocean
   parent: jelly
   desc: 'Tiny animals that build stone gardens.'
@@ -320,6 +365,7 @@
 - id: anemone
   name: Sea Anemones
   icon: spAnemone
+  group: colony
   domain: ocean
   parent: jelly
   desc: 'A coral without the stone, waving stinging arms.'
@@ -358,6 +404,7 @@
 - id: clam
   name: Clams
   icon: spClam
+  group: colony
   domain: ocean
   parent: mollusc
   desc: 'Two shells and a filter: they clean the water.'
@@ -367,6 +414,8 @@
 - id: ammonite
   name: Ammonites
   icon: spAmmonite
+  group: school
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
   domain: ocean
   parent: mollusc
   desc: 'Squid in coiled shells. Their fossils are everywhere.'
@@ -376,6 +425,7 @@
 - id: octopus
   name: Octopuses
   icon: spOctopus
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
   domain: ocean
   parent: mollusc
   desc: 'Eight arms, three hearts, and clever.'
@@ -405,6 +455,7 @@
 - id: trilobite
   name: Trilobites
   icon: trilobite
+  group: colony
   domain: ocean
   parent: arthropod
   desc: 'Sea-floor crawlers. Future fossils.'
@@ -415,6 +466,7 @@
 - id: crustacean
   name: Crustaceans
   icon: spCrustacean
+  group: colony
   domain: ocean
   parent: arthropod
   desc: 'Shrimp, krill and their kin, food for half the sea.'
@@ -424,6 +476,7 @@
 - id: crab
   name: Crabs
   icon: spCrab
+  group: colony
   domain: ocean
   parent: crustacean
   desc: 'Walks sideways, waves its claws.'
@@ -443,6 +496,7 @@
 - id: insect
   name: Insects
   icon: insect
+  group: colony
   domain: ground
   parent: arthropod
   desc: 'Six legs, endless numbers.'
@@ -464,6 +518,7 @@
 - id: ant
   name: Ants
   icon: spAnt
+  group: colony
   domain: ground
   parent: insect
   desc: 'Millions working as one colony.'
@@ -474,6 +529,7 @@
 - id: flyer
   name: Flying Insects
   icon: fly
+  group: colony
   domain: atmosphere
   parent: insect
   desc: 'The first wings on the planet.'
@@ -495,6 +551,7 @@
 - id: bee
   name: Bees
   icon: spBee
+  group: colony
   domain: atmosphere
   parent: flyer
   desc: 'Flowers feed them; they carry the pollen.'
@@ -506,6 +563,7 @@
 - id: butterfly
   name: Butterflies
   icon: spButterfly
+  group: pair
   domain: atmosphere
   parent: flyer
   desc: 'A caterpillar that rebuilt itself with wings.'
@@ -517,6 +575,8 @@
 - id: chordate
   name: Chordates
   icon: chordate
+  group: school
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
   domain: ocean
   parent: worm
   desc: 'A rod down the back. The start of a spine.'
@@ -527,6 +587,8 @@
 - id: jawless
   name: Jawless Fish
   icon: spJawless
+  group: school
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
   domain: ocean
   parent: chordate
   desc: 'A round sucking mouth and no jaw. Lampreys still live this way.'
@@ -537,6 +599,8 @@
 - id: fish
   name: Fish
   icon: fish
+  group: school
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
   domain: ocean
   parent: chordate
   desc: 'Fins, gills and a backbone.'
@@ -547,6 +611,7 @@
 - id: shark
   name: Sharks
   icon: shark
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
   domain: ocean
   parent: fish
   desc: 'Older than trees. Still hungry.'
@@ -556,6 +621,8 @@
 - id: reeffish
   name: Reef Fish
   icon: reeffish
+  group: school
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
   domain: ocean
   parent: fish
   desc: 'Bright colors, small territories.'
@@ -568,6 +635,7 @@
 - id: lobefin
   name: Lobe-finned Fish
   icon: lobefin
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
   domain: ocean
   parent: fish
   desc: 'Fins that look suspiciously like legs.'
@@ -577,13 +645,14 @@
 - id: amphibian
   name: Amphibians
   icon: frog
+  group: pair
   domain: ground
   parent: lobefin
   desc: 'Half fish, half frog, all damp.'
   days: 2.5
   temp: [10, 34]
   home: [fresh, wet]
-  needs: [done lungs]
+  needs: [done legs]
 
 - id: salamander
   name: Salamanders
@@ -619,6 +688,7 @@
 - id: crocodile
   name: Crocodiles
   icon: spCrocodile
+  group: pod
   domain: ground
   parent: reptile
   desc: 'Patient river hunters, almost unchanged for 200 million years.'
@@ -639,6 +709,7 @@
 - id: dinosaur
   name: Dinosaurs
   icon: spDinosaur
+  group: herd
   domain: ground
   parent: reptile
   desc: 'Rulers of the land for 160 million years.'
@@ -649,6 +720,7 @@
 - id: bird
   name: Birds
   icon: spBird
+  group: flock
   domain: atmosphere
   parent: dinosaur
   desc: 'The dinosaurs that flew away from the end of their world.'
@@ -661,6 +733,7 @@
 - id: mammal
   name: Small Mammals
   icon: spMammal
+  group: pair
   domain: ground
   parent: reptile
   desc: 'Furry, warm-blooded and night-active, hiding from the dinosaurs.'
@@ -672,6 +745,9 @@
 - id: whale
   name: Whales
   icon: spWhale
+  group: pod
+  deep: true # only far out over the deep ocean (tile-life.js)
+  blows: true # at the surface, blowing a spout now and then (tile-life.js)
   domain: ocean
   parent: mammal
   desc: 'Land mammals that went back to the sea and became the biggest animals ever.'
@@ -682,6 +758,7 @@
 - id: bat
   name: Bats
   icon: spBat
+  group: colony
   domain: atmosphere
   parent: mammal
   desc: 'The only mammals that truly fly, finding their way by echo.'
@@ -693,6 +770,7 @@
 - id: grazer
   name: Grazing Mammals
   icon: spGrazer
+  group: herd
   domain: ground
   parent: mammal
   desc: 'Herds on the open grassland, teeth made for grass.'
@@ -704,6 +782,7 @@
 - id: elephant
   name: Elephants
   icon: spElephant
+  group: herd
   domain: ground
   parent: grazer
   desc: 'Big ears, a trunk, and a long memory.'
@@ -714,6 +793,7 @@
 - id: primate
   name: Primates
   icon: spPrimate
+  group: troop
   domain: ground
   parent: mammal
   desc: 'Grasping hands and forward-facing eyes, made for life in the trees.'
@@ -725,6 +805,7 @@
 - id: monkey
   name: Monkeys
   icon: spMonkey
+  group: troop
   domain: ground
   parent: primate
   desc: 'Clever, noisy troops in the canopy.'
@@ -735,6 +816,7 @@
 - id: ape
   name: Apes
   icon: spApe
+  group: troop
   domain: ground
   parent: monkey
   desc: 'No tail, big brains, long arms for swinging.'
@@ -746,6 +828,7 @@
 - id: lucy
   name: Lucy
   icon: spLucy
+  group: troop
   domain: ground
   parent: ape
   desc: 'Australopithecus afarensis, 3.2 million years ago: an ape that walked upright on two legs.'
@@ -753,3 +836,638 @@
   temp: [8, 34]
   home: [moist, dry]
   needs: [done upright]
+
+- id: erectus
+  name: Homo erectus
+  icon: spErectus
+  group: troop
+  domain: ground
+  parent: lucy
+  desc: 'Long legs, a bigger brain, and fire: the first people to walk out of Africa.'
+  days: 4
+  temp: [0, 38]
+  home: [moist, dry]
+  needs: [done fire]
+
+- id: sapiens
+  name: Homo sapiens
+  icon: spSapiens
+  group: troop
+  domain: ground
+  parent: erectus
+  desc: 'People like us: talkers, painters and planners, at home on every continent.'
+  days: 4
+  temp: [-20, 40]
+  home: [wet, moist, dry, cold]
+  needs: [done language]
+
+# ---- Side branches (2026-11-20) ----
+# Each is `side: true`: they evolve one at a time in a slot of their own, beside the main line (evolve.js), so
+# they never push the first mammal or Lucy back.
+#
+# The sea: the vents, the deep, the ice, the sea reptiles of the dinosaurs' age (they end with it, asteroidHit).
+
+- id: tubeworm
+  name: Giant Tubeworms
+  icon: spTubeworm
+  group: colony
+  domain: ocean
+  parent: worm
+  side: true
+  desc: 'Red plumes on the black smokers. No mouth: bacteria inside them live on the vents'' chemicals.'
+  days: 1.5
+  temp: [2, 40]
+  needs: [done vents]
+
+- id: ventshrimp
+  name: Vent Shrimp
+  icon: spVentShrimp
+  group: colony
+  domain: ocean
+  parent: crustacean
+  side: true
+  desc: 'Swarms on the smokers, with an eye on the back that sees the vents'' glow.'
+  days: 1.5
+  temp: [2, 40]
+  needs: [done vents, evolved tubeworm]
+
+- id: urchin
+  name: Sea Urchins
+  icon: spUrchin
+  group: colony
+  domain: ocean
+  parent: starfish
+  side: true
+  desc: 'Spiny balls that graze kelp down to bare rock.'
+  days: 1.5
+  temp: [-2, 30]
+
+- id: krill
+  name: Krill
+  icon: spKrill
+  group: school
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
+  domain: ocean
+  parent: crustacean
+  side: true
+  desc: 'Tiny shrimp in swarms so big they turn the sea pink. Whales live on them.'
+  days: 1
+  temp: [-2, 12]
+
+- id: squid
+  name: Giant Squid
+  icon: spSquid
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
+  domain: ocean
+  parent: mollusc
+  side: true
+  desc: 'Eyes as big as plates, hunting in the deep.'
+  days: 2
+  temp: [0, 25]
+  needs: [done eyes]
+
+- id: nautilus
+  name: Nautiluses
+  icon: spNautilus
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
+  domain: ocean
+  parent: ammonite
+  side: true
+  desc: 'Cousins of the ammonites in a striped, chambered shell. They lived through the asteroid.'
+  days: 2
+  temp: [4, 28]
+  survivor: true
+
+- id: eel
+  name: Eels
+  icon: spEel
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
+  domain: ocean
+  parent: fish
+  side: true
+  desc: 'Long fish that swim up rivers to grow and back to the far sea to spawn.'
+  days: 2
+  temp: [2, 30]
+
+- id: anglerfish
+  name: Anglerfish
+  icon: spAngler
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
+  domain: ocean
+  parent: fish
+  side: true
+  desc: 'A lamp on a rod over a mouth full of teeth, down where the sun never reaches.'
+  days: 2
+  temp: [0, 20]
+  needs: [done biolum]
+
+- id: ray
+  name: Rays
+  icon: spRay
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
+  domain: ocean
+  parent: shark
+  side: true
+  desc: 'Flat sharks that fly through the water on wide fins.'
+  days: 2
+  temp: [4, 30]
+
+- id: plesiosaur
+  name: Plesiosaurs
+  icon: spPlesiosaur
+  group: pair
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
+  domain: ocean
+  parent: reptile
+  side: true
+  desc: 'Long necks and four flippers: sea reptiles of the dinosaurs'' age.'
+  days: 3
+  temp: [8, 32]
+
+- id: ichthyosaur
+  name: Ichthyosaurs
+  icon: spIchthyosaur
+  group: pod
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
+  domain: ocean
+  parent: reptile
+  side: true
+  desc: 'Sea reptiles shaped like dolphins, long before there were dolphins.'
+  days: 3
+  temp: [6, 30]
+
+- id: seal
+  name: Seals
+  icon: spSeal
+  group: colony
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
+  domain: ocean
+  parent: mammal
+  side: true
+  desc: 'Mammals that hunt fish under the ice and rest on top of it.'
+  days: 2.5
+  temp: [-2, 20]
+  needs: [impact]
+
+- id: penguin
+  name: Penguins
+  icon: spPenguin
+  group: colony
+  swims: true # in the middle of the water, not on its floor (tile-life.js)
+  domain: ocean
+  parent: bird
+  side: true
+  desc: 'Birds that gave up flying in the air to fly under water.'
+  days: 2
+  temp: [-5, 18]
+
+- id: seagrass
+  name: Seagrass
+  icon: spSeagrass
+  flora: true
+  domain: ocean
+  parent: flower
+  side: true
+  desc: 'Flowering plants that went back to the sea: green meadows in the shallows.'
+  days: 2
+  o2: 0.002
+  temp: [5, 32]
+  home: [reef]
+  plenty: 0.05
+
+# Plants and fungi of the jungle, the coasts, the desert and the tundra; and life in the caves (Caves, a card of
+# the rivers: rain carves the limestone the shells laid down).
+
+- id: mangrove
+  name: Mangroves
+  icon: spMangrove
+  flora: true
+  domain: ground
+  parent: flower
+  side: true
+  desc: 'Trees on stilts in salty mud, where rivers meet the sea.'
+  days: 2.5
+  o2: 0.004
+  green: 0.05
+  temp: [18, 40]
+  home: [wet, fresh]
+
+- id: palm
+  name: Palms
+  icon: spPalm
+  flora: true
+  domain: ground
+  parent: flower
+  side: true
+  desc: 'One tall stem and a crown of huge leaves, in the warm and the wet.'
+  days: 2.5
+  o2: 0.004
+  green: 0.05
+  temp: [16, 42]
+  home: [wet, moist]
+
+- id: orchid
+  name: Orchids
+  icon: spOrchid
+  flora: true
+  domain: ground
+  parent: flower
+  side: true
+  desc: 'The biggest family of flowers, many made to fool one kind of bee.'
+  days: 2
+  o2: 0.002
+  temp: [14, 36]
+  home: [wet, moist]
+  needs: [evolved bee]
+
+- id: pitcherplant
+  name: Pitcher Plants
+  icon: spPitcher
+  flora: true
+  domain: ground
+  parent: flower
+  side: true
+  desc: 'Living on bog soil with no food in it, they catch insects in a slippery cup.'
+  days: 2
+  temp: [8, 36]
+  home: [wet, fresh]
+  needs: [evolved insect]
+
+- id: bamboo
+  name: Bamboo
+  icon: spBamboo
+  flora: true
+  domain: ground
+  parent: grass
+  side: true
+  desc: 'A grass that grows into a forest, up to a meter a day.'
+  days: 2
+  o2: 0.004
+  green: 0.05
+  temp: [4, 38]
+  home: [wet, moist]
+
+- id: saguaro
+  name: Saguaros
+  icon: spSaguaro
+  flora: true
+  domain: ground
+  parent: cactus
+  side: true
+  desc: 'Cactus giants with raised arms that live two hundred years.'
+  days: 2.5
+  temp: [10, 48]
+  home: [dry]
+
+- id: reindeerlichen
+  name: Reindeer Lichen
+  icon: spReindeerLichen
+  flora: true
+  domain: ground
+  parent: lichen
+  side: true
+  desc: 'Pale grey tufts on the tundra, winter food for whole herds.'
+  days: 1.5
+  temp: [-35, 18]
+  home: [cold]
+
+- id: slimemould
+  name: Slime Moulds
+  icon: spSlime
+  flora: true
+  domain: ground
+  parent: amoeba
+  side: true
+  desc: 'Neither plant nor fungus: a yellow web of cells that crawls the forest floor and solves mazes.'
+  days: 1.5
+  temp: [4, 34]
+  home: [wet, moist]
+
+- id: cavefish
+  name: Blind Cave Fish
+  icon: spCaveFish
+  group: school
+  domain: ground
+  parent: fish
+  side: true
+  desc: 'Pale fish in the dark water of caves, their eyes long gone.'
+  days: 2
+  temp: [4, 30]
+  home: [fresh]
+  needs: [done caves]
+
+- id: cavecricket
+  name: Cave Crickets
+  icon: spCaveCricket
+  group: colony
+  domain: ground
+  parent: insect
+  side: true
+  desc: 'Long legs and longer feelers for a life in the dark.'
+  days: 1.5
+  temp: [0, 34]
+  home: [moist, dry]
+  needs: [done caves]
+
+- id: glowworm
+  name: Glow-worms
+  icon: spGlowworm
+  group: colony
+  domain: ground
+  parent: insect
+  side: true
+  desc: 'Cave ceilings like a night sky: threads of sticky beads under glowing larvae.'
+  days: 1.5
+  temp: [4, 30]
+  home: [wet, moist]
+  needs: [done caves]
+
+# Animals of the land and the air: the soil, the desert, the tundra and the savanna, the hunters, the beasts of the
+# ice age (they come only after an ice age has struck), the pterosaurs (they end with the dinosaurs) and the birds.
+
+- id: earthworm
+  name: Earthworms
+  icon: spEarthworm
+  domain: ground
+  parent: worm
+  side: true
+  desc: 'They eat their way through the ground and leave it richer.'
+  days: 1.5
+  temp: [2, 30]
+  home: [wet, moist]
+  needs: [done soil]
+
+- id: frog
+  name: Frogs
+  icon: spFrog
+  group: colony
+  domain: ground
+  parent: amphibian
+  side: true
+  desc: 'Tadpoles in the pond, leapers on land, a chorus every spring night.'
+  days: 1.5
+  temp: [8, 36]
+  home: [fresh, wet]
+
+- id: termite
+  name: Termites
+  icon: spTermite
+  group: colony
+  domain: ground
+  parent: insect
+  side: true
+  desc: 'Millions in one mound, a tower with its own air conditioning.'
+  days: 1.5
+  temp: [14, 42]
+  home: [dry, moist]
+
+- id: scorpion
+  name: Scorpions
+  icon: spScorpion
+  domain: ground
+  parent: spider
+  side: true
+  desc: 'A sting on a curled tail, and a glow under ultraviolet light.'
+  days: 1.5
+  temp: [6, 48]
+  home: [dry]
+
+- id: lizard
+  name: Lizards
+  icon: spLizard
+  domain: ground
+  parent: reptile
+  side: true
+  desc: 'Sun-warmed and quick, they can drop their tail to get away.'
+  days: 2
+  temp: [10, 46]
+  home: [dry, moist]
+
+- id: pterosaur
+  name: Pterosaurs
+  icon: spPterosaur
+  group: flock
+  domain: atmosphere
+  parent: reptile
+  side: true
+  desc: 'Reptiles on wings of skin, some as big as a small plane.'
+  days: 3
+  temp: [10, 40]
+  home: [wet, moist, dry]
+
+- id: rodent
+  name: Rodents
+  icon: spRodent
+  group: colony
+  domain: ground
+  parent: mammal
+  side: true
+  desc: 'Teeth that never stop growing. Squirrels, mice and beavers: almost half of all mammals.'
+  days: 2
+  temp: [-10, 38]
+  home: [moist, dry, cold]
+
+- id: marsupial
+  name: Marsupials
+  icon: spMarsupial
+  group: pair
+  domain: ground
+  parent: mammal
+  side: true
+  desc: 'Mammals that carry their young in a pouch. Kangaroos hop.'
+  days: 2.5
+  temp: [5, 40]
+  home: [dry, moist]
+
+- id: carnivore
+  name: Carnivores
+  icon: spCarnivore
+  group: pack
+  domain: ground
+  parent: mammal
+  side: true
+  desc: 'Sharp teeth for meat: the hunters among the mammals, the cats and the dogs.'
+  days: 2.5
+  temp: [-15, 38]
+  home: [moist, dry, cold]
+  needs: [impact]
+
+- id: wolf
+  name: Wolves
+  icon: spWolf
+  group: pack
+  domain: ground
+  parent: carnivore
+  side: true
+  desc: 'Hunters in packs, howling to find each other.'
+  days: 2.5
+  temp: [-30, 30]
+  home: [cold, moist, dry]
+
+- id: bear
+  name: Bears
+  icon: spBear
+  domain: ground
+  parent: carnivore
+  side: true
+  desc: 'Big, strong and fond of honey. They sleep the winter away in a den.'
+  days: 2.5
+  temp: [-25, 30]
+  home: [cold, moist]
+
+- id: arcticfox
+  name: Arctic Foxes
+  icon: spArcticFox
+  group: pair
+  domain: ground
+  parent: wolf
+  side: true
+  desc: 'White in winter, brown in summer, warm at fifty below.'
+  days: 2
+  temp: [-40, 12]
+  home: [cold]
+
+- id: bigcat
+  name: Big Cats
+  icon: spBigCat
+  group: pride
+  domain: ground
+  parent: carnivore
+  side: true
+  desc: 'Lions, tigers and leopards: ambush hunters with a roar.'
+  days: 2.5
+  temp: [10, 40]
+  home: [dry, moist]
+
+- id: sabretooth
+  name: Sabre-toothed Cats
+  icon: spSabretooth
+  group: pride
+  domain: ground
+  parent: bigcat
+  side: true
+  desc: 'Fangs as long as a hand, made for the giants of the ice age.'
+  days: 2.5
+  temp: [-20, 20]
+  home: [cold, dry]
+  needs: [disaster iceage]
+
+- id: boar
+  name: Wild Boar
+  icon: spBoar
+  group: herd
+  domain: ground
+  parent: grazer
+  side: true
+  desc: 'Wild pigs that root through the forest floor with their snouts.'
+  days: 2
+  temp: [-10, 36]
+  home: [moist, wet]
+
+- id: horse
+  name: Horses
+  icon: spHorse
+  group: herd
+  domain: ground
+  parent: grazer
+  side: true
+  desc: 'Grazers of the open plains, built to run.'
+  days: 2.5
+  temp: [-5, 36]
+  home: [dry, moist]
+
+- id: giraffe
+  name: Giraffes
+  icon: spGiraffe
+  group: herd
+  domain: ground
+  parent: grazer
+  side: true
+  desc: 'The tallest animals, eating the leaves no one else can reach.'
+  days: 2.5
+  temp: [14, 40]
+  home: [dry]
+
+- id: camel
+  name: Camels
+  icon: spCamel
+  group: herd
+  domain: ground
+  parent: grazer
+  side: true
+  desc: 'Fat in their humps, and weeks without a drink.'
+  days: 2.5
+  temp: [0, 48]
+  home: [dry]
+
+- id: reindeer
+  name: Reindeer
+  icon: spReindeer
+  group: herd
+  domain: ground
+  parent: grazer
+  side: true
+  desc: 'Herds that walk the tundra, digging lichen out from under the snow.'
+  days: 2.5
+  temp: [-35, 15]
+  home: [cold]
+
+- id: mammoth
+  name: Mammoths
+  icon: spMammoth
+  group: herd
+  domain: ground
+  parent: elephant
+  side: true
+  desc: 'Elephants in thick fur, with tusks curled for sweeping snow.'
+  days: 3
+  temp: [-35, 12]
+  home: [cold]
+  needs: [disaster iceage]
+
+- id: owl
+  name: Owls
+  icon: spOwl
+  domain: atmosphere
+  parent: bird
+  side: true
+  desc: 'Silent wings and eyes made for the night.'
+  days: 2
+  temp: [-25, 36]
+  home: [moist, cold, wet]
+
+- id: hummingbird
+  name: Hummingbirds
+  icon: spHummingbird
+  domain: atmosphere
+  parent: bird
+  side: true
+  desc: 'Wings that hum fifty beats a second, hovering at flowers for nectar.'
+  days: 2
+  temp: [12, 36]
+  home: [wet, moist]
+  needs: [evolved flower]
+
+- id: seabird
+  name: Seabirds
+  icon: spSeabird
+  group: flock
+  domain: atmosphere
+  parent: bird
+  side: true
+  desc: 'Albatrosses and gulls, gliding for days over the open sea.'
+  days: 2
+  temp: [-10, 30]
+
+- id: goose
+  name: Geese
+  icon: spGoose
+  group: flock
+  domain: atmosphere
+  parent: bird
+  side: true
+  desc: 'They fly south in V shapes as the year turns, and back again in spring.'
+  days: 2
+  temp: [-20, 30]
+  home: [wet, fresh, cold]
+  needs: [done spring]

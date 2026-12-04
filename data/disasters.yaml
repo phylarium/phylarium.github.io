@@ -3,7 +3,7 @@
 # Fields:
 #   id, name, how   shown in Geology › Natural disasters once it has struck
 #   every           once unlocked, it strikes on its own about once per this many seconds while its conditions
-#                   hold (DISASTER_WHEN in game.js), never two disasters within a minute
+#                   hold (its rule's `when`, src/core/disasters/rules.js), never two disasters within a minute
 
 - id: supernova
   name: Supernova
@@ -24,6 +24,11 @@
   name: Hurricane
   how: A spinning storm born over a warm sea hits the coast. The surge floods the shore, and reefs are smashed.
   every: 400
+
+- id: stormsurge
+  name: Storm surge
+  how: A storm over the sea piles the water up against the coast on top of a high tide. The sea runs far over the shore, sweeps the tidal pools away and drowns the land along it, and reefs are smashed.
+  every: 450
 
 - id: earthquake
   name: Earthquake
@@ -61,8 +66,35 @@
 
 - id: thunderstorm
   name: Thunderstorm
-  how: Storm clouds throw lightning. Where it hits dry plants, a wildfire can start.
+  how: A storm cloud throws bolt after bolt. Lightning kills land life where it strikes, and where it hits dry plants a wildfire can start.
+  every: 300
+
+- id: blizzard
+  name: Blizzard
+  how: Wind drives the snow sideways until nothing can be seen. Every storm cloud snows, the cold and the drifts kill land life while it lasts.
+  every: 400
 
 - id: wildfire
   name: Wildfire
   how: Fire races over the plants. Land life there dies back, the smoke adds CO₂, and the burnt ground grows back as grass first.
+
+# 2026-11-20: four more, each a card in its own section.
+- id: plague
+  name: Plague
+  how: A disease sweeps through the animal that has crowded its home the most. Most of them die, and the rest of life gets room.
+  every: 600
+
+- id: volcanicwinter
+  name: Volcanic winter
+  how: Ash from an eruption hangs in the high sky and dims the sun. The planet cools for a year or two, and some land life dies in the cold.
+  every: 500
+
+- id: overturn
+  name: Lake overturn
+  how: A deep lake turns over and lets out the carbon dioxide gathered at its bottom. The gas rolls down over the shore and smothers life there.
+  every: 700
+
+- id: landslide
+  name: Landslide
+  how: A mountainside gives way. Rock and mud rush down the slope and bury what lives below.
+  every: 400

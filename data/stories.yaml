@@ -1,85 +1,125 @@
-# Stories: a minigame opens each, then research chapters in a logical order, then the natural disaster, itself a
-# research node and the story's last chapter (researching it only adds a chance that it strikes), then an
-# ultra-research: the story's finale, which makes facing the disaster worth while.
+# Stories: usually a minigame opens each, then research chapters in a logical order, then the natural disaster,
+# itself a research node and the story's last chapter (researching it only adds a chance that it strikes), then an
+# ultra-research: the story's finale, which makes facing the disaster worth while. Real process wins over the
+# pattern: The molten heart has no minigame, disaster or set, and its chapters branch.
 # The research `requires` chains follow these orders; this list names them and their disasters.
 # The game loads this file; edit it and reload.
 #
 # Fields:
 #   id, name
 #   minigame   what the player does to open the story: its first chapter shows after the first win
-#              (MINIGAMES in game.js: twinkle, spin, ignite, ice, river, moonlit, moon, seeds, comets, plates)
+#   quiet      no "A new story" splash when it opens: the moment on screen is enough
+#              (MINIGAMES in game.js: twinkle, moonlit, moon, comets; spin and ignite open no
+#              story but resolve the event cards Rotation and Ignition; ice brings the thaw; shine, river and cracks
+#              come after a developed card, Evaporation, Snow Cap and Volcanoes, and change the world instead)
 #   chapters   research ids in story order
 #   disaster   the disaster: a research node (`disaster: true`) after the chapters, with the same id in disasters.yaml
 #   ultra      the ultra-research after the disaster (research id, marked `ultra: true` in research.yaml)
+#              A story can also hold a disaster and its ultra among its chapters (The water cycle: Flood, Fertile
+#              Delta): an ultra answers the disaster it requires, wherever it sits.
+#
+# A story is a tree of research, shown as one on the Stories page. The research itself is done on the pages of the
+# book (book.yaml), so a story runs across pages: each of its nodes leads to the page that holds it.
 
 - id: stars
   name: A cow on the road
   minigame: twinkle
-  chapters: [starlight, starsight, starcolors, nebulae, starsigns]
-  disaster: supernova
-  ultra: milkyway
-
-- id: earth
-  name: Restless Earth
-  minigame: spin
-  chapters: [lava, magnet, volcano, volcgas, eruption, lavafields, supervolcano]
-  disaster: supereruption
-  ultra: richsoil
-
-# The plates move apart, crash together and slip: the crust's own story, beside the volcanoes'. The world starts
-# with one continent; its ultra splits it in two.
-- id: plates
-  name: Puzzle pieces
-  minigame: plates
-  chapters: [plates, collision, mountains, shallows, faults, vents]
-  disaster: earthquake
-  ultra: drift
-
-- id: sun
-  name: The Sun
-  minigame: ignite
-  chapters: [sun1, sun2, uv, solarwind, ozonegas]
+  quiet: true
+  # Everything in space (The Sun, The cheese in the night and the comets folded in, 2026-11-13): the stars, the
+  # sun, the moon and the year, the comets. The Solar Storm is its disaster and the Aurora its finale; the
+  # Supernova, the Ice Age and the Asteroid are chapters, the Milky Way, the Eclipse and the Meteor Shower too.
+  chapters:
+    [
+      starlight,
+      starsight,
+      nebulae,
+      supernova,
+      milkyway,
+      ignition,
+      uv,
+      solarwind,
+      moonphases,
+      tilt,
+      spring,
+      summer,
+      autumn,
+      winter,
+      iceage,
+      eclipse,
+      cometsight,
+      famous,
+      craters,
+      asteroid,
+      meteors,
+    ]
   disaster: solarstorm
   ultra: aurora
 
+# The young Earth: molten, then layered, and spinning. Real process over pattern: no minigame opens it (Starlight
+# does), no disaster and no set. Magma leads inward to the core, mantle and crust, and to Rotation (spin the
+# planet until it locks); the iron core and Rotation together bring the Magnetic Field, its finale.
+# The plates are in it too (Puzzle pieces folded in, 2026-11-13): off Cracks comes Plate Tectonics, then
+# Collision, Mountains and Fault Lines; the Earthquake is the story's disaster and Continental
+# Drift its finale. The Supereruption is a chapter, the volcano branch's end. The dynamo is a third branch, off
+# Magma (Swirling Attraction folded in, 2026-11-13): the Iron Core and the spin make the Magnetic Field that
+# keeps the air.
+- id: core
+  name: Man in a Red Cloak
+  chapters:
+    [lava, rotation, crust, ironcore, magnet, cracks, volcano, volcgas, eruption, supervolcano, supereruption, plates, collision, mountains, faults]
+  disaster: earthquake
+  ultra: drift
+
+# Opened by the shine game: a ray from the tapped sun lands on open water and steams. The thaw (the ice game)
+# must have come first: the ray needs open water.
+# The whole cycle in one story: the sea steams, clouds, rain and snow, then the snow piles into glaciers whose
+# meltwater runs as rivers into lakes. No minigame opens it: Evaporation is researched first, as the guide, and
+# then a tap on the sun steams the sea (the shine game); Snow Cap likewise, then snow on a mountain caps it (the
+# river game). The storms from Rain end in the Thunderstorm, its disaster (a burst of lightning that kills and
+# starts fires), and the rainbow, its finale. The snow branch holds a disaster of its own, the Blizzard, as a
+# chapter. The hurricane closes the ocean story below (moved there with the currents, 2026-11-16). The wetlands,
+# the flood and the delta need soil, so they are a story of Life (Living water).
 - id: water
   name: The water cycle
-  minigame: ice
-  chapters: [currents, evap, clouds, rain, snow, lightning, storms, hail]
-  disaster: hurricane
+  chapters: [evap, clouds, rain, lightning, snow, blizzard, snowcap, glaciers, rivers, lakes]
+  disaster: thunderstorm
   ultra: rainbow
 
-- id: rivers
-  name: Rivers and ice
-  minigame: river
-  chapters: [glaciers, rivers, lakes, wetlands]
-  disaster: flood
-  ultra: delta
+# An ocean story (the name is a joke on the Gulf Stream): Wind moves the sea and the Ocean Currents flow. From
+# the currents it splits: Brine Rejection, where the sea freezes, and the Hurricane, its disaster, fed by warm
+# water (it needs the Thunderstorm as well). No minigame opens it and it has no finale yet.
+- id: gulf
+  name: Let's play golf
+  chapters: [wind, currents, brine]
+  disaster: hurricane
 
-- id: moonlight
-  name: The cheese in the night
-  minigame: moonlit
-  chapters: [moonlight, moonphases, tilt, seasons, circadian]
-  disaster: iceage
-  ultra: eclipse
-
+# The foundation stories above end before life: space, geosphere, ocean and atmosphere stand at the origin of life
+# (the Stone and water chapter's gate is their disasters). Tides has no disaster or finale of its own yet: the
+# red tide and the glowing sea need algae, so they are a story of Life now (Blooming seas).
+# It opens when Tides is developed (no opening game: the moon is dragged only once Tides is known).
 - id: tides
   name: Tides
-  minigame: moon
-  chapters: [tides, waves, pools, blooms]
+  chapters: [tides, waves, pools]
+  disaster: stormsurge
+
+# ======== Life ========
+# The algae of the tidal pools bloom, poison the sea now and then, and light it up at night.
+- id: algae
+  name: Blooming seas
+  chapters: [blooms]
   disaster: redtide
   ultra: biolum
 
+# Lakes and soil make wetlands; the river floods them and leaves the fertile delta.
+- id: marsh
+  name: Living water
+  chapters: [wetlands]
+  disaster: flood
+  ultra: delta
+
 - id: green
   name: Green land
-  minigame: seeds
   chapters: [soil, grass, forests, roots]
   disaster: drought
   ultra: superbloom
 
-- id: space
-  name: Visitors from space
-  minigame: comets
-  chapters: [cometpaths, orbits, asteroids]
-  disaster: asteroid
-  ultra: meteors

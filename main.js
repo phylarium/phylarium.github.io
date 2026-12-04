@@ -17,21 +17,6 @@ function floatText(x, y, text, cls = '') {
   el.fx.appendChild(d);
 }
 
-const TEMP_COLORS = [
-  [-300, '#8a7cff'],
-  [-100, '#9fd3ff'],
-  [-20, '#bfe6ff'],
-  [LIFE_WINDOW[0], '#8af0b0'],
-  [LIFE_WINDOW[1], '#ffa040'],
-  [50, '#ff5a3a'],
-];
-
-function tempColor(c) {
-  let color = TEMP_COLORS[0][1];
-  for (const [limit, col] of TEMP_COLORS) if (c >= limit) color = col;
-  return color;
-}
-
 /* ================= Input ================= */
 
 // A sun tap is fusion: hydrogen nuclei collide in the core and become helium, releasing energy.
@@ -43,14 +28,19 @@ Scene.onSunTap((x, y) => {
   if (state.ignition < 1) {
     state.ignition = Math.min(1, state.ignition + 1 / IGNITION_TAPS);
     floatText(x, y - 10, state.ignition >= 1 ? 'Ignition!' : pct(state.ignition));
-    findColor('yellow', x, y);
+    findSunColors(x, y);
     buzz(6);
     return;
   }
-  Scene.ray();
-  findColor('yellow', x, y);
+  if (has('evap')) Scene.ray(state.games.shine || 0); // a ray onto the planet, once Evaporation is known
+  findSunColors(x, y);
   buzz(6);
 });
+
+// The burning sun shows yellow, orange and red at once.
+function findSunColors(x, y) {
+  for (const name of ['yellow', 'orange', 'red']) findColor(name, x, y);
+}
 
 // Each tap swells the singularity. At full size it bangs: a flash, and then the dark.
 Scene.onBangTap(() => {
@@ -66,23 +56,29 @@ Scene.onBangTap(() => {
   }
 });
 
-// Tapping a glowing volcano on the planet makes it erupt.
-// Tapping a critter on the map tells how its species is doing.
-Scene.onCritterTap((id, x, y) => {
-  const s = SPECIES_BY_ID[id];
-  floatText(
-    x,
-    y - 10,
-    `${s.name}: ${lifeState(s)}`,
-    `critter ${lifeState(s) === 'thriving' || lifeState(s) === 'spreading' ? 'good' : 'bad'}`,
-  );
-  buzz(6);
-});
-
 // Tapping a glowing volcano lets it breathe out a cloud of CO₂: a little more warmth each time, like comets
 // bring their atoms. Each volcano needs a while to glow again, and too many taps heat the planet too much.
 Scene.onVolcanoTap((i, x, y) => {
-  if (!has('volcgas')) return; // a volcano breathes out gas once Volcanic Gas is known
+  findColor('red', x ?? innerWidth / 2, y ?? innerHeight / 2);
+  // Once Eruptions is developed a cone rumbles at a tap and erupts at the second (Man in a Red Cloak).
+  if (has('eruption')) {
+    const taps = (state.coneTaps ||= {});
+    if ((taps[i] = (taps[i] || 0) + 1) < 2) {
+      Scene.rumble(i);
+      buzz(15);
+      return;
+    }
+    taps[i] = 0;
+    erupt(i);
+    buzz([20, 30, 20]);
+    return;
+  }
+  if (!has('volcgas')) {
+    Scene.rumble(i); // a cone only rumbles until the gas and the eruptions are known
+    buzz(15);
+    return;
+  }
+  // A volcano breathes out a cloud of gas once Volcanic Gas is known.
   state.gasTaps = (state.gasTaps || 0) + 1;
   const add = erupt(i, false, true);
   findColor('red', x ?? innerWidth / 2, y ?? innerHeight / 2);
@@ -90,20 +86,24 @@ Scene.onVolcanoTap((i, x, y) => {
   buzz([20, 30, 20]);
 });
 
-// A tap on the sky or the sea finds the color that shows there: blue air, green life in the water.
+// A tap on the sky finds the color that shows there: blue air. Once the planet holds still, a tap on the ground or
+// the sea opens a close-up of that spot (tiles.js), where the plants and animals living there are found.
 Scene.onZoneTap((zone, x, y) => {
   if (zone === 'atmosphere') findColor('blue', x, y);
-  if (zone === 'ocean') findColor('green', x, y);
+  const texel = zone !== 'atmosphere' && state.spinLocked && !inCinema() && Scene.texelAt(x, y);
+  if (texel) openSpot(texel.u, texel.v); // the village, or a close-up of the spot (village-view.js)
 });
 
 // Swiping the planet spins it. At full spin the planet throws off a blob of molten rock, the moon, and the
 // spin locks for good: days begin.
-Scene.onSpin(amount => {
-  if (state.spinLocked || inCinema()) return;
+function spinBy(amount) {
+  // The planet can be spun once Magma is developed; the first turn finds Rotation (Man in a Red Cloak).
+  if (state.spinLocked || inCinema() || !has('lava')) return;
   state.spin = Math.min(1, state.spin + amount * SPIN_PER_SCREEN);
   if (state.spin >= 1) {
     state.spinLocked = true;
     floatText(innerWidth / 2, innerHeight / 2, 'Spin locked!');
+    recalc(); // days begin
     buzz([30, 50, 30]);
   }
   if (!state.moonBorn && state.spin >= MOON_SPIN) {
@@ -111,45 +111,47 @@ Scene.onSpin(amount => {
     Scene.flingMoon();
     buzz([40, 60, 40, 60]);
   }
-});
+}
+Scene.onSpin(spinBy);
 
 function lightningHit(zone, x, y, hit) {
   state.strikes++;
   findColor('violet', x, y);
-  // The first thunderstorm counts as found in the natural disasters collection.
-  if (has('storms') && !state.disasters.thunderstorm) disaster('thunderstorm', x, y);
   if (bandHunt('radio') && Scene.spotCount('band') === 0 && Math.random() < 0.4)
     Scene.glimmer('radio', { x, y: y - 20 }, 4);
   // Once thunderstorms are known, a bolt into dry plants can start a wildfire.
   if (
     zone === 'ground' &&
     hit?.u >= 0 &&
-    has('storms') &&
+    has('thunderstorm') &&
     !(state.rainbowShield > 0) &&
     Math.random() < WILDFIRE_CHANCE * (state.drought > 0 ? 2 : 1) &&
     Terrain.ignite(hit.u, hit.v, 5 + Math.random() * 5)
   ) {
     disaster('wildfire', x, y);
   }
-  // The soup of life forms where lightning strikes tidal pools: warm, shallow, rich water that dries and wets.
-  if (zone === 'ocean' && seen('storms') && soupBuilds() && !(has('pools') && has('rna'))) {
-    // Lightning on the open sea alone makes no soup; it takes tidal pools and RNA, the first genes.
-  } else if (zone === 'ocean' && seen('storms') && soupBuilds()) {
+  // Once Primordial Soup is developed, the soup of life forms where lightning strikes a tidal pool: warm, shallow, rich
+  // water that dries and wets. Lightning on the open sea alone makes none.
+  if (hit?.pool && soupBuilds()) {
     const add = soupMult();
     state.soup = Math.min(SOUP_FULL, state.soup + add);
+    hit.pool.soup += add;
+    hit.pool.fills = Math.max(0.2, hit.pool.fills - 1);
     floatText(x, y - 10, `+${add.toFixed(1)} soup`, 'soup');
   } else if (zone === 'ocean' && seen('life')) {
     // After life appears, lightning still feeds the ocean with nitrogen: the species evolving now gets on a bit.
     evolveReward(x, y - 10, 0.02);
-  } else {
-    floatText(x, y - 10, 'Missed the ocean', 'miss');
   }
+  checkEvents();
   buzz(15);
 }
 
 Scene.onCloudTap((kind, zone, x, y, hit) => {
+  // A bolt from a storm cloud spends half a rain of it too.
   if (kind === 'storm') {
-    lightningHit(zone, x, y, hit);
+    hit.cloud.rain = Math.max(0, hit.cloud.rain - 1);
+    if (hit.u >= 0) Terrain.rainAt(hit.u, hit.v, 1);
+    lightningHit(zone, x, y, { ...hit, pool: hit.u >= 0 ? poolAt(hit.u, hit.v) : null });
     return;
   }
   // A snowing cloud: each tap finds the snowflake that grows in the air under it.
@@ -159,76 +161,64 @@ Scene.onCloudTap((kind, zone, x, y, hit) => {
     buzz(4);
     return;
   }
-  if (!has('rain')) return;
-  state.clouds = Math.max(0, state.clouds - 0.004);
-  // Rain is nearly pure water; it picks up minerals by wearing down rock, so only rain on land brings any.
-  if (!(hit.land > 0)) {
-    floatText(x, y, 'Rain on the sea', 'miss');
-  } else {
-    const add = mult('rainMult') * hit.land;
-    state.minerals += add;
-    floatText(x, y, `+${fmt(add)} minerals`, 'rain');
-  }
-  buzz(4);
+  rainTap(hit.cloud, x, y, hit);
 });
 
-// A tapped comet crashes into the planet. It delivers the atoms in its tail, changes the air,
-// throws up dust that cools the planet for a while, and brings water and organic molecules.
-Scene.onCometTap((x, y, atoms) => {
+// One comet a night once Comets is researched, or as many as the comet dial says (none, one every other night,
+// one, four). Each carries one chemical (cometAtom), its tail in that color. Once Famous Comets is known, now and
+// then (FAMOUS_CHANCE) it is a famous one not caught yet, glittering; a caught one never comes back. With no air
+// yet they come by day too. `cometNight` is the night of the last comet plus an eighth for each one sent in it.
+let cometNight = -1;
+function cometTick() {
+  if (!has('cometsight') || (sunUp() && !airless()) || Scene.cometPoint()) return;
+  const night = skyNight(),
+    sent = Math.floor(cometNight) === night ? Math.round((cometNight - night) * 8) : 0;
+  if (sent >= CORE.cards.cometsPerNight(night, controlMult('cometcontrol'))) return;
+  cometNight = night + (sent + 1) / 8;
+  const left = has('famous') ? COLLECTION_BY_ID.comets.items.filter(it => !found('comets').includes(it.id)) : [];
+  state.cometNext =
+    left.length && Math.random() < FAMOUS_CHANCE ? left[Math.floor(Math.random() * left.length)].id : null;
+  state.cometAtom = cometAtom();
+  Scene.launchComet([state.cometAtom], [COMET_ATOMS[state.cometAtom].color, '#ffffff'], !!state.cometNext);
+}
+
+// A tapped comet crashes into the planet: its ice changes the air and its atom is found, its dust cools the planet
+// for a while, a famous one is found as its card, and from Craters on it digs a bowl where it lands.
+Scene.onCometTap((x, y) => {
   // While dinosaurs live, a caught comet is the big one: it falls as the asteroid that ends their age.
   if ((evolved('dinosaur') || isExtinct('dinosaur')) && !state.impact) {
     asteroidImpact();
     return;
   }
-  atoms.forEach(sym => {
-    COMET_ATOMS[sym].hit();
-    state.matter[sym] = (state.matter[sym] || 0) + 1;
-    discover(sym, x, y - 30);
-  });
+  const sym = state.cometAtom || cometAtom();
+  cometImpact(sym);
+  discover(sym);
   state.aerosols = Math.min(1, state.aerosols + COMET_DUST);
-  const reward = Math.max(20, state.minerals * 0.1);
-  state.minerals += reward;
   state.comets++;
   findColor('orange', x, y);
-  if (!found('comets').length || Math.random() < 0.4) collect('comets', x, y);
-  const text = `${atoms.map(a => `+1 ${a}`).join(' ')} · +${fmt(reward)} minerals`;
-  floatText(x, y, text);
+  if (state.cometNext) collect('comets', x, y, state.cometNext);
+  state.cometNext = null;
+  state.cometAtom = null;
+  if (has('craters')) {
+    const at = Scene.texelAt(x, y + 8);
+    if (at && Terrain.crater(at.u, at.v)) {
+      state.craters = (state.craters || 0) + 1;
+      Scene.reshaped();
+    }
+  }
   buzz([20, 40, 20]);
 });
 
-// Each atom rides along by its own chance; a comet always carries at least one.
-function cometAtoms() {
-  const atoms = Object.keys(COMET_ATOMS).filter(a => Math.random() < COMET_ATOMS[a].chance);
-  return atoms.length ? atoms : ['H'];
-}
-
-// While some visible research still waits for comet matter, comets come more often.
-// Comets come often while there is something to get from them: an atom they carry that is not found yet,
-// research waiting on atoms or comet matter, or fewer comets caught than Visitors from space asks for.
-const COMET_GOAL = Math.max(...RESEARCH.flatMap(u => (u.needs || []).filter(n => n[0] === 'comets').map(n => n[1])));
-const needsMatter = () =>
-  Object.keys(COMET_ATOMS).some(a => !state.atoms.includes(a)) ||
-  state.comets < COMET_GOAL ||
-  RESEARCH.some(
-    u => !has(u.id) && chainOpen(u) && (u.needs || []).some(n => (n[0] === 'matter' || n[0] === 'atom') && !needMet(n)),
-  );
-
-function scheduleComet() {
-  const missing = needsMatter();
-  setTimeout(
-    () => {
-      if (!document.hidden && has('cometsight')) {
-        const atoms = cometAtoms();
-        Scene.launchComet(
-          atoms,
-          atoms.map(a => COMET_ATOMS[a].color),
-        );
-      }
-      scheduleComet();
-    },
-    ((missing ? 10 + Math.random() * 12 : 40 + Math.random() * 60) * 1000) / (setDone('comets') ? 2 : 1),
-  );
-}
+// Help: the one thing the game tells in words.
+$('#help-btn').addEventListener('click', () => {
+  splashQueue.unshift({
+    kicker: 'Help',
+    title: 'Swipe',
+    sub: 'Swipe left and right to change pages in the book, the computer and the lab.',
+    at: 0,
+  });
+  nextSplash();
+});
 
 /** @type {number | null} */
 let resetArmed = null;
@@ -238,13 +228,13 @@ $('#reset').addEventListener('click', () => {
     btn.textContent = 'Tap again to erase';
     resetArmed = setTimeout(() => {
       resetArmed = null;
-      btn.textContent = 'Reset game';
+      btn.textContent = 'Reset world';
     }, 3000);
     return;
   }
   clearTimeout(resetArmed);
   resetArmed = null;
-  btn.textContent = 'Reset game';
+  btn.textContent = 'Reset world';
   newGame();
 });
 
@@ -253,22 +243,47 @@ function newGame() {
   store.remove(`${SAVE_KEY}-backup`);
   state = freshState();
   owned = new Set();
-  Scene.setSky([], []);
-  Object.keys(tabKeys).forEach(k => delete tabKeys[k]);
+  resetSession();
   recalc();
   if (bookOpen) closeBook();
 }
 
+// Everything kept outside the state for the session: timers, caches and what is on screen. A new world starts
+// with none of it.
+function resetSession() {
+  Scene.setSky([]);
+  Object.keys(tabKeys).forEach(k => delete tabKeys[k]);
+  Object.keys(hudShown).forEach(k => delete hudShown[k]);
+  cometNight = -1;
+  lastDisaster = -1e9;
+  gemRush = 0;
+  stormBurst = 0;
+  wasDry = false;
+  splashQueue.length = 0;
+  thumbAt = 0;
+  Terrain.calm();
+  $('#research-bars').innerHTML = '';
+}
+
 $('#version').textContent = `Phylarium ${VERSION}${CHANNEL === 'stable' ? '' : ' ' + CHANNEL}`;
+// The start menu's footer: the version, and the channel when it is not the stable one ("0.4.0 beta").
+$('#menu-version').textContent = `${VERSION}${CHANNEL === 'stable' ? '' : ' ' + CHANNEL}`;
 $('#worlds-btn').classList.toggle('hidden', !worldId);
+$('#new-world-btn').classList.toggle('hidden', !worldId);
 $('#wiki-link').classList.toggle('hidden', CHANNEL === 'stable');
 if (worldId) {
-  $('#world-name').textContent = worldName() || '';
+  /** @type {HTMLInputElement} */ ($('#world-name')).value = worldName() || '';
+  $('#world-name').classList.remove('hidden');
   document.title += ` · ${worldName() || 'World'}`;
 }
-$('#update').addEventListener('click', () => {
+// The Update button and the update-ready dot: update.js. A tap beside the settings' buttons closes them.
+$('#book').addEventListener('click', e => {
+  if (/** @type {HTMLElement} */ (e.target).id === 'cat-game' && bookOpen) closeBook();
+});
+$('#new-world-btn').addEventListener('click', () => {
   save();
-  location.reload();
+  saveThumb(true);
+  newWorld();
 });
 
 /* ================= Offline progress ================= */
@@ -286,21 +301,29 @@ function applyOffline() {
   }
   away = Math.min(away, Math.max(0, OFFLINE_CAP_S - (state.offlineToday || 0)));
   state.lastTick = now;
-  if (away < 10 || inCinema()) return;
+  if (inCinema()) return;
+  if (away < 10) {
+    advanceResearch(away);
+    return;
+  }
   state.offlineToday = (state.offlineToday || 0) + away;
   // Simulate in small steps so the climate and populations play out believably; disasters wear off meanwhile.
+  // Production runs at the offline rate, but research runs on real time.
   const step = Math.min(4, Math.max(0.5, away / 3000));
   for (let done = 0; done < away; done += step) {
     recalc();
     simulate(step * OFFLINE_RATE);
+    advanceResearch(step * (1 - OFFLINE_RATE));
     disasterTimers(step);
   }
   recalc();
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) save();
-  else applyOffline();
+  if (document.hidden) {
+    save();
+    saveThumb(true);
+  } else applyOffline();
 });
 window.addEventListener('pagehide', save);
 
@@ -317,9 +340,18 @@ window.addEventListener('storage', e => {
 // The hour of the day as a 24-hour clock, e.g. 07:30.
 // Years since the Big Bang, going on from where the opening movie stops; the sun ages from there.
 // Days and the time of day begin when the spin locks.
-function dateText() {
-  const years = `${(SUN_BIRTH_YEARS / 1e9 + state.sunAge).toFixed(2)} billion years`;
-  return state.spinLocked ? `${years} · Day ${Math.floor(state.clock / 24) + 1} · ${clockText()}` : years;
+// The date: years counted from 0 at the first day (the spin locking), twelve months of 30 days, and the hour
+// of the day the sun keeps (up at 6, highest at 12, down at 18). Shown in the terminal's header only, in its
+// short form ("Y0 M1 D1 07:30").
+function dateText(short = false) {
+  if (!state.spinLocked) return 'No days yet';
+  const days = Math.floor(state.clock / 24),
+    year = Math.floor(days / YEAR_DAYS),
+    month = Math.floor((days % YEAR_DAYS) / MONTH_DAYS) + 1,
+    day = (days % MONTH_DAYS) + 1;
+  return short
+    ? `Y${year} M${month} D${day} ${clockText()}`
+    : `Year ${year} · Month ${month} · Day ${day} · ${clockText()}`;
 }
 
 function clockText() {
@@ -336,22 +368,10 @@ function setHud(key, value, write) {
 }
 const setText = (node, key) => value => setHud(key, value, v => (node.textContent = v));
 function renderHud(c) {
-  const setColor = v => setHud('color', v, x => document.documentElement.style.setProperty('--temp-color', x));
-  if (inCinema()) {
-    // t = 0 and the word Singularity typed out letter by letter; after the bang, nothing at all.
-    const word = 'Singularity',
-      typed = Math.floor((performance.now() - openedAt) / 140);
-    setText(el.temp, 'temp')(state.banged ? '' : 't = 0');
-    setText(el.tempSub, 'sub')(state.banged ? '' : word.slice(0, Math.max(0, typed - 4)));
-    setColor(Hues.css('#ffe08a'));
-    return;
-  }
-  // On screen: only the date and the temperature, each once its SI unit has been found and tapped in the book
-  // (the second for the clock, the kelvin for the temperature). Everything else is in the book.
-  setText(el.temp, 'temp')(unitRead('kelvin') ? fmtTemp(c) : '');
-  setText(el.tempSub, 'sub')('');
-  setText(el.hudLine, 'line')(unitRead('second') ? dateText() : '');
-  setColor(Hues.css(tempColor(c)));
+  // Nothing on the HUD: the scene stands alone. The temperature and the date are on the computer, everything else
+  // in the book. In the opening movie the flash says BANG!.
+  void c;
+  setText(el.hudLine, 'line')('');
 }
 
 function updateScene(c) {
@@ -362,52 +382,51 @@ function updateScene(c) {
   Scene.setAtmosphere(state.pressure, methaneHaze(), Math.max(sunBrightness(), SUN_IGNITED * state.ignition ** 3));
   Scene.setOpening(1);
   Scene.setSunBackground(componentDone('sun'));
+  Scene.setSunShown(has('sunshown')); // the sun is in the sky from Sun in the sky (research.yaml) on
   Scene.setMoon(
     state.moonBorn,
     state.ignition >= 1 ? 1 : 0,
     componentDone('moon'),
-    // Dark (only faint earthshine) until Moonlight, full until Phases, then waxing and waning.
-    !has('moonlight') ? 0 : has('moonphases') ? moonPhase() : 0.5,
+    // Dark (only faint earthshine) until the sun is lit; from then on it waxes and wanes with the month.
+    state.ignition >= 1 ? moonPhase() : 0,
   );
   Scene.setSpin(state.spin);
-  Scene.setVolcanoes(has('supervolcano') ? 4 : has('volcano') ? 2 : 0);
+  Scene.setVolcanoes(Math.min(CONES, state.cones || 0)); // the cones standing (the cracks game raises them)
   Scene.setLand(state.land, state.mountains, state.aerosols);
   Scene.setDrift(state.drift);
-  Scene.setWeather({ rain: has('rain'), snow: has('snow'), hail: has('hail') });
+  Scene.setWeather({ rain: has('rain'), snow: has('snow'), bolt: has('lightning'), hail: has('thunderstorm') });
+  Scene.setPools(state.pools);
+  Scene.setEvaporation(has('evap'));
+  // The weather in the sky behind the clouds: clear, cloudy or stormy, by what is in the sky.
+  Scene.setSkyWeather(state.cloudList.some(c => c.storm) ? 2 : state.clouds >= 0.2 ? 1 : 0);
   Scene.setWaves(has('waves') ? clamp01(0.3 + state.pressure * 0.7) : 0, glowTonight()); // wind on open water; the glow at night
   Scene.setFeatures({
-    peaks: has('mountains') ? Math.max(1, Math.round(state.mountains * 8)) : 0,
+    peaks: has('mountains') ? Math.max(1, Math.min(3, Math.ceil(state.mountains * 3))) : 0,
     snow: glacierIce() > 0.05,
     rivers: has('rivers'),
     lakes: has('lakes'),
     frozen: tempC() < 0,
     temp: Math.round(tempC()),
-    rain: has('rain') ? Math.round(state.clouds * 20) / 20 : 0,
+    seaTemp: Math.round((state.seaK ?? state.tempK) - KELVIN), // the sea's own, slower (ocean.js)
+    ...settlement(), // fields and towns (humans.js)
+    wet: Terrain.wetVersion(), // rain on the ground: repaint as it wets and dries
+    wetter: 0.03 * (state.perks || []).filter(p => p === 'land').length,
     grass: has('grass'),
     forests: has('forests'),
     wetlands: has('wetlands'),
     reefs: has('shallows'),
     roots: has('roots'),
-    drought: state.drought > 0 && !setDone('grasses'),
-    redTide: state.redTide > 0, // wild grasses hold the land through droughts
+    drought: state.drought > 0,
+    redTide: state.redTide > 0,
+    heat: Math.round((1 - state.crust) * 50) / 50, // the molten surface, cooling into rock
+    oceans: Math.round(state.oceans * 50) / 50, // the basins filling with the comets' water
   });
   Scene.setHeatView(state.heatView && setDone('bands'));
-  const storms = seen('storms') ? Math.min(3, 1 + Math.floor((state.clouds - STORM_CLOUDS) * 10)) : 0;
-  Scene.setClouds(has('clouds') ? state.clouds : 0, Math.max(0, storms));
+  Scene.setClouds(state.cloudList);
   Scene.setLife(clamp01(rates.green), clamp01(rates.life / 6), ozone());
-  // Every living species shows on the map, up to three of each; microbes are too small to see.
-  Scene.setCritters(
-    SPECIES.filter(s => state.species[s.id] > 0.05 && !MICROBES.has(s.id)).map(s => ({
-      id: s.id,
-      sprite: s.icon,
-      home: s.home || ['sea'],
-      n: Math.ceil(state.species[s.id] * 3),
-    })),
-  );
 }
 
 let last = performance.now();
-const openedAt = performance.now(); // when the page opened: the singularity's word types out from here
 let slowTimer = 0,
   worldTimer = 0,
   lifeTimer = 0,
@@ -448,21 +467,24 @@ function tick(now) {
   Scene.setCinema(!state.banged ? 'pre' : !state.opened || !has('starlight') ? 'dark' : null, state.bang);
   document.body.classList.toggle('cinema', inCinema());
   Scene.setDay(state.spinLocked, state.clock % 24, state.clock / 24);
-  Scene.setStars(has('starsight'), zodiacOpen(), planetsOpen());
-  Scene.setStarExtras(has('starcolors'), has('nebulae'), has('milkyway'));
+  Scene.setGlowPulse(state.banged && state.crust < 1 ? 0.5 + 0.5 * Math.sin(now / 500) : 0); // the molten surface breathes
+  Scene.setStars(has('starlight'), zodiacOpen(), planetsOpen()); // the stars come with the fifth tapped star
+  Scene.setStarExtras(has('starsight'), has('nebulae'), has('milkyway'));
   updateTonight();
   Scene.setTonight(state.tonight?.sign, state.tonight?.night, state.tonight?.planet);
 
   const c = tempC();
   renderHud(c);
 
-  // Thunderstorms strike on their own; a climax storm strikes fast.
-  if (rates.lightning > 0 && seen('storms')) {
-    lightningTimer += dt * (stormBurst > 0 ? 3 : rates.lightning);
+  // Once Lightning is known a storm cloud strikes on its own now and then, into a tidal pool under it when one is
+  // there; thunderstorms strike more, and a climax storm strikes fast.
+  const own = has('lightning') && state.cloudList.some(c => c.storm) ? 1 / STORM_STRIKE_S : 0;
+  if (own > 0 || (rates.lightning > 0 && seen('storms'))) {
+    lightningTimer += dt * (stormBurst > 0 ? 3 : Math.max(own, rates.lightning));
     if (lightningTimer >= 1) {
       lightningTimer = 0;
       const s = Scene.autoStrike();
-      if (s) lightningHit(s.zone, s.x, s.y, s);
+      if (s) lightningHit(s.zone, s.x, s.y, { ...s, pool: s.u >= 0 ? poolAt(s.u, s.v) : null });
       stormBurst = Math.max(0, stormBurst - 1);
     }
   }
@@ -483,6 +505,7 @@ function tick(now) {
     collectTick(0.2);
     gemTick(0.2);
     driftTick(0.2);
+    cometTick();
     storyTick();
     findAtoms();
     renderCategory(false, true);
@@ -522,25 +545,27 @@ function checkData() {
     events = new Set(EVENTS.map(e => e.id));
   const ref = (ok, what) => ok || problems.push(what);
   for (const r of RESEARCH) {
-    ref(!r.ultra || STORIES.some(st => st.ultra === r.id), `research ${r.id}: ultra but no story names it`);
+    ref(
+      !r.ultra || STORIES.some(st => st.ultra === r.id || st.chapters.includes(r.id)),
+      `research ${r.id}: ultra but no story holds it`,
+    );
     ref(!r.puzzle || PUZZLES[r.puzzle], `research ${r.id}: unknown puzzle ${r.puzzle}`);
     (r.reaction || []).forEach(t => ref(ATOMS[t] || ids.has(t), `research ${r.id}: unknown reactant ${t}`));
-    ref(SECTIONS[r.tab], `research ${r.id}: unknown tab ${r.tab}`);
+    // An invisible node (a gate in the tree, never in the book) has no tab and no icon.
+    ref(r.invisible ? !r.tab : SECTIONS[r.tab], `research ${r.id}: unknown tab ${r.tab}`);
     ref(!r.after || events.has(r.after), `research ${r.id}: unknown event ${r.after}`);
     (r.requires || []).forEach(id => ref(ids.has(id), `research ${r.id}: requires unknown ${id}`));
     (r.needs || []).forEach(([kind, v]) => {
       ref(NEEDS[kind], `research ${r.id}: unknown need ${kind}`);
       ref(kind !== 'done' || ids.has(v), `research ${r.id}: needs unknown research ${v}`);
-      ref(kind !== 'matter' || ATOMS[v[0]], `research ${r.id}: needs unknown atom ${v[0]}`);
       ref(kind !== 'atom' || ATOMS[v], `research ${r.id}: needs unknown atom ${v}`);
     });
-    ref(r.gauge, `research ${r.id}: no gauge in RESEARCH_CODE`);
-    ref(SPRITES[r.icon], `research ${r.id}: unknown icon ${r.icon}`);
+    ref(r.invisible || SPRITES[r.icon], `research ${r.id}: unknown icon ${r.icon}`);
     (r.needs || []).forEach(([kind, v]) =>
       ref(kind !== 'evolved' || SPECIES_BY_ID[v], `research ${r.id}: needs unknown species ${v}`),
     );
   }
-  Object.keys(RESEARCH_CODE).forEach(id => ref(ids.has(id), `RESEARCH_CODE: ${id} is not in research.yaml`));
+  Object.keys(CARD_CODE).forEach(id => ref(ids.has(id), `card behaviour: ${id} is not in research.yaml`));
   for (const sp of SPECIES) {
     ref(!sp.parent || SPECIES_BY_ID[sp.parent], `species ${sp.id}: unknown parent ${sp.parent}`);
     ref(!sp.research || ids.has(sp.research), `species ${sp.id}: unknown research ${sp.research}`);
@@ -558,14 +583,11 @@ function checkData() {
   }
   for (const c of SUBJECTS) c.sections.forEach(sec => ref(SECTIONS[sec], `subject ${c.id}: unknown section ${sec}`));
   Object.keys(SECTIONS).forEach(sec => ref(SECTION_UNLOCKED[sec], `section ${sec}: no SECTION_UNLOCKED`));
-  Object.values(DISASTER_ODDS).forEach((d, i) =>
-    ref(d.when, `disaster ${Object.keys(DISASTER_ODDS)[i]}: no DISASTER_WHEN`),
+  Object.keys(DISASTER_ODDS).forEach(id =>
+    ref(CORE.disasters.RULES[id], `disaster ${id}: no rule in src/core/disasters`),
   );
-  Object.keys(DISASTER_ODDS).forEach(id => ref(DISASTER_EFFECT[id], `disaster ${id}: no DISASTER_EFFECT`));
-  Object.keys(LAWS).forEach(id => ref(LAWS[id].found, `law ${id}: no LAW_FOUND`));
   COLLECTION_BY_ID.bands.items.forEach(b => ref(BAND_GLIMMER[b.id], `band ${b.id}: no BAND_GLIMMER`));
   COLLECTION_BY_ID.glows.items.forEach(g => ref(GLOW_IN_AIR[g.id], `glow ${g.id}: no GLOW_IN_AIR`));
-  COLLECTION_BY_ID.units.items.forEach(u => ref(UNIT_FOUND[u.id], `unit ${u.id}: no UNIT_FOUND`));
   COLLECTIONS.forEach(c =>
     ref(
       SECTIONS[c.section] && (!c.ultra || RESEARCH_BY_ID[c.ultra]?.ultra),
@@ -573,9 +595,7 @@ function checkData() {
     ),
   );
   RESEARCH.filter(u => u.ultra).forEach(u => ref(u.card, `ultra ${u.id}: no card text`));
-  [...Object.keys(ATOM_FOUND), ...Object.keys(COMET_HIT)].forEach(sym =>
-    ref(ATOMS[sym], `atom code: ${sym} is not in atoms.yaml`),
-  );
+  Object.keys(ATOM_FOUND).forEach(sym => ref(ATOMS[sym], `atom code: ${sym} is not in atoms.yaml`));
   problems.forEach(p => console.error(`Data: ${p}`));
   // Outside stable, show them on screen too, so an edit to the YAML that breaks a link is seen at once. Tap to close.
   if (problems.length && CHANNEL !== 'stable') {
@@ -593,8 +613,9 @@ load();
 Scene.init();
 buildPanels();
 recalc();
-// A world closed between the lone star's tap and the end of its story splash is past the opening.
-if (state.banged && !state.opened && gameWon('twinkle') && state.storiesSeen.includes('stars')) state.opened = true;
+// A world closed right after the fifth star is past the opening.
+if (state.banged && !state.opened && gameWon('twinkle')) state.opened = true;
+if (state.banged && !has('starlight')) Scene.relight(state.games.twinkle || 0);
 grantSeenColors();
 grantFirstCell();
 updateColors(0);
@@ -602,9 +623,16 @@ updateScene(tempC()); // the scene works out the climate zones that habitats dep
 applyOffline();
 updateScene(tempC());
 updateDots();
-Scene.setSky(state.signs, state.planets);
+Scene.setSky(state.signs);
 setupMenu();
-if (MULTI_WORLD && !worldId) showMenu();
+// The title shows on the start menu, and on stable (one world, no menu) once per visit.
+let titled = false;
+try {
+  titled = !MULTI_WORLD && sessionStorage.getItem('phylarium-titled') === '1';
+  if (!MULTI_WORLD) sessionStorage.setItem('phylarium-titled', '1');
+} catch {}
+if (!worldId && !titled) showMenu();
+document.body.classList.remove('loading'); // the game is on screen: the HUD may show (hidden while the data loaded)
 // A milestone (?milestone=<n>, opened from /beta/<n>/): a new world starting from a save the pacing bot made at
 // that point (tools/milestones.mjs), so testers need not play all the way there.
 const milestone = MULTI_WORLD && !worldId && new URLSearchParams(location.search).get('milestone');
@@ -623,7 +651,32 @@ if (milestone && /^\d+$/.test(milestone))
       openWorld(id);
     })
     .catch(e => reportSaveProblem(`Could not open milestone ${milestone}: ${e.message}`));
-scheduleComet();
+// Trying a minigame (?game=<id>, the Try buttons of the admin page): a new world from the first milestone save in
+// which that game is ready to play, so the game can be tried on its own.
+const tryGame = MULTI_WORLD && !worldId && new URLSearchParams(location.search).get('game');
+if (tryGame && MINIGAMES[tryGame])
+  fetch('milestones/index.json')
+    .then(async index => {
+      if (!index.ok) throw new Error('no milestones');
+      const list = await index.json();
+      const saves = await Promise.all(
+        list.map(m => fetch(`milestones/${m.n}.json`).then(r => (r.ok ? r.json() : null))),
+      );
+      // First a world where the game is ready and not won; failing that, one where it is ready though won
+      // (its spots still come, as rewards).
+      for (const loose of [false, true])
+        for (const [k, m] of list.entries()) {
+          const data = saves[k];
+          if (!data || !gameReadyIn(data, tryGame, loose)) continue;
+          const id = newWorldId();
+          store.set(`${CHANNEL_SAVE_KEY}-w-${id}`, JSON.stringify({ ...data, lastTick: Date.now() }));
+          const name = `Try ${tryGame} (${m.name}${loose ? ', won already' : ''})`;
+          writeWorlds([...readWorlds(), { id, name, created: Date.now(), played: Date.now(), summary: '' }]);
+          return openWorld(id);
+        }
+      throw new Error(`no milestone has ${tryGame} ready`);
+    })
+    .catch(e => reportSaveProblem(`Could not try ${tryGame}: ${e.message}`));
 if (saveProblem) reportSaveProblem(saveProblem);
 // Ask the browser to keep this site's storage (the worlds) when the device runs low on space.
 navigator.storage?.persist?.().catch(() => {});
@@ -634,11 +687,6 @@ requestAnimationFrame(frame);
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 if ('serviceWorker' in navigator) {
   if (location.protocol === 'https:' && !isLocal) {
-    // A new version takes over at once; offer a reload instead of swapping the game under the player.
-    const hadWorker = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (hadWorker) $('#update').classList.remove('hidden');
-    });
     // Check for a new version every 30 minutes, and whenever the app comes back to the front: an installed
     // app on a phone can stay suspended for days without ever starting again.
     navigator.serviceWorker
