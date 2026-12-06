@@ -12,7 +12,7 @@ const MULTI_WORLD = CHANNEL !== 'stable';
 const WORLDS_KEY = `${CHANNEL_SAVE_KEY}-worlds`;
 const worldId = MULTI_WORLD ? new URLSearchParams(location.search).get('world') : null;
 const SAVE_KEY = worldId ? `${CHANNEL_SAVE_KEY}-w-${worldId}` : CHANNEL_SAVE_KEY;
-const SAVE_VERSION = 35; // bump with a new step in MIGRATIONS when old saves need fixing
+const SAVE_VERSION = 36; // bump with a new step in MIGRATIONS when old saves need fixing
 const OFFLINE_RATE = 0.5; // fraction of production earned while away
 const OFFLINE_CAP_S = 12 * 3600; // max offline time counted
 const KELVIN = 273.15;
@@ -200,14 +200,11 @@ const NEEDS = {
   },
   spin: { label: v => `${v}% spin`, now: () => state.spin * 100, show: v => `${v.toFixed(0)}%` },
   ignition: { label: v => `${v}% ignition`, now: () => state.ignition * 100, show: v => `${v.toFixed(0)}%` },
-  days: { label: v => `${v} days`, now: () => Math.floor(state.clock / 24), show: v => `${v}` },
   air: { label: v => `${v} bar air`, now: () => state.pressure, show: v => `${v.toFixed(2)} bar` },
   water: { label: v => `${v}% open water`, now: () => openOcean() * 100, show: v => `${v.toFixed(0)}%` },
   clouds: { label: v => `${v}% clouds`, now: () => state.clouds * 100, show: v => `${v.toFixed(0)}%` },
   rays: { label: v => `${v} sun rays on the sea`, now: () => state.games.shine || 0, show: v => `${v}` },
   strikes: { label: v => `${v} lightning strikes`, now: () => state.strikes, show: v => `${v}` },
-  rains: { label: v => `${v} rains`, now: () => state.rains || 0, show: v => `${v}` },
-  eruptions: { label: v => `${v} eruptions`, now: () => state.eruptions, show: v => `${v}` },
   spent: { label: v => `${v} volcanoes spent`, now: () => state.spent || 0, show: v => `${v}` },
   flowing: { label: v => `${v} rivers running`, now: () => Terrain.flowingCount(), show: v => `${v}` },
   pools: { label: v => `${v} tidal pools`, now: () => state.poolsMade || 0, show: v => `${v}` },
@@ -221,13 +218,10 @@ const NEEDS = {
     show: v => `${v}`,
   },
   desert: { label: v => `${v}% desert`, now: () => Terrain.biomes().desert * 100, show: v => `${v.toFixed(0)}%` },
-  plants: {
-    label: v => `${v} land plants`,
-    now: () => SPECIES.filter(sp => sp.green && evolved(sp.id)).length,
-    show: v => `${v}`,
-  },
   comets: { label: v => `${v} ${v === 1 ? 'comet' : 'comets'} caught`, now: () => state.comets, show: v => `${v}` },
   people: { label: (/** @type {number} */ v) => peopleText(v), now: () => state.people, show: fmt },
+  // The landmark a card builds stands on the planet (landmarks.js).
+  built: { label: id => `${RESEARCH_BY_ID[id].builds} built`, met: id => landmarkBuilt(id) },
   oxygen: { label: v => `${v}% oxygen`, now: () => state.o2, show: v => `${v.toFixed(2)}%` },
   planets: { label: v => `${v} planets found`, now: () => state.planets.length, show: v => `${v}` },
   colors: { label: v => `${v} colors found`, now: () => found('colors').length, show: v => `${v}` },
@@ -587,6 +581,8 @@ const freshState = () => ({
   sideEvolving: /** @type {{ id: string, done: number } | null} */ (null), // the side branch evolving now
   people: 0, // how many humans live on the planet (humans.js)
   village: /** @type {any} */ (null), // the village people build, and the raids on it (village.js)
+  landmarks: /** @type {{ id: string, u: number, v: number, done: number }[]} */ ([]), // what people have built (landmarks.js)
+  quietLandmarks: /** @type {boolean | undefined} */ (undefined), // an older world: its cards' landmarks stand at once
   o2: 0,
   clicks: 0,
   strikes: 0,

@@ -1,5 +1,8 @@
 // The village part of CORE.life: the village people build by themselves, and its own screen.
 import { VILLAGE_ART } from '../adapters/scene-art/art.js';
+import { allBuilt, buildOn, built, finished, pickSite, toBegin } from '../core/humans/landmarks.js';
+
+export const LANDMARKS = Object.freeze({ allBuilt, buildOn, built, finished, pickSite, toBegin });
 import {
   BUILDINGS,
   BUILDING_ORDER,

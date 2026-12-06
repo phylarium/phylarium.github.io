@@ -98,6 +98,13 @@ export const oneThingPerCard = saved => {
  */
 export const fixedPerks = () => ({ quietPerks: true });
 
+/**
+ * Version 35 to 36: people build landmarks, and cards wait for them. In a world from before, the landmarks of the
+ * cards already developed stand at once, with no splash.
+ * @returns {{ quietLandmarks: true }}
+ */
+export const landmarksStand = () => ({ quietLandmarks: true });
+
 export const STEPS = Object.freeze([
   rocksAndGemstones,
   primordialSoup,
@@ -105,4 +112,5 @@ export const STEPS = Object.freeze([
   oneThunderstorm,
   oneThingPerCard,
   fixedPerks,
+  landmarksStand,
 ]);

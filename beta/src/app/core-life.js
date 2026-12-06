@@ -1,10 +1,10 @@
 // The life part of CORE: who lives on a square of the close-up, and the tree of life (where each species sits,
-// and the tree drawn as HTML), how many people the planet feeds, and their village.
+// and the tree drawn as HTML), how many people the planet feeds, their village and their landmarks.
 import { treeCentre, treeHtml } from '../adapters/tree-view.js';
 import { animalAt, dweller } from '../core/life/habitat.js';
 import { treeLayout } from '../core/life/tree-layout.js';
 import { carrying, peopleStep, settlement, wildShares } from '../core/humans/people.js';
-import { VILLAGE } from './core-village.js';
+import { LANDMARKS, VILLAGE } from './core-village.js';
 
 export const LIFE = Object.freeze({
   dweller,
@@ -17,4 +17,5 @@ export const LIFE = Object.freeze({
   settlement,
   wildShares,
   village: VILLAGE,
+  landmarks: LANDMARKS,
 });

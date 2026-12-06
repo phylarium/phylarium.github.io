@@ -1,6 +1,6 @@
 'use strict';
 
-// The village in the game: from Huts on, people settle by themselves where the land is best, round a campfire, and
+// The village in the game: from Fire on, people settle by themselves where the land is best, round a campfire, and
 // build the village up themselves with the wood and food it gathers. The player watches: its own screen
 // (village-view.js) shows it, and they can walk round it in first person (incarnate-build.js). The rules are in src/core/humans/village.js
 // (CORE.life.village); this file gives them the world as it is, keeps the village in the save, and shows it on the
@@ -72,20 +72,29 @@ const villageSpots = most => {
     step = Math.max(1, Math.ceil(dry.length / most));
   return dry.filter((_, k) => k % step === 0).map(i => ({ u: i % Terrain.TEX_W, v: Math.floor(i / Terrain.TEX_W) }));
 };
-/** How good the land is to settle on: open land to farm, wood, and some water near, but not a shore of little land. @param {VillageLand} land */
-const villageWorth = land => land.open + 0.5 * land.forest + (land.water > 0 ? 0.3 : 0) - land.water;
+/**
+ * How good the land on row v of the map is to settle on: open land to farm, wood, and some water near, but not
+ * a shore of little land, and not near a pole.
+ * @param {VillageLand} land @param {number} v
+ */
+const villageWorth = (land, v) =>
+  land.open +
+  0.5 * land.forest +
+  (land.water > 0 ? 0.3 : 0) -
+  land.water -
+  3 * ((2 * (v + 0.5)) / Terrain.TEX_H - 1) ** 4;
 /** Where people settle: of a spread of dry spots the best land, or null on a planet with no dry land. */
 const villageSite = () =>
   villageSpots(60)
     .map(at => ({ ...at, land: villageLand(at.u, at.v) }))
     .reduce(
       (/** @type {{ u: number, v: number, land: VillageLand } | null} */ best, at) =>
-        !best || villageWorth(at.land) > villageWorth(best.land) ? at : best,
+        !best || villageWorth(at.land, at.v) > villageWorth(best.land, best.v) ? at : best,
       null,
     );
-/** From Huts on people settle by themselves, once: the new village, or null while they cannot. */
+/** From Fire on people settle by themselves, once, round a campfire: the new village, or null while they cannot. */
 const settleVillage = () => {
-  const at = has('huts') ? villageSite() : null;
+  const at = has('fire') ? villageSite() : null;
   return at ? VILLAGE.newVillage(at.u, at.v, at.land) : null;
 };
 /** People settle if they have not, and the village gathers and builds for dt seconds (humans.js). @param {number} dt */

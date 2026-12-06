@@ -22,11 +22,12 @@ const peopleCarried = () => CORE.life.carrying(peopleView());
 const peopleTick = dt => {
   ({ people: state.people } = { people: CORE.life.peopleStep(state.people, peopleCarried(), dt) });
   villageTick(dt);
+  landmarkTick(dt); // landmarks.js
 };
 /** Fields and towns for the map (Terrain features), and the village's own (village.js). */
 const settlement = () => ({
   ...CORE.life.settlement(state.people, /** @type {ReadonlySet<string>} */ (owned)),
-  village: villageCover(),
+  village: { ...landmarkCover(), ...villageCover() },
 });
 /** The species of people themselves: they live on their own fields and towns. */
 const PEOPLE_SPECIES = new Set(['erectus', 'sapiens']);

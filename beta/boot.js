@@ -61,6 +61,7 @@ const GAME_SCRIPTS = [
   'incarnate.js',
   'tile-zoom.js',
   'village-view.js',
+  'landmarks.js',
   'account.js',
   'main.js',
   'update.js',

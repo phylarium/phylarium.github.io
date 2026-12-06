@@ -2691,6 +2691,40 @@ details.chapter.unknown > summary::before {
 .climate-card {
   margin: 0 4px 14px;
 }
+/* Landmarks: what people have built, each a small picture on the planet over its spot (landmarks.js). One being
+   built is faint and blinks. They never take a tap meant for the planet. */
+.landmarks {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.landmark {
+  position: absolute;
+  left: -15px;
+  top: -15px;
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  background: rgba(10, 10, 24, 0.55);
+  border-radius: 50%;
+}
+.landmark .sprite,
+.landmark img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.landmark.building {
+  opacity: 0.45;
+  animation: landmark-building 1s steps(2) infinite;
+}
+@keyframes landmark-building {
+  50% {
+    opacity: 0.2;
+  }
+}
 /* The Perks page: a perk won, and what gave it. */
 .perk-row {
   display: flex;
