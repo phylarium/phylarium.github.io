@@ -9,6 +9,7 @@
 /** @typedef {import('./src/core/humans/skyline.js').Column} CityColumn */
 /** Where something is drawn: the pen and the point on the canvas its foot stands on. */
 /** @typedef {{ g: CanvasRenderingContext2D, x: number, y: number }} CityPen */
+/** A square of the close-up, as far as this file needs it. @typedef {{ i: number, u: number, v: number, water: boolean }} CitySquare */
 /** A box seen from the corner: half its width, its height, its colors. */
 /** @typedef {{ r: number, h: number, roof: string, wall: string, windows?: boolean }} CityBox */
 
@@ -117,7 +118,7 @@ const cityTrack = (pen, t, col) =>
   });
 /**
  * What runs between landmarks, on its square: a pole for a power line, else a track, on a bridge over water.
- * @param {CityPen} pen @param {{ u: number, v: number, water: boolean }} t @param {CityColumn} col
+ * @param {CityPen} pen @param {CitySquare} t @param {CityColumn} col
  */
 const cityLink = (pen, t, col) => {
   if (col.shape !== 'flat') return cityPole(pen, { ...col, r: 1, h: col.h * CITY_K });
@@ -127,7 +128,45 @@ const cityLink = (pen, t, col) => {
   return cityTrack(cityAt(pen, 0, -3), t, col);
 };
 
-/** What stands on one square. @param {CityPen} pen @param {{ u: number, v: number, water: boolean }} t @param {CityColumn} col */
+// Traffic: cars on the roads and trains on the rails, moving along the way from square to square a quarter of a
+// square each time the close-up is drawn. A car comes every CAR_GAP squares; a train is rarer and has wagons.
+const CAR_GAP = 6,
+  TRAIN_GAP = 34,
+  TRAIN_WAGONS = 4,
+  CAR_PAINTS = ['#d8473a', '#e8c63a', '#3a7bd8', '#f0f0f0', '#2f2f36'],
+  TRAIN_PAINTS = ['#2f2f36', '#8a4a3a', '#8a4a3a', '#6a6f78'];
+/**
+ * The vehicles on the square `along` the way at a frame: how far across it each is (0..1), and its color.
+ * @param {number} along @param {number} frame @param {string} link
+ * @returns {{ f: number, color: string }[]}
+ */
+const cityVehicles = (along, frame, link) => {
+  const train = link === 'railway',
+    gap = train ? TRAIN_GAP : CAR_GAP,
+    d = (((frame * 0.25 - along) % gap) + gap) % gap,
+    which = Math.abs(Math.floor((frame * 0.25 - along) / gap));
+  return upTo(train ? TRAIN_WAGONS : 1)
+    .map(w => ({ f: d - 0.5 * w, color: (train ? TRAIN_PAINTS[w] : CAR_PAINTS[which % CAR_PAINTS.length]) ?? '#888' }))
+    .filter(one => one.f >= 0 && one.f < 1);
+};
+/** The step (u, v) from a square to the one a step further `along` its link, if it is beside it. @param {CitySquare} t @param {CityColumn} col @param {number} step */
+const cityNext = (t, col, step) =>
+  cityWays(t, col.link ?? '').find(o => {
+    const there = skylineAt((t.v + o.dv) * Terrain.TEX_W + ((t.u + o.du + Terrain.TEX_W) % Terrain.TEX_W));
+    return there?.along === (col.along ?? 0) + step;
+  });
+/** The traffic on a square: each vehicle on the way in from the square before or out to the one after. @param {CityPen} pen @param {CitySquare} t @param {CityColumn} col @param {number} frame */
+const cityTraffic = (pen, t, col, frame) =>
+  cityVehicles(col.along ?? 0, frame, col.link ?? '').map(one => {
+    const o = cityNext(t, col, one.f < 0.5 ? -1 : 1) ?? { du: 0, dv: 0 },
+      far = Math.abs(2 * one.f - 1),
+      x = pen.x + Math.round((o.du - o.dv) * 5 * far),
+      y = pen.y + Math.round((o.du + o.dv) * 2.5 * far);
+    fillBox(pen.g, cityShade(one.color, 0.6), [x - 1, y, 3, 2]);
+    return fillBox(pen.g, one.color, [x - 1, y - 1, 3, 2]);
+  });
+
+/** What stands on one square. @param {CityPen} pen @param {CitySquare} t @param {CityColumn} col */
 const cityTile = (pen, t, col) =>
   col.link
     ? cityLink(pen, t, col)
@@ -135,7 +174,7 @@ const cityTile = (pen, t, col) =>
       ? (CITY_SHAPES[col.shape] ?? CITY_SHAPES['block'])?.(pen, { ...col, r: 6, h: col.h * CITY_K })
       : cityHouses(pen, col);
 
-/** @type {HTMLElement} */ (document.getElementById('tiles')).addEventListener('drawn', () => {
+/** @type {HTMLElement} */ (document.getElementById('tiles')).addEventListener('drawn', e => {
   const canvas = /** @type {HTMLCanvasElement | null} */ (document.querySelector('#tiles canvas')),
     tiles = Tiles.model()?.tiles ?? [];
   if (!canvas) return;
@@ -144,5 +183,12 @@ const cityTile = (pen, t, col) =>
     const col = skylineAt(t.i),
       [x = 0, y = 0] = Tiles.top(t);
     return col && cityTile({ g, x, y }, t, col);
+  });
+  // The traffic goes over every track, a bridge's deck three pixels up.
+  const frame = Math.floor(/** @type {CustomEvent<number>} */ (e).detail / 400);
+  tiles.map(t => {
+    const col = skylineAt(t.i),
+      [x = 0, y = 0] = Tiles.top(t);
+    return col?.link && col.shape === 'flat' && cityTraffic({ g, x, y: y - (t.water ? 3 : 0) }, t, col, frame);
   });
 });

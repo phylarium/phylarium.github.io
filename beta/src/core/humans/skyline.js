@@ -6,8 +6,9 @@ import { apart } from './landmarks.js';
 
 /** @typedef {import('./landmarks.js').Landmark} Landmark */
 /** A column on a texel: its height in pixels and how it is drawn; a landmark's own building names its `card`, and
- * what runs between landmarks its `link` (the card of the railway, the highway, the power lines). */
-/** @typedef {{ u: number, v: number, h: number, shape: string, roof: string, wall: string, windows?: boolean, card?: string, link?: string }} Column */
+ * what runs between landmarks its `link` (the card of the railway, the highway, the power lines) and how far
+ * `along` the ways it lies, in texels (traffic follows that). */
+/** @typedef {{ u: number, v: number, h: number, shape: string, roof: string, wall: string, windows?: boolean, card?: string, link?: string, along?: number }} Column */
 /** @typedef {{ shape: string, h: number, roof: string, wall: string, windows?: boolean }} Look */
 /** @typedef {{ shape: string, h: number, color: string, every: number, dv: number }} Link */
 /** @typedef {{ upTo: number, roof: string, wall: string, windows?: boolean }} House */
@@ -83,7 +84,8 @@ const linksOf = (list, looks, wrap) => {
   return Object.entries(looks.links).flatMap(([id, link]) =>
     along
       .slice(0, Math.round(along.length * (list.find(l => l.id === id)?.done ?? 0)))
-      .filter((_, k) => k % link.every === 0)
+      .map((at, k) => ({ ...at, k }))
+      .filter(at => at.k % link.every === 0)
       .map(at => ({
         u: at.u,
         v: at.v + link.dv,
@@ -92,6 +94,7 @@ const linksOf = (list, looks, wrap) => {
         roof: link.color,
         wall: link.color,
         link: id,
+        along: at.k,
       })),
   );
 };

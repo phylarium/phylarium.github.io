@@ -115,7 +115,7 @@ const skylineNow = () =>
 /** Hands the scene the skyline when it has changed: something was built on, or a few seconds passed (the land
  * under it may have changed). Called each tick (landmarks.js). */
 const skylineSync = (() => {
-  const last = { key: '', at: /** @type {Map<number, Column>} */ (new Map()) };
+  const last = { key: '', shown: '', at: /** @type {Map<number, Column>} */ (new Map()) };
   return (peek = false) => {
     if (peek) return last.at;
     const built = landmarksNow().map(l => `${l.id}:${l.u}:${l.v}:${Math.round(l.done * 30)}`),
@@ -123,7 +123,12 @@ const skylineSync = (() => {
     if (key === last.key) return last.at;
     // oxlint-disable-next-line fp/no-mutation -- the one memo of this function
     last.key = key;
-    const columns = skylineNow();
+    const columns = skylineNow(),
+      shown = columns.map(c => `${c.u},${c.v},${c.h},${c.roof}`).join(' ');
+    // The scene works out where every column is on the screen anew when told, so it is told only of a change.
+    if (shown === last.shown) return last.at;
+    // oxlint-disable-next-line fp/no-mutation -- the same memo: what the scene was last told
+    last.shown = shown;
     // oxlint-disable-next-line fp/no-mutation -- the same memo: the columns by texel, for the close-up
     last.at = new Map(columns.map(c => [c.v * Terrain.TEX_W + c.u, c]));
     Scene.setStructures(columns);
