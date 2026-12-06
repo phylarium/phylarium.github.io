@@ -1,0 +1,64 @@
+# Buildings: what people's landmarks and towns look like on the planet. Each is a column on its map tile, drawn
+# like the mountains are (skyline.js; the rules are src/core/humans/skyline.js). A landmark rises while it is built.
+#
+# grows: the cards whose landmark makes every settlement grow one step, in order.
+# size, tall: for each step (0 to the number of `grows` cards) the tiles the first settlement builds on, and the
+#   height of its tallest house in pixels. The other settlements are smaller.
+# houses: the look of a house by its height, the lowest first (`upTo` in pixels).
+# looks: a landmark by its card (research.yaml `builds`): shape, height in pixels, the colors of roof and wall.
+#   shape  block, taper (a tent, a pyramid), spire (a hall with a tower), stack (a works with a chimney),
+#          mast (a thin tower), dish, flat (on the ground)
+# links: what runs between the landmarks once the card's own landmark is being built: `every` nth tile along
+#   the way, `dv` tiles beside it.
+grows: [huts, villages, towns, cities, factories, skyscrapers, subway]
+size: [0, 2, 4, 7, 12, 18, 27, 38]
+tall: [0, 1, 2, 3, 4, 6, 12, 16]
+houses:
+  - { upTo: 2, roof: '#8a6a3c', wall: '#6b4f2c' }
+  - { upTo: 4, roof: '#b5523a', wall: '#d8c9a8' }
+  - { upTo: 7, roof: '#7d7f86', wall: '#a9a39a', windows: true }
+  - { upTo: 99, roof: '#a9c0d0', wall: '#56708a', windows: true }
+looks:
+  fire: { shape: taper, h: 2, roof: '#ff9a3c', wall: '#9a7a4e' }
+  huts: { shape: taper, h: 3, roof: '#b8964e', wall: '#8a6a3c' }
+  granary: { shape: block, h: 3, roof: '#b08a4a', wall: '#c9b48a' }
+  villages: { shape: block, h: 2, roof: '#a8803f', wall: '#7a5a34' }
+  towns: { shape: spire, h: 6, roof: '#b5523a', wall: '#d8c9a8' }
+  cities: { shape: block, h: 6, roof: '#8d8f96', wall: '#b3ada2', windows: true }
+  temples: { shape: block, h: 4, roof: '#c9bfa6', wall: '#e8e2d2' }
+  harbors: { shape: mast, h: 6, roof: '#ffd84a', wall: '#e6e0d0' }
+  schools: { shape: block, h: 3, roof: '#7a3f32', wall: '#b56a4a' }
+  pyramids: { shape: taper, h: 10, roof: '#f0dc9a', wall: '#d9c07a' }
+  palaces: { shape: spire, h: 7, roof: '#d4a93a', wall: '#e3d3b0' }
+  libraries: { shape: block, h: 4, roof: '#6d7f6a', wall: '#cfc6b0' }
+  bridges: { shape: block, h: 2, roof: '#a39e94', wall: '#7f7a70' }
+  monasteries: { shape: spire, h: 5, roof: '#7a4a34', wall: '#b9ad98' }
+  universities: { shape: spire, h: 7, roof: '#5a6a78', wall: '#b56a4a' }
+  cathedrals: { shape: spire, h: 11, roof: '#6f7780', wall: '#bdb6a8' }
+  coal: { shape: taper, h: 4, roof: '#55504c', wall: '#3a3634' }
+  blastfurnace: { shape: stack, h: 8, roof: '#ff7a2a', wall: '#6a4a3c' }
+  factories: { shape: stack, h: 9, roof: '#4a4644', wall: '#8a5a48' }
+  railway: { shape: block, h: 3, roof: '#4f5a66', wall: '#b89a78' }
+  museums: { shape: block, h: 4, roof: '#8fa39a', wall: '#d9d4c8' }
+  powerstation: { shape: stack, h: 10, roof: '#d8d8d8', wall: '#8d8d8d' }
+  skyscrapers: { shape: block, h: 20, roof: '#a9c0d0', wall: '#56708a', windows: true }
+  grid: { shape: mast, h: 7, roof: '#c8ccd0', wall: '#6e7478' }
+  suspension: { shape: mast, h: 9, roof: '#d8604a', wall: '#b5483a' }
+  highways: { shape: block, h: 1, roof: '#6a6a70', wall: '#4a4a50' }
+  nuclearpower: { shape: block, h: 8, roof: '#f2f2ee', wall: '#cfcfc8' }
+  subway: { shape: block, h: 3, roof: '#3f6ea8', wall: '#8a8f96' }
+  dams: { shape: block, h: 6, roof: '#c4c2b8', wall: '#a7a59c' }
+  airports: { shape: mast, h: 6, roof: '#4fb0ff', wall: '#c9cdd2' }
+  publicschools: { shape: block, h: 3, roof: '#7a3f32', wall: '#c7a26a' }
+  radiotelescope: { shape: dish, h: 7, roof: '#f0f0f0', wall: '#9aa0a6' }
+  cloud: { shape: block, h: 4, roof: '#6fd0ff', wall: '#2f3a48', windows: true }
+  solarcells: { shape: flat, h: 0, roof: '#27407a', wall: '#27407a' }
+  nationalparks: { shape: taper, h: 4, roof: '#3f8a4a', wall: '#2f6b3a' }
+  verticalfarms: { shape: block, h: 13, roof: '#9fe07a', wall: '#3f7a4a', windows: true }
+  spaceport: { shape: mast, h: 14, roof: '#ff5a3a', wall: '#e8e8ee' }
+  spaceflight: { shape: dish, h: 6, roof: '#f0f0f0', wall: '#7f8890' }
+  reusable: { shape: flat, h: 0, roof: '#55585e', wall: '#55585e' }
+links:
+  railway: { shape: flat, h: 0, color: '#3a3430', every: 1, dv: 0 }
+  highways: { shape: flat, h: 0, color: '#5c5c62', every: 1, dv: 1 }
+  grid: { shape: mast, h: 4, color: '#6e7478', every: 4, dv: -1 }

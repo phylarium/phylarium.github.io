@@ -2,8 +2,8 @@
 
 // Landmarks in the game: what people build on the planet once its card is developed (research.yaml `builds`): the
 // camp, a village, a town, a harbor, a factory, a spaceport. Each begins on good land away from the others, is
-// built over a minute, and then stands for good: a mark on the planet with the card's picture (faint while it is
-// being built) and a town on the map. The cards after it wait for it (the `built` need, game.js). The rules are
+// built over a minute, and then stands for good: a building on its tile that rises as it is built, with houses
+// round it (skyline.js). The cards after it wait for it (the `built` need, game.js). The rules are
 // src/core/humans/landmarks.js (CORE.life.landmarks). Loads after village-view.js.
 
 const LANDMARKS = /** @type {typeof import('./src/app/core-village.js').LANDMARKS} */ (CORE.life.landmarks);
@@ -54,6 +54,7 @@ const landmarkTick = dt => {
   state.quietLandmarks = undefined;
   done.map(landmarkSplash);
   if (done.length) renderCategory(true);
+  skylineSync(); // skyline.js
 };
 
 /** The towns the standing landmarks put on the map, by texel (humans.js). */
@@ -63,41 +64,3 @@ const landmarkCover = () =>
       .filter(l => l.done >= 1)
       .map(l => [l.v * Terrain.TEX_W + l.u, Terrain.COVER.TOWN]),
   );
-
-/** The marks on the planet: one per landmark away from the village, over its spot while that side faces the viewer. */
-const landmarkMarks = document.createElement('div');
-landmarkMarks.setAttribute('class', 'landmarks');
-document.body.append(landmarkMarks);
-
-/** A landmark's mark, made the first time it is shown. @param {Landmark} l */
-const landmarkMark = l => {
-  const old = landmarkMarks.querySelector(`[data-id="${l.id}"]`);
-  if (old) return /** @type {HTMLElement} */ (old);
-  landmarkMarks.insertAdjacentHTML(
-    'beforeend',
-    `<span class="landmark" data-id="${l.id}">${spriteImg(RESEARCH_BY_ID[l.id]?.['icon'])}</span>`,
-  );
-  return /** @type {HTMLElement} */ (landmarkMarks.lastElementChild);
-};
-
-/** Puts one mark where its landmark is now, or hides it. @param {Landmark} l @param {boolean} shown */
-const placeLandmark = (l, shown) => {
-  const village = theVillage(),
-    home = !!village && village.u === l.u && village.v === l.v,
-    at = shown && !home ? Scene.spotPoint(l) : null,
-    mark = landmarkMark(l);
-  mark.classList.toggle('hidden', !at);
-  mark.classList.toggle('building', l.done < 1);
-  if (at) mark.setAttribute('style', `transform: translate(${Math.round(at.x)}px, ${Math.round(at.y)}px)`);
-};
-
-/** The marks follow the planet, once a frame; none while a screen covers it. */
-const followLandmarks = () => {
-  const shown = !VillageView.isOpen() && !Tiles.isOpen() && !inCinema() && !bookOpen;
-  landmarksNow().map(l => placeLandmark(l, shown));
-  [...landmarkMarks.children]
-    .filter(m => !landmarksNow().some(l => l.id === m.getAttribute('data-id')))
-    .map(m => m.remove());
-  requestAnimationFrame(followLandmarks);
-};
-requestAnimationFrame(followLandmarks);

@@ -19,7 +19,7 @@ export const built = (list, id) => list.some(l => l.id === id && l.done >= 1);
 export const toBegin = (list, cards, known) => cards.filter(id => known.has(id) && !list.some(l => l.id === id));
 
 /** Texels between two spots on a map that wraps round at `wrap`. @param {{ u: number, v: number }} a @param {{ u: number, v: number }} b @param {number} wrap */
-const apart = (a, b, wrap) => {
+export const apart = (a, b, wrap) => {
   const du = Math.abs(a.u - b.u);
   return Math.hypot(Math.min(du, wrap - du), a.v - b.v);
 };

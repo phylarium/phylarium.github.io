@@ -1586,7 +1586,8 @@ const Scene = (() => {
   // Where each relief column lands on screen is worked out again only when the view moves (spin, tilt, zoom,
   // camera, canvas size) or the relief or ground changes; a still planet reuses the last list.
   let reliefMarks = /** @type {{ x: number, y: number, w: number, dy: number, col: object }[]} */ ([]),
-    reliefMarksKey = '';
+    reliefMarksKey = '',
+    structures = /** @type {{ u: number, v: number }[]} */ ([]);
   function addRelief() {
     buildRelief();
     eruptionAt.clear();
@@ -1595,7 +1596,7 @@ const Scene = (() => {
     if (key !== reliefMarksKey) {
       reliefMarksKey = key;
       reliefMarks = [];
-      for (const r of relief) {
+      for (const r of [...relief, ...structures]) {
         const at = project(r);
         if (!at) continue;
         const east = project({ u: r.u + 1, v: r.v }),
@@ -1622,6 +1623,7 @@ const Scene = (() => {
   // The top of a column: the crater, lava pouring down, a river running off the snow, snow or rock. Its side shows
   // lava too where the lava pours over it.
   function drawColumn(m, now) {
+    if (m.col.paint) return m.col.paint(ctx, m, planetZoom, daylight());
     const { tone, cap, volcano, crater, lava, i } = m.col,
       h = Math.round(m.col.h * planetZoom),
       top = m.y - h,
@@ -3402,9 +3404,7 @@ const Scene = (() => {
         );
     },
     // Whether snow on a mountain counts (the river minigame is ready): false, 1 for a cap, 2 for a cap and a river.
-    setMountainSnow(on) {
-      mountainSnow = on;
-    },
+    setMountainSnow: on => void (mountainSnow = on),
     // The volcano spots in use, for the save, and setting them back from it (before setVolcanoes grows them).
     volcanoSpots: () => volcanoes.map(v => v.spot),
     setVolcanoSpots(spots) {
@@ -3722,12 +3722,11 @@ const Scene = (() => {
         sunF = sunTarget();
       }
     },
-    setSunBackground(b) {
-      sunBg = b;
-    },
-    setSunShown(b) {
-      sunShown = b;
-    },
+    setSunBackground: b => void (sunBg = b),
+    setSunShown: b => void (sunShown = b),
+    // What people have built (skyline.js): columns on the map like the relief's, each with its own `paint`.
+    setStructures: (/** @type {{ u: number, v: number }[]} */ list) =>
+      void ((structures = list), (reliefMarksKey = '')),
     // Moon: shown or not, how awake (0..1), and whether it has moved to the background.
     setMoon(visible, wake, bg, phase = 0.5) {
       moon.phase = phase;
