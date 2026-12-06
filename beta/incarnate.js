@@ -2,8 +2,8 @@
 
 // Incarnate: the planet in first person (design docs: Incarnate). From the close-up the player steps down into the
 // square they look at and walks the land round it: its hills and coasts, its forests, the sky at the planet's hour,
-// and the plants and animals of the close-up's squares, found with a tap as there, and the village, built walking
-// round it (incarnate-build.js). A finger on the left of the
+// and the plants and animals of the close-up's squares, found with a tap as there, and the village the people
+// build (incarnate-build.js). A finger on the left of the
 // screen walks, one on the right (or the mouse) looks about; on a keyboard WASD or the arrows walk. As the player
 // walks on, the land round them is built again. The ground and the drawing are src/core/incarnate and
 // src/adapters/incarnate; incarnate-world.js reads the game for them. Loads after incarnate-world.js.
@@ -35,7 +35,6 @@ const Incarnate = (() => {
   // oxlint-disable-next-line fp/no-mutating-methods -- the DOM, built once at load
   Object.assign(enter, { className: 'tiles-incarnate', type: 'button', textContent: 'Incarnate' });
   box.append(canvas, stick, shut);
-  IncBuild.mount(box);
   document.body.append(box);
   /** @type {HTMLElement} */ (document.getElementById('tiles')).append(enter);
   const g = context2d(canvas);
@@ -101,7 +100,6 @@ const Incarnate = (() => {
     set({ me, last: now });
     if (Math.abs(u - live.centre.u) >= 2 || Math.abs(v - live.centre.v) >= 2) settleOn(u, v);
     if (now - live.seen > 1000) set({ dwellers: incDwellers(live.centre.u, live.centre.v), seen: now });
-    if (live.world) IncBuild.update(me, live.world.ground);
     draw(now);
     requestAnimationFrame(tick);
   };

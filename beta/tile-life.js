@@ -121,15 +121,14 @@ const tileHash = i => (Math.imul(i + 1, 2654435761) ^ Math.imul(state.seed | 0, 
 
 /** @typedef {{ tile: any, icon: string, tap: (x: number, y: number) => void, wet?: boolean, swims?: boolean, blows?: boolean, fresh?: boolean }} TileThing */
 /**
- * A plant or an animal found before: its splash again, with what it is. People who can settle where they stand
- * (village.js) are asked to.
- * @param {TileSpecies} s @param {{ u: number, v: number }} tile
+ * A plant or an animal found before: its splash again, with what it is.
+ * @param {TileSpecies} s
  */
-const knownSplash = (s, tile) => {
+const knownSplash = s => {
   const set = COLLECTION_BY_ID[s.flora ? 'flora' : 'fauna'],
     item = set.items.find(/** @param {{ id: string }} it */ it => it.id === s.id),
     picture = item ? itemPicture(item) : '';
-  queueSplash({ kicker: set.name, title: s.name, sub: s.desc ?? '', picture, ...settleChoice(s.id, tile) });
+  queueSplash({ kicker: set.name, title: s.name, sub: s.desc ?? '', picture });
 };
 /**
  * What stands on a tile: a find while its season lasts, or else who lives there.
@@ -167,7 +166,7 @@ const thingsOn = (tile, living, finds, world) => {
         COLLECTION_BY_ID[set].items.some(/** @param {{ id: string }} it */ it => it.id === s.id) &&
         !found(set).includes(s.id), // not found yet: it sparkles (tile-sparkle.js)
       tap: (x, y) => {
-        if (!collect(set, x, y, s.id)) knownSplash(s, tile);
+        if (!collect(set, x, y, s.id)) knownSplash(s);
       },
     },
   ];

@@ -1,8 +1,8 @@
-// The village: people settle round a campfire on one spot of the planet, and the player builds it up walking
-// round it in first person (incarnate.js): each building is put on the ground where they stand before it, and
-// paid for with wood and food that the village gathers from the land round it (forest gives wood, open land
-// food). Its own screen (village-view.js) shows what is built and what is in store. Pure: the village comes in as
-// plain data, a new village goes out.
+// The village: people settle round a campfire on one spot of the planet and build it up by themselves (grow):
+// each building goes up on the ground round the fire once its card is known and the village has the wood and
+// food for it, which it gathers from the land round it (forest gives wood, open land food). Its own screen
+// (village-view.js) shows what is built, and the player can walk round it in first person (incarnate.js). Pure:
+// the village comes in as plain data, a new village goes out.
 
 /** @typedef {'firepit' | 'huts' | 'fields' | 'woodcutter' | 'spearmaker' | 'palisade'} Building */
 /** @typedef {{ wood: number, food: number }} Cost */
@@ -160,4 +160,35 @@ export const gather = (village, days) => {
     store = storeOf(village),
     up = (/** @type {number} */ has, /** @type {number} */ per) => Math.max(has, Math.min(store, has + per * days));
   return { ...village, wood: up(village.wood, rate.wood), food: up(village.food, rate.food) };
+};
+
+/** Spots round the fire, rings going outwards, for a building whose own spots (SPOTS) are taken. */
+const RINGS = Object.freeze(
+  [10, 16, 22, 28, 34].flatMap(r =>
+    Array.from({ length: 12 }, (_, k) => [
+      Math.round(r * Math.cos((k * Math.PI) / 6 + r)),
+      Math.round(r * Math.sin((k * Math.PI) / 6 + r)),
+    ]),
+  ),
+);
+/**
+ * Where the people would put a building: the first of its own spots that is free, else of the rings', or null.
+ * @param {Village} village @param {Building} b
+ * @returns {{ x: number, y: number } | null}
+ */
+export const spotFor = (village, b) => {
+  const own = /** @type {Readonly<Record<string, readonly number[][]>>} */ (SPOTS)[b] ?? [],
+    at = [...own, ...RINGS].find(([x = 0, y = 0]) => canPlace(village, b, x, y));
+  return at ? { x: at[0] ?? 0, y: at[1] ?? 0 } : null;
+};
+/**
+ * The village after its people build what they can: one building, the first in order that they know, can pay
+ * for and have room for. The same village when there is none.
+ * @param {Village} village @param {ReadonlySet<string>} known
+ * @returns {Village}
+ */
+export const grow = (village, known) => {
+  const b = BUILDING_ORDER.find(one => canBuild(village, one, known) && (!needsSpot(one) || spotFor(village, one))),
+    at = b && needsSpot(b) ? spotFor(village, b) : null;
+  return b ? build(village, b, at?.x ?? 0, at?.y ?? 0) : village;
 };

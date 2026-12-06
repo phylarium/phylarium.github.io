@@ -1,10 +1,9 @@
 'use strict';
 
 // The village's own screen (village.js has the game's side): a picture of the village on its ground, with what is
-// built standing in it, the wood and food in store, and a card per building with its levels and next cost. The
-// player builds walking round the village in first person (incarnate-build.js), and steps in from here. The
-// village shows on the planet as a mark to tap. It is founded from the close-up or in first person: a band of
-// people there, tapped, can settle. Loads after tile-zoom.js.
+// built standing in it, and a card per building with its levels. The people build it themselves (village.js);
+// the player can step in from here and walk round it in first person (incarnate-build.js). The village shows on
+// the planet as a mark to tap. Loads after tile-zoom.js.
 
 const VILLAGE_ICONS = /** @type {const} */ ({
   huts: 'hut',
@@ -26,27 +25,15 @@ const VILLAGE_ART = VILLAGE.villageArt;
 
 /** A sprite as an image. @param {string} id */
 const villageImg = id => `<img class="sprite" src="${Sprites.icon(id)}" alt="">`;
-/** Wood and food, with their pictures. @param {{ wood: number, food: number }} c */
-const villageCost = c => `${villageImg('wood')}${Math.floor(c.wood)} ${villageImg('farming')}${Math.floor(c.food)}`;
-/**
- * A card per building the village knows the card of: its picture, its levels and what the next costs. As buttons
- * (`pick`), those that can be built now are lit (the first-person build bar, incarnate-build.js); on the village's
- * own screen they only show.
- * @param {Village} village @param {boolean} pick
- */
-const villageButtons = (village, pick) =>
+/** A card per building the village knows the card of: its picture and its levels. @param {Village} village */
+const villageButtons = village =>
   VILLAGE.BUILDING_ORDER.filter(b => has(VILLAGE.BUILDINGS[b].card))
     .map(b => {
       const level = VILLAGE.levelOf(village, b),
-        top = VILLAGE.BUILDINGS[b].costs.length,
-        cost = VILLAGE.nextCost(village, b),
-        tag = pick ? 'button' : 'div',
-        off = pick && !VILLAGE.canBuild(village, b, owned) ? ' disabled' : '';
+        top = VILLAGE.BUILDINGS[b].costs.length;
       return (
-        `<${tag} class="village-build" data-build="${b}" aria-label="${VILLAGE_NAMES[b]}"${off}>` +
-        villageImg(VILLAGE_ICONS[b]) +
-        `<span class="village-pips">${'●'.repeat(level)}${'○'.repeat(top - level)}</span>` +
-        `<span class="village-cost">${cost ? villageCost(cost) : ''}</span></${tag}>`
+        `<div class="village-build" data-build="${b}" aria-label="${VILLAGE_NAMES[b]}">${villageImg(VILLAGE_ICONS[b])}` +
+        `<span class="village-pips">${'●'.repeat(level)}${'○'.repeat(top - level)}</span></div>`
       );
     })
     .join('');
@@ -60,7 +47,7 @@ const VillageView = (() => {
   Object.assign(mark, { className: 'village-mark hidden', type: 'button', ariaLabel: 'The village' });
   // oxlint-disable-next-line fp/no-mutation -- the DOM, built once at load
   box.innerHTML =
-    '<div class="village-head"><span class="village-stock"></span>' +
+    '<div class="village-head">' +
     '<button class="book-close village-close" aria-label="Close the village">✕</button></div>' +
     '<div class="village-pic"></div><div class="village-wild"></div><div class="village-builds"></div>';
   // oxlint-disable-next-line fp/no-mutation -- the DOM, built once at load
@@ -131,9 +118,8 @@ const VillageView = (() => {
   const fill = () => {
     const village = theVillage();
     if (!village) return;
-    put('.village-stock', `${villageCost(village)} / ${VILLAGE.storeOf(village)}`);
     put('.village-wild', '<button class="village-walk" data-walk="1">Incarnate</button>');
-    put('.village-builds', villageButtons(village, false));
+    put('.village-builds', villageButtons(village));
     const key = `${JSON.stringify(village.levels)}|${Hues.key()}`,
       afresh = !drawn.key.endsWith(`|${Hues.key()}`);
     if (drawn.key === key) return;
@@ -187,30 +173,3 @@ const VillageView = (() => {
 
 /** A tap on the planet's ground opens the village if it is there, else a close-up of the spot. @param {number} u @param {number} v */
 const openSpot = (u, v) => (villageAt(u, v) ? VillageView.open() : Tiles.open(u, v));
-/**
- * People found settle where they stand: found in the close-up, their village opens; found walking in first person
- * (incarnate.js), their fire is lit there and the player stays to build round it.
- * @param {number} u @param {number} v
- */
-const settleHere = (u, v) => {
-  if (!foundVillage(u, v)) return;
-  buzz([10, 20, 10]);
-  if (Incarnate.isOpen()) return;
-  Tiles.close();
-  VillageView.open();
-};
-/**
- * What a splash of a species found in the close-up adds (tile-life.js): for people who can settle where they
- * stand, the choice to.
- * @param {string} id @param {{ u: number, v: number }} tile
- */
-const settleChoice = (id, tile) =>
-  PEOPLE_SPECIES.has(id) && canFoundVillage(tile.u, tile.v)
-    ? {
-        choices: [
-          { id: 'settle', name: 'Create settlement' },
-          { id: '', name: 'Close' },
-        ],
-        pick: (/** @type {string} */ c) => c && settleHere(tile.u, tile.v),
-      }
-    : {};

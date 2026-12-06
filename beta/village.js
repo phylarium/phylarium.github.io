@@ -1,8 +1,8 @@
 'use strict';
 
-// The village in the game: from Huts on, a band of people found in the close-up can settle where they stand, round a
-// campfire. The player builds it up walking round it in first person (incarnate-build.js), with the wood and food
-// it gathers; its own screen (village-view.js) shows it. The rules are in src/core/humans/village.js
+// The village in the game: from Huts on, people settle by themselves where the land is best, round a campfire, and
+// build the village up themselves with the wood and food it gathers. The player watches: its own screen
+// (village-view.js) shows it, and they can walk round it in first person (incarnate-build.js). The rules are in src/core/humans/village.js
 // (CORE.life.village); this file gives them the world as it is, keeps the village in the save, and shows it on the
 // planet as a town with its fields. Loads after humans.js.
 
@@ -66,35 +66,33 @@ const villageHuts = () => {
   const village = theVillage();
   return village ? VILLAGE.levelOf(village, 'huts') : 0;
 };
-/** Whether a village can be founded on texel (u, v): Huts known, none yet, and dry land there. @param {number} u @param {number} v */
-const canFoundVillage = (u, v) =>
-  has('huts') && !theVillage() && VILLAGE_DRY.has(Terrain.cover[villageTexel(u, v, 0, 0)] ?? VILLAGE_COVER.DEEP);
-/** People settle on texel (u, v), if they can. @param {number} u @param {number} v */
-function foundVillage(u, v) {
-  if (!canFoundVillage(u, v)) return false;
-  const tu = ((u % Terrain.TEX_W) + Terrain.TEX_W) % Terrain.TEX_W;
-  // oxlint-disable-next-line fp/no-mutation -- the saved state, its one writer
-  state.village = VILLAGE.newVillage(tu, v, villageLand(tu, v));
-  return true;
-}
-/**
- * Builds a building at (x, y) cells from the fire (anywhere, for the palisade), if it can be: built walking round
- * the village in first person (incarnate-build.js).
- * @param {VillageBuilding} b @param {number} x @param {number} y
- */
-function villageBuild(b, x, y) {
-  const village = theVillage();
-  if (!village || !VILLAGE.canBuild(village, b, owned)) return false;
-  if (VILLAGE.needsSpot(b) && !VILLAGE.canPlace(village, b, x, y)) return false;
-  // oxlint-disable-next-line fp/no-mutation -- the saved state, its one writer
-  state.village = VILLAGE.build(village, b, x, y);
-  return true;
-}
-/** The village gathers wood and food for dt seconds (humans.js). @param {number} dt */
+/** Every nth of the dry texels, at most `most` of them, as (u, v). @param {number} most */
+const villageSpots = most => {
+  const dry = [...Terrain.cover.keys()].filter(i => VILLAGE_DRY.has(Terrain.cover[i] ?? VILLAGE_COVER.DEEP)),
+    step = Math.max(1, Math.ceil(dry.length / most));
+  return dry.filter((_, k) => k % step === 0).map(i => ({ u: i % Terrain.TEX_W, v: Math.floor(i / Terrain.TEX_W) }));
+};
+/** How good the land is to settle on: open land to farm, wood, and some water near, but not a shore of little land. @param {VillageLand} land */
+const villageWorth = land => land.open + 0.5 * land.forest + (land.water > 0 ? 0.3 : 0) - land.water;
+/** Where people settle: of a spread of dry spots the best land, or null on a planet with no dry land. */
+const villageSite = () =>
+  villageSpots(60)
+    .map(at => ({ ...at, land: villageLand(at.u, at.v) }))
+    .reduce(
+      (/** @type {{ u: number, v: number, land: VillageLand } | null} */ best, at) =>
+        !best || villageWorth(at.land) > villageWorth(best.land) ? at : best,
+      null,
+    );
+/** From Huts on people settle by themselves, once: the new village, or null while they cannot. */
+const settleVillage = () => {
+  const at = has('huts') ? villageSite() : null;
+  return at ? VILLAGE.newVillage(at.u, at.v, at.land) : null;
+};
+/** People settle if they have not, and the village gathers and builds for dt seconds (humans.js). @param {number} dt */
 function villageTick(dt) {
-  const village = theVillage();
+  const village = theVillage() ?? settleVillage();
   // oxlint-disable-next-line fp/no-mutation -- the saved state, its one writer
-  if (village) state.village = VILLAGE.gather(village, dt / DAY_S);
+  if (village) state.village = VILLAGE.grow(VILLAGE.gather(village, dt / DAY_S), owned);
 }
 
 /** The covers the village puts on the planet, by texel: a town, more of it with more huts, and its fields. */

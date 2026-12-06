@@ -1,4 +1,4 @@
-// The village part of CORE.life: the village people build walking round it in first person, and its own screen.
+// The village part of CORE.life: the village people build by themselves, and its own screen.
 import { VILLAGE_ART } from '../adapters/scene-art/art.js';
 import {
   BUILDINGS,
@@ -11,6 +11,7 @@ import {
   canPlace,
   fromSave,
   gather,
+  grow,
   levelOf,
   needsSpot,
   newVillage,
@@ -30,6 +31,7 @@ export const VILLAGE = Object.freeze({
   canPlace,
   fromSave,
   gather,
+  grow,
   levelOf,
   needsSpot,
   newVillage,

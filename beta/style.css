@@ -2169,47 +2169,6 @@ body:has(#book:not(.hidden)) .research-bar {
   background: rgba(255, 255, 255, 0.45);
   transform: translate(clamp(-40px, var(--kx, 0px), 40px), clamp(-40px, var(--ky, 0px), 40px));
 }
-/* Building the village in first person (incarnate-build.js): what is in store, the bar of buildings, and the
-   button that opens it or puts a building down. */
-.incarnate-stock {
-  position: absolute;
-  top: max(12px, env(safe-area-inset-top));
-  left: 12px;
-  color: #f0f0f0;
-  font-family: var(--pixel-font);
-  font-size: 0.8em;
-  text-shadow:
-    0 1px 0 #000,
-    0 0 4px #000;
-}
-.incarnate-builds {
-  position: absolute;
-  left: 50%;
-  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
-  width: min(100% - 32px, 480px);
-  transform: translateX(-50%);
-  color: #f0f0f0;
-  font-family: var(--pixel-font);
-}
-.incarnate-act,
-.incarnate-back {
-  position: absolute;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  left: 50%;
-  font-family: var(--pixel-font);
-}
-.incarnate-act {
-  transform: translateX(-50%);
-}
-.incarnate-back {
-  transform: translateX(calc(-50% + 90px));
-}
-.incarnate-stock.hidden,
-.incarnate-builds.hidden,
-.incarnate-do.hidden {
-  display: none;
-}
-
 /* A story opens: its name big in the middle of the screen. Tap to close. */
 .splash {
   position: fixed;
@@ -3511,18 +3470,14 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
 .village-head .book-close {
   position: static;
 }
-.village-stock,
-.village-wild,
-.incarnate-stock {
+.village-wild {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
 }
 .village .sprite,
-.village-mark .sprite,
-.incarnate-build .sprite,
-.incarnate-stock .sprite {
+.village-mark .sprite {
   width: 24px;
   height: 24px;
   image-rendering: pixelated;
@@ -3562,8 +3517,7 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
   justify-content: flex-end;
   min-height: 44px;
 }
-.village-walk,
-.incarnate-do {
+.village-walk {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -3575,12 +3529,8 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
   font: inherit;
   font-size: 0.8em;
 }
-.incarnate-do:disabled {
-  opacity: 0.45;
-}
-/* Small cards in three columns, so the village shows: the building's picture, its levels and the next cost. */
-.village-builds,
-.incarnate-builds {
+/* Small cards in three columns, so the village shows: the building's picture and its levels. */
+.village-builds {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
@@ -3605,19 +3555,9 @@ body:has(#book[data-mode='settings']:not(.hidden)) .book-btn {
   width: 28px;
   height: 28px;
 }
-.village-build:disabled {
-  opacity: 0.55;
-}
-button.village-build:not(:disabled) {
-  border-color: #ffd23f;
-}
 .village-pips {
   color: #ffd23f;
   font-size: 0.65em;
-}
-.village-cost {
-  font-size: 0.6em;
-  white-space: nowrap;
 }
 .village-mark {
   position: fixed;
