@@ -5,8 +5,9 @@
 import { apart } from './landmarks.js';
 
 /** @typedef {import('./landmarks.js').Landmark} Landmark */
-/** A column on a texel: its height in pixels and how it is drawn. */
-/** @typedef {{ u: number, v: number, h: number, shape: string, roof: string, wall: string, windows?: boolean }} Column */
+/** A column on a texel: its height in pixels and how it is drawn; a landmark's own building names its `card`, and
+ * what runs between landmarks its `link` (the card of the railway, the highway, the power lines). */
+/** @typedef {{ u: number, v: number, h: number, shape: string, roof: string, wall: string, windows?: boolean, card?: string, link?: string }} Column */
 /** @typedef {{ shape: string, h: number, roof: string, wall: string, windows?: boolean }} Look */
 /** @typedef {{ shape: string, h: number, color: string, every: number, dv: number }} Link */
 /** @typedef {{ upTo: number, roof: string, wall: string, windows?: boolean }} House */
@@ -83,14 +84,22 @@ const linksOf = (list, looks, wrap) => {
     along
       .slice(0, Math.round(along.length * (list.find(l => l.id === id)?.done ?? 0)))
       .filter((_, k) => k % link.every === 0)
-      .map(at => ({ u: at.u, v: at.v + link.dv, h: link.h, shape: link.shape, roof: link.color, wall: link.color })),
+      .map(at => ({
+        u: at.u,
+        v: at.v + link.dv,
+        h: link.h,
+        shape: link.shape,
+        roof: link.color,
+        wall: link.color,
+        link: id,
+      })),
   );
 };
 
 /** A landmark's own building, as high as it is built so far. @param {Landmark} l @param {Looks} looks @returns {Column[]} */
 const buildingOf = (l, looks) => {
   const look = looks.looks[l.id];
-  return look ? [{ ...look, u: l.u, v: l.v, h: Math.ceil(look.h * Math.min(1, l.done)) }] : [];
+  return look ? [{ ...look, u: l.u, v: l.v, h: Math.ceil(look.h * Math.min(1, l.done)), card: l.id }] : [];
 };
 
 /**

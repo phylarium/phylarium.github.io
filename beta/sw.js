@@ -112,6 +112,7 @@ const ASSETS = [
   `tile-blocks.js${V}`,
   `tile-paint.js${V}`,
   `tiles.js${V}`,
+  `tile-city.js${V}`,
   `tile-life.js${V}`,
   `tile-info.js${V}`,
   `tile-sparkle.js${V}`,

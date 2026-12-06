@@ -31,10 +31,13 @@ const climateOf = (temp, zones) => {
 const tileInfo = tile => {
   const temp = Terrain.homes.temps[tile.i] ?? 0;
   return [
+    RESEARCH_BY_ID[skylineAt(tile.i)?.card ?? '']?.['builds'], // what people built there (skyline.js)
     BIOME_NAMES.get(tile.cover) ?? 'Land',
     climateOf(temp, Terrain.homes.zones[tile.i] ?? 0),
     `${Math.round(temp)}°C`,
-  ].join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 };
 
 const tileInfoLine = (() => {

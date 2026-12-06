@@ -54,6 +54,7 @@ const GAME_SCRIPTS = [
   'tile-blocks.js',
   'tile-paint.js',
   'tiles.js',
+  'tile-city.js',
   'tile-life.js',
   'tile-info.js',
   'tile-sparkle.js',

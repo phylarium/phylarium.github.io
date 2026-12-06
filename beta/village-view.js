@@ -171,5 +171,5 @@ const VillageView = (() => {
   return { open, close, isOpen };
 })();
 
-/** A tap on the planet's ground opens the village if it is there, else a close-up of the spot. @param {number} u @param {number} v */
-const openSpot = (u, v) => (villageAt(u, v) ? VillageView.open() : Tiles.open(u, v));
+/** A tap on the planet's ground opens a close-up of the spot, with what people have built there (tile-city.js). @param {number} u @param {number} v */
+const openSpot = (u, v) => Tiles.open(u, v);

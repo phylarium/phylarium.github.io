@@ -100,22 +100,35 @@ const paintColumn = (ctx, m, zoom, light) =>
     lit: light < 0.35,
   });
 
-/** The columns that stand now: those on dry land, each with its painter. */
+/** The water on land that rails, roads and power lines cross on a bridge. */
+const SKYLINE_BRIDGED = new Set([Terrain.COVER.RIVER, Terrain.COVER.LAKE, Terrain.COVER.FLOOD]);
+/** The columns that stand now: those on dry land, and what runs between landmarks over a river or a lake too,
+ * each with its painter. */
 const skylineNow = () =>
   SKYLINE.skyline(landmarksNow(), SKYLINE_LOOKS, Terrain.TEX_W)
-    .filter(c => VILLAGE_DRY.has(Terrain.cover[c.v * Terrain.TEX_W + c.u] ?? -1))
+    .filter(c => {
+      const cover = Terrain.cover[c.v * Terrain.TEX_W + c.u] ?? -1;
+      return VILLAGE_DRY.has(cover) || (!!c.link && SKYLINE_BRIDGED.has(cover));
+    })
     .map(c => ({ ...c, paint: paintColumn }));
 
 /** Hands the scene the skyline when it has changed: something was built on, or a few seconds passed (the land
  * under it may have changed). Called each tick (landmarks.js). */
 const skylineSync = (() => {
-  const last = { key: '' };
-  return () => {
+  const last = { key: '', at: /** @type {Map<number, Column>} */ (new Map()) };
+  return (peek = false) => {
+    if (peek) return last.at;
     const built = landmarksNow().map(l => `${l.id}:${l.u}:${l.v}:${Math.round(l.done * 30)}`),
       key = `${Math.floor(state.time / 4)}|${built.join()}`;
-    if (key === last.key) return;
+    if (key === last.key) return last.at;
     // oxlint-disable-next-line fp/no-mutation -- the one memo of this function
     last.key = key;
-    Scene.setStructures(skylineNow());
+    const columns = skylineNow();
+    // oxlint-disable-next-line fp/no-mutation -- the same memo: the columns by texel, for the close-up
+    last.at = new Map(columns.map(c => [c.v * Terrain.TEX_W + c.u, c]));
+    Scene.setStructures(columns);
+    return last.at;
   };
 })();
+/** The column that stands on a texel of the map, if any (the close-up, tile-city.js). @param {number} i */
+const skylineAt = i => skylineSync(true).get(i);
