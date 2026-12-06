@@ -12,7 +12,7 @@ const MULTI_WORLD = CHANNEL !== 'stable';
 const WORLDS_KEY = `${CHANNEL_SAVE_KEY}-worlds`;
 const worldId = MULTI_WORLD ? new URLSearchParams(location.search).get('world') : null;
 const SAVE_KEY = worldId ? `${CHANNEL_SAVE_KEY}-w-${worldId}` : CHANNEL_SAVE_KEY;
-const SAVE_VERSION = 34; // bump with a new step in MIGRATIONS when old saves need fixing
+const SAVE_VERSION = 35; // bump with a new step in MIGRATIONS when old saves need fixing
 const OFFLINE_RATE = 0.5; // fraction of production earned while away
 const OFFLINE_CAP_S = 12 * 3600; // max offline time counted
 const KELVIN = 273.15;
@@ -115,6 +115,7 @@ const SECTION_UNLOCKED = {
   // The computer's screens (CLIMATE): each once it has a series to show.
   climate: () => has('starlight'),
   weather: () => has('clouds'),
+  perks: () => perksWon().length > 0,
   ground: () => has('magnet'),
   seas: () => seen('thaw'),
   skies: () => has('thawN2') || has('thawCH4') || has('thawCO2') || has('clouds'),
@@ -417,15 +418,16 @@ const DISASTER_GAP_S = 60; // at least this long between two natural disasters s
 const BLIZZARD_KILL = 0.004; // share of each land species lost per second of a blizzard
 const ICE_AGE_COOLING = 10; // °C off the climate's target while an ice age lasts
 const RED_TIDE_KILL = 0.015; // share of each sea species (except the algae and microbes that bloom) lost per second
-// The god's dials (research with `control: <computer section>`): once such a card is known, the computer's screen
+// The god's dials (a card or a perk with `control: <computer section>`): once it is known or won, the computer's screen
 // of that section shows a dial with four settings. Each dial scales a process of its own (the weather dial: how
 // fast the sun steams clouds up, cloudTick) and the disasters that process feeds. Before the card is known, and
 // in a world without it, the process runs at medium.
 const CONTROL_LEVELS = ['none', 'low', 'medium', 'high'];
 const CONTROL_MULT = [0, 0.5, 1, 4];
 const CONTROL_MEDIUM = 2;
-const CONTROLS = RESEARCH.filter(u => u.control);
-const controlLevel = id => (has(id) && state.controls[id] !== undefined ? state.controls[id] : CONTROL_MEDIUM);
+const CONTROLS = [...RESEARCH, ...DATA.perks.kinds].filter(u => u.control);
+const controlKnown = id => has(id) || perkCount(id) > 0;
+const controlLevel = id => (controlKnown(id) && state.controls[id] !== undefined ? state.controls[id] : CONTROL_MEDIUM);
 const controlMult = id => (id ? CONTROL_MULT[controlLevel(id)] : 1);
 // The sky holds more clouds with the weather dial on high.
 const cloudCap = () => (controlLevel('weather') === 3 ? Math.round(CLOUD_CAP * 1.5) : CLOUD_CAP);
@@ -604,9 +606,8 @@ const freshState = () => ({
   tonight: /** @type {{ night: number, sign: string | null, planet?: string | null } | null} */ (null), // { night, sign }: the star sign in the sky tonight
   disasters: {}, // how many times each natural disaster has happened
   /** @type {string[]} */
-  perks: [], // the boosts picked for completed collections (PERKS), one id per pick
-  /** @type {string[]} */
-  perksDue: [], // completed collections whose boost is still to be picked
+  perksSeen: /** @type {string[]} */ ([]), // the perks a splash has named (data/perks.yaml), by what gave them
+  quietPerks: /** @type {boolean | undefined} */ (undefined), // an older world: name none of the perks it has
   drought: 0, // seconds left of a drought
   solarStorm: 0, // seconds left of a solar storm
   supernova: 0, // seconds left of a supernova's blaze
@@ -1258,24 +1259,9 @@ const mult = key => withField(key).reduce((m, u) => m * field(u, key), 1);
 const total = key => withField(key).reduce((n, u) => n + field(u, key), 0);
 // The highest value among researched nodes, or `base`.
 const best = (key, base = 0) => withField(key).reduce((v, u) => Math.max(v, field(u, key)), base);
-// Perks: a completed collection lets the player pick one lasting boost (see collectionComplete in play.js). Each
-// can be picked more than once; its effect stacks. `when` says whether it means anything yet.
-const PERKS = {
-  research: { name: 'Quicker development', when: () => true },
-  evolve: { name: 'Quicker evolution', when: () => seen('life') },
-  clouds: { name: 'More clouds', when: () => has('clouds') },
-  calm: { name: 'Fewer disasters', when: () => Object.keys(state.disasters).length > 0 },
-  soup: { name: 'Richer soup', when: () => seen('storms') && !seen('life') },
-  land: { name: 'Wetter land', when: () => has('rain') },
-  warm: { name: 'Warmer planet', when: () => seen('thaw') },
-  cool: { name: 'Cooler planet', when: () => seen('thaw') },
-};
-const perkCount = id => (state.perks || []).filter(p => p === id).length;
-const perkMult = (id, f) => f ** perkCount(id);
-const PERK_DEGREES = 1; // how much a Warmer or Cooler planet perk moves the target temperature
 // What one bolt into a tidal pool adds to the soup: volcanic ash feeds it, each eruption so far makes a strike count
 // for more, and research doubles it (boltMult). About 12 bolts fill the soup with Tidal Pools known.
-const soupMult = () => 4 * (1 + Math.log10(1 + (state.eruptions || 0))) * mult('boltMult') * perkMult('soup', 1.5);
+const soupMult = () => 4 * (1 + Math.log10(1 + (state.eruptions || 0))) * mult('boltMult');
 
 // A component is complete when all its research is done; the sun and moon then move to the background.
 const componentDone = tab => RESEARCH.filter(u => u.tab === tab).every(u => has(u.id));
@@ -1290,8 +1276,9 @@ const chainOpen = u =>
 // ... and once its chapter is reached (cardReached).
 const researchVisible = u => chainOpen(u) && cardReached(u);
 
-// Research slots: one to start with, and one more for every ultra gained.
-const researchSlots = () => 1 + RESEARCH.filter(u => u.ultra && has(u.id)).length;
+// Development slots: one to start with, one more for each slot perk (data/perks.yaml), five at most.
+const SLOTS_MAX = 5;
+const researchSlots = () => Math.min(SLOTS_MAX, 1 + perkCount('slot'));
 const researchingNow = id => state.researching.find(r => r.id === id);
 const canResearch = u =>
   !u.auto &&
@@ -1365,8 +1352,7 @@ function climate() {
   const greenhouse = gasK * (0.3 + 0.7 * (state.pressure + Ocean.thickAir(state.co2))) * (1 + 0.45 * (1 - ice));
   // An ice age: the tilt wobbles and the summers grow cool.
   const iceAgeK = state.iceAge > 0 ? ICE_AGE_COOLING : 0;
-  const perks = PERK_DEGREES * (perkCount('warm') - perkCount('cool'));
-  return { target: bare + greenhouse - iceAgeK + perks, albedo, dust, greenhouse, sunK: bare };
+  return { target: bare + greenhouse - iceAgeK, albedo, dust, greenhouse, sunK: bare };
 }
 
 function recalc() {
@@ -1374,7 +1360,7 @@ function recalc() {
     co2: 0,
     ch4: total('ch4'),
     o2: 0,
-    clouds: total('cloudRate') * mult('cloudMult') * perkMult('clouds', 1.25),
+    clouds: total('cloudRate') * mult('cloudMult'),
     green: 0,
     life: 0,
     weathering: rates.weathering || 0,
@@ -1657,7 +1643,7 @@ function logClimate() {
 // far it is). The old per-card `days` are gone from the data.
 const RESEARCH_S = 10;
 function advanceResearch(dt) {
-  for (const r of state.researching) r.done += (dt * perkMult('research', 1.15) * planetsLent().develop) / RESEARCH_S;
+  for (const r of state.researching) r.done += (dt * perkMult('develop') * planetsLent().develop) / RESEARCH_S;
   const finished = state.researching.filter(r => r.done >= 1);
   if (!finished.length) return;
   state.researching = state.researching.filter(r => r.done < 1);

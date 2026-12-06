@@ -22,7 +22,6 @@
  * @property {ReadonlySet<string>} setsDone the collections found in full
  * @property {boolean} zodiacComplete
  * @property {Readonly<Record<string, number>>} controls how hard each dial of the computer drives its disasters
- * @property {number} calm what the Calm boosts leave of the odds
  * @property {string | null} crowded the animal that has filled its home, the most crowded, if any
  * @property {boolean} [gemWaiting] the gem the last earthquake left is still waiting to be found
  */

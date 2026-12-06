@@ -199,6 +199,7 @@ screens:
           - { id: seas, name: Ocean }
           - { id: skies, name: Atmosphere }
           - { id: cosmos, name: Space }
+          - { id: perks, name: Perks }
 
   # The settings.
   - id: game

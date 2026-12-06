@@ -91,4 +91,18 @@ export const oneThingPerCard = saved => {
   return { upgrades: [...new Set([...known, ...known.flatMap(id => (halves[id] ? [halves[id]] : []))])] };
 };
 
-export const STEPS = Object.freeze([rocksAndGemstones, primordialSoup, colorCards, oneThunderstorm, oneThingPerCard]);
+/**
+ * Version 34 to 35: perks are fixed, one for each completed ultra and collection, and no longer picked. A world
+ * keeps quiet about the perks it already has: no splash names them.
+ * @returns {{ quietPerks: true }}
+ */
+export const fixedPerks = () => ({ quietPerks: true });
+
+export const STEPS = Object.freeze([
+  rocksAndGemstones,
+  primordialSoup,
+  colorCards,
+  oneThunderstorm,
+  oneThingPerCard,
+  fixedPerks,
+]);

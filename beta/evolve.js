@@ -23,7 +23,7 @@ const evolveSpeed = s =>
       (/** @type {number} */ n, /** @type {any} */ u) => n * (u.evolveMult[s.domain] ?? u.evolveMult.all ?? 1),
       1,
     ) *
-      perkMult('evolve', 1.15) *
+      perkMult('evolve') *
       (s.domain === 'ground' ? 1 - 0.7 * Terrain.biomes().desert : 1) *
       (s.domain === 'ocean' && setDone('lights') ? 1.25 : 1),
   );

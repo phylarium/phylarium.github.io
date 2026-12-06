@@ -134,7 +134,6 @@ const skyFind = (
     : planetPicture(item, (/** @type {any} */ c) => Hues.css(c));
   const sub = `${list.length} of ${sign ? mainSigns().length : Sky.PLANETS.length}`;
   queueSplash({ kicker: sign ? 'Star signs' : 'Planets', title: item.name, sub, picture });
-  if (sign && zodiacComplete()) collectionComplete('signs', 'Star signs', 'Opens Milky Way.');
 };
 Scene.onSkyTap(skyFind);
 

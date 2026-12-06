@@ -170,7 +170,7 @@
   card: famous
   night: true
   gates: meteors
-  full: Opens Meteor Shower, and comets come twice as often.
+  full: Opens Meteor Shower.
   items:
     - { id: halley, icon: cHalley, name: Halley's Comet, sign: 76 y, how: 'Back every 76 years. Edmond Halley was the first to work out that it returns.' }
     - { id: halebopp, icon: cHaleBopp, name: Hale-Bopp, sign: 2500 y, how: 'One of the brightest comets ever seen, visible to the naked eye for a year and a half.' }

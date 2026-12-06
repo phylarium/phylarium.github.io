@@ -101,7 +101,7 @@ function renderClimate(/** @type {string} */ sec) {
   const root = $(`#${sec}`);
   if (!root) return;
   const shown = CLIMATE.filter(c => c.section === sec && c.known()),
-    dials = CONTROLS.filter((/** @type {any} */ u) => u.control === sec && has(u.id));
+    dials = CONTROLS.filter((/** @type {any} */ u) => u.control === sec && controlKnown(u.id));
   const key = [...shown, ...dials].map((/** @type {any} */ c) => c.id).join();
   if (root.getAttribute('data-key') !== key) {
     root.setAttribute('data-key', key);

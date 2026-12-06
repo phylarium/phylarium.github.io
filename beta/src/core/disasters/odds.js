@@ -61,7 +61,6 @@ export const oddsFactor = (id, view, table) => {
   const ultra = table.ultraOf[id];
   return (
     dial(id, view) *
-    view.calm *
     (view.known.has('rainbow') ? ODDS.rainbow : 1) *
     (ultra !== undefined && view.known.has(ultra) ? ODDS.ultra : 1) *
     (table.ids.every(one => view.struck[one]) ? ODDS.allStruck : 1)

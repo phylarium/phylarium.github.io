@@ -31,7 +31,6 @@ const disasterView = () => ({
   setsDone: new Set(DISASTER_SETS.filter(setDone)),
   zodiacComplete: zodiacComplete(),
   controls: Object.fromEntries(CONTROLS.map(card => [card.id, controlMult(card.id) ?? 1])),
-  calm: perkMult('calm', 0.8),
   crowded: crowdedAnimal(),
   gemWaiting: !!state.gemWaiting,
 });

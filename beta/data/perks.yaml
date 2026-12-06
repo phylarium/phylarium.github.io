@@ -1,0 +1,55 @@
+# Perks: what a completed ultra card or a completed collection gives, for good. Each one gives one fixed perk;
+# a splash names it when it is won, and the computer's Perks page lists the ones won. Nothing is saved for a perk:
+# it holds for as long as its ultra is developed or its collection is full.
+#
+# kinds: the perks there are.
+#   id, name   the id is used in code; the name shows in the splash and on the Perks page
+#   control    a dial on the computer's screen of that section (book.yaml), as the control cards of research.yaml
+# What each kind does is code: slot (one more card developed at a time, five at most: researchSlots in game.js),
+# develop and evolve (10% quicker each, perkMult), the dials (CONTROLS in game.js), and the ones a single
+# collection gives (setDone in the code that uses it).
+kinds:
+  - { id: slot, name: Development slot }
+  - { id: develop, name: Quicker development }
+  - { id: evolve, name: Quicker evolution }
+  - { id: weather, name: Weather control, control: weather }
+  - { id: cometcontrol, name: Comet control, control: cosmos }
+  - { id: infrared, name: Infrared view }
+  - { id: ozone, name: Earlier ozone }
+  - { id: droughts, name: Shorter droughts }
+  - { id: shield, name: Milder solar storms }
+  - { id: sealife, name: Quicker sea life }
+
+# won: who gives what. `from` is an ultra card (research.yaml), a collection (collections.yaml) or `signs` (the
+# twelve star signs). Every ultra and every collection is here once. The four slots are spread over the game:
+# with the first one, that is five cards developed at a time at most.
+won:
+  # The ultras, in the order they usually come.
+  - { from: eclipse, perk: slot }
+  - { from: milkyway, perk: slot }
+  - { from: drift, perk: slot }
+  - { from: rainbow, perk: weather }
+  - { from: delta, perk: develop }
+  - { from: biolum, perk: evolve }
+  - { from: superbloom, perk: evolve }
+  - { from: aurora, perk: slot }
+  # The collections.
+  - { from: phases, perk: develop }
+  - { from: signs, perk: develop }
+  - { from: comets, perk: cometcontrol }
+  - { from: colors, perk: develop }
+  - { from: bands, perk: infrared }
+  - { from: glows, perk: ozone }
+  - { from: rocks, perk: develop }
+  - { from: gems, perk: develop }
+  - { from: snowflakes, perk: develop }
+  - { from: crystals, perk: develop }
+  - { from: meteorites, perk: shield }
+  - { from: flowers, perk: droughts }
+  - { from: lights, perk: sealife }
+  - { from: fossils, perk: evolve }
+  - { from: shells, perk: evolve }
+  - { from: feathers, perk: evolve }
+  - { from: eggs, perk: evolve }
+  - { from: flora, perk: evolve }
+  - { from: fauna, perk: evolve }

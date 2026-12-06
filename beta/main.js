@@ -409,7 +409,6 @@ function updateScene(c) {
     seaTemp: Math.round((state.seaK ?? state.tempK) - KELVIN), // the sea's own, slower (ocean.js)
     ...settlement(), // fields and towns (humans.js)
     wet: Terrain.wetVersion(), // rain on the ground: repaint as it wets and dries
-    wetter: 0.03 * (state.perks || []).filter(p => p === 'land').length,
     grass: has('grass'),
     forests: has('forests'),
     wetlands: has('wetlands'),

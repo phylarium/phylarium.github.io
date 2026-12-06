@@ -2290,24 +2290,6 @@ body:has(#book:not(.hidden)) .research-bar {
   color: var(--text);
   font-size: 18px;
 }
-/* A completed collection: pick one perk. */
-.splash-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 14px;
-}
-.splash-choice {
-  padding: 10px 16px;
-  font-family: var(--pixel-font);
-  font-size: 11px;
-  color: var(--text);
-  background: var(--page);
-  border: 2px solid var(--accent);
-  box-shadow: 3px 3px 0 #000;
-  cursor: pointer;
-}
 .splash-close {
   margin-top: 14px;
   padding: 10px 28px;
@@ -2749,6 +2731,19 @@ details.chapter.unknown > summary::before {
 }
 .climate-card {
   margin: 0 4px 14px;
+}
+/* The Perks page: a perk won, and what gave it. */
+.perk-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 4px 10px;
+  color: var(--text);
+}
+.perk-row b {
+  font-weight: normal;
+  color: var(--muted);
+  text-align: right;
 }
 /* A dial: a control card's four settings in a row, the one in force lit. */
 .control-row {

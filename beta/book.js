@@ -147,6 +147,7 @@ function renderCategory(force = false, light = false) {
     else if (sec === 'signs') renderSigns(force);
     else if (sec === 'planets') renderPlanets(force);
     else if (CLIMATE_SECTIONS.has(sec)) renderClimate(sec);
+    else if (sec === 'perks') renderPerks();
     else renderTab(sec, force);
   }
   placeAddons();
