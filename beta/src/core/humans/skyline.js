@@ -13,7 +13,7 @@ import { apart } from './landmarks.js';
 /** @typedef {{ shape: string, h: number, color: string, every: number, dv: number }} Link */
 /** @typedef {{ upTo: number, roof: string, wall: string, windows?: boolean }} House */
 /** The looks (buildings.yaml). */
-/** @typedef {{ grows: readonly string[], size: readonly number[], tall: readonly number[], houses: readonly House[], looks: Record<string, Look>, links: Record<string, Link> }} Looks */
+/** @typedef {{ grows: readonly string[], size: readonly number[], tall: readonly number[], ground: readonly { from: number, color: string, name: string }[], houses: readonly House[], looks: Record<string, Look>, links: Record<string, Link> }} Looks */
 
 /** A number from 0 to 1 that is always the same for n. @param {number} n */
 const hash = n => (Math.imul(n + 0x9e3779b9, 2654435761) >>> 8) / 16777216;

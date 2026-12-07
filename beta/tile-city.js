@@ -166,6 +166,37 @@ const cityTraffic = (pen, t, col, frame) =>
     return fillBox(pen.g, one.color, [x - 1, y - 1, 3, 2]);
   });
 
+// The ground of a settlement: the squares its houses and landmarks stand on, and one square out round them, are
+// trodden earth, later paving stones, then asphalt (buildings.yaml `ground`), so a town is one place and not
+// houses dropped on a forest. Nothing wild grows or lives on it (tiles.js, tile-life.js).
+/** Whether houses or a landmark stand on texel i of the map or on a texel beside it. @param {number} i */
+const cityNear = i =>
+  [{ du: 0, dv: 0 }, ...CITY_ROUND].some(o => {
+    const v = Math.floor(i / Terrain.TEX_W) + o.dv,
+      col = skylineAt(v * Terrain.TEX_W + (((i % Terrain.TEX_W) + o.du + Terrain.TEX_W) % Terrain.TEX_W));
+    return v >= 0 && v < Terrain.TEX_H && !!col && !col.link;
+  });
+/** A texel's cover in the close-up when it is a settlement's ground: a town's. Fields stay fields. @param {number} i */
+const cityCover = i => {
+  const cover = Terrain.cover[i] ?? -1;
+  return cover !== Terrain.COVER.FIELD && VILLAGE_DRY.has(cover) && cityNear(i) ? Terrain.COVER.TOWN : undefined;
+};
+/** How far the settlements have grown, in steps (buildings.yaml `grows`). */
+const cityStep = () => SKYLINE.grown(landmarksNow(), SKYLINE_LOOKS.grows);
+/** The settlements' ground now (buildings.yaml `ground`): its color and what a settlement is called. */
+const cityGroundNow = () => SKYLINE_LOOKS.ground.findLast(g => cityStep() >= g.from);
+/** The color of a settlement's ground on texel i, as a pixel of the close-up in the light there, if it is one. @param {number} i @param {number} light */
+const cityGround = (i, light) => {
+  const hex = cityCover(i) === undefined ? undefined : cityGroundNow()?.color;
+  if (!hex) return undefined;
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map(k =>
+    Math.min(255, Math.round(parseInt(hex.slice(k, k + 2), 16) * light)),
+  );
+  return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+};
+/** What a square of a settlement's ground is called: a village, a town, a city. @param {{ cover: number }} tile */
+const cityName = tile => (tile.cover === Terrain.COVER.TOWN ? cityGroundNow()?.name : undefined);
+
 /** What stands on one square. @param {CityPen} pen @param {CitySquare} t @param {CityColumn} col */
 const cityTile = (pen, t, col) =>
   col.link

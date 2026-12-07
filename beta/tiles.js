@@ -51,7 +51,7 @@ const Tiles = (() => {
         if (v < 0 || v >= TEX_H) continue;
         const u = (((u0 - half + a) % TEX_W) + TEX_W) % TEX_W,
           i = v * TEX_W + u,
-          c = cover[i],
+          c = cityCover(i) ?? cover[i], // a settlement's ground (tile-city.js)
           atSea = elev[i] < sea || SEA.has(c),
           relief = atSea ? null : Scene.reliefAt(i);
         let height = 0;
@@ -127,7 +127,7 @@ const Tiles = (() => {
       } else if (c === COVER.RIVER) top = colors.river[1];
       return { top: packRgb(hexRgb(top)), side: packRgb(hexRgb(side)), lip: 0, under: packRgb(hexRgb(side)) };
     }
-    const top = Scene.coverColor(c);
+    const top = cityGround(t.i, colors.light) ?? Scene.coverColor(c);
     if (t.water) return { top, side: scaled(top, 0.85), lip: 99, under: scaled(top, 0.85) };
     const rocky = c === COVER.ROCK || c === COVER.MOUNTAIN || c === COVER.LAVA || c === COVER.BURNT,
       sandy = c === COVER.SAND || c === COVER.BARE,

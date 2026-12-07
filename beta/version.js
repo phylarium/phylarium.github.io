@@ -7,4 +7,4 @@ const VERSION = '0.5.0';
 /** @type {string} */
 const CHANNEL = 'beta';
 /** @type {string} */
-const BUILD = '446551fbc581';
+const BUILD = 'ceeac39f2fd0';

@@ -4,6 +4,8 @@
 # grows: the cards whose landmark makes every settlement grow one step, in order.
 # size, tall: for each step (0 to the number of `grows` cards) the tiles the first settlement builds on, and the
 #   height of its tallest house in pixels. The other settlements are smaller.
+# ground: what a settlement stands on, in the close-up, one square out past its houses: its color and its name in the
+#   close-up `from` each step on (trodden earth, then paving stones, then asphalt).
 # houses: the look of a house by its height, the lowest first (`upTo` in pixels).
 # looks: a landmark by its card (research.yaml `builds`): shape, height in pixels, the colors of roof and wall.
 #   shape  block, taper (a tent, a pyramid), spire (a hall with a tower), stack (a works with a chimney),
@@ -13,6 +15,10 @@
 grows: [huts, villages, towns, cities, factories, skyscrapers, subway]
 size: [0, 2, 4, 7, 12, 18, 27, 38]
 tall: [0, 1, 2, 3, 4, 6, 12, 16]
+ground:
+  - { from: 0, color: '#8c6e4e', name: Village }
+  - { from: 3, color: '#a39a86', name: Town }
+  - { from: 5, color: '#7c7c82', name: City }
 houses:
   - { upTo: 2, roof: '#8a6a3c', wall: '#6b4f2c' }
   - { upTo: 4, roof: '#b5523a', wall: '#d8c9a8' }

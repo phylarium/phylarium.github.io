@@ -176,7 +176,9 @@ const tileThings = () => {
   const living = tileDwellers(),
     finds = TILE_FINDS.filter(f => f.on()),
     world = herdWorld(living);
-  return (Tiles.model()?.tiles ?? []).flatMap(tile => thingsOn(tile, living, finds, world));
+  return (Tiles.model()?.tiles ?? [])
+    .filter(tile => tile.cover !== COVER.TOWN && !skylineAt(tile.i)) // nothing wild where people have built
+    .flatMap(tile => thingsOn(tile, living, finds, world));
 };
 
 const tileLayer = /** @type {HTMLElement} */ (document.getElementById('tiles'));
