@@ -1,8 +1,8 @@
 'use strict';
 
 // The village in the game: from Fire on, people settle by themselves where the land is best, round a campfire, and
-// build the village up themselves with the wood and food it gathers. The player watches: its own screen
-// (village-view.js) shows it, and they can walk round it in first person (incarnate-build.js). The rules are in src/core/humans/village.js
+// build the village up themselves with the wood and food it gathers. The player watches: it shows on the
+// planet and in the close-up (skyline.js, tile-city.js), and they can walk round it in first person (incarnate-build.js). The rules are in src/core/humans/village.js
 // (CORE.life.village); this file gives them the world as it is, keeps the village in the save, and shows it on the
 // planet as a town with its fields. Loads after humans.js.
 

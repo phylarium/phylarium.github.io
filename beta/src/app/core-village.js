@@ -1,5 +1,4 @@
-// The village part of CORE.life: the village people build by themselves, and its own screen.
-import { VILLAGE_ART } from '../adapters/scene-art/art.js';
+// The village part of CORE.life: the village people build by themselves.
 import { allBuilt, buildOn, built, finished, pickSite, toBegin } from '../core/humans/landmarks.js';
 
 import { grown, skyline } from '../core/humans/skyline.js';
@@ -44,5 +43,4 @@ export const VILLAGE = Object.freeze({
   nextCost,
   perDay,
   storeOf,
-  villageArt: VILLAGE_ART,
 });

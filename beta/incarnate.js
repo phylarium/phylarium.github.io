@@ -149,8 +149,6 @@ const Incarnate = (() => {
     const model = Tiles.model();
     if (model) enterAt(model.u, model.v, { x: (model.u + 0.5) * CELL, y: (model.v + 0.5) * CELL, yaw: 0 });
   };
-  /** Steps down by the fire of the village on square (u, v), looking at it. @param {number} u @param {number} v */
-  const openAt = (u, v) => enterAt(u, v, { x: (u + 0.5) * CELL, y: (v + 0.5) * CELL + 16, yaw: -Math.PI / 2 });
   const hide = () => {
     IncBuild.reset();
     set({ open: false, world: null, fingers: {}, keys: {} });
@@ -235,5 +233,5 @@ const Incarnate = (() => {
   addEventListener('popstate', () => live.open && !history.state?.incarnate && hide());
   addEventListener('resize', () => live.open && fit());
 
-  return { open, openAt, close, isOpen: () => live.open };
+  return { open, close, isOpen: () => live.open };
 })();

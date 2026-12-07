@@ -91,7 +91,7 @@ Scene.onVolcanoTap((i, x, y) => {
 Scene.onZoneTap((zone, x, y) => {
   if (zone === 'atmosphere') findColor('blue', x, y);
   const texel = zone !== 'atmosphere' && state.spinLocked && !inCinema() && Scene.texelAt(x, y);
-  if (texel) openSpot(texel.u, texel.v); // the village, or a close-up of the spot (village-view.js)
+  if (texel) Tiles.open(texel.u, texel.v); // a close-up of the spot, with what people built there (tile-city.js)
 });
 
 // Swiping the planet spins it. At full spin the planet throws off a blob of molten rock, the moon, and the

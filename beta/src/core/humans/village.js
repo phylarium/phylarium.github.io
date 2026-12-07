@@ -1,7 +1,7 @@
 // The village: people settle round a campfire on one spot of the planet and build it up by themselves (grow):
 // each building goes up on the ground round the fire once its card is known and the village has the wood and
-// food for it, which it gathers from the land round it (forest gives wood, open land food). Its own screen
-// (village-view.js) shows what is built, and the player can walk round it in first person (incarnate.js). Pure:
+// food for it, which it gathers from the land round it (forest gives wood, open land food). The planet
+// (skyline.js) shows what is built, and the player can walk round it in first person (incarnate.js). Pure:
 // the village comes in as plain data, a new village goes out.
 
 /** @typedef {'firepit' | 'huts' | 'fields' | 'woodcutter' | 'spearmaker' | 'palisade'} Building */

@@ -3415,11 +3415,6 @@ const Scene = (() => {
     // The volcanoes in view, as screen points (CSS pixels) of their craters (for tests).
     volcanoPoints: () =>
       volcanoes.map(v => v.at && { x: (v.at.x + 0.5) * P, y: (v.at.y - VOLCANO_H * planetZoom) * P }),
-    // A spot of the map as a screen point (CSS pixels), or null on the far side (the village's mark, village-view.js).
-    spotPoint: (/** @type {{ u: number, v: number }} */ s) => {
-      const p = project(s);
-      return p && { x: (p.x + 0.5) * P, y: (p.y + 0.5) * P };
-    },
     // The high points of the ranges in view, as screen points (CSS pixels), with their heights in pixels (for tests).
     peakPoints: () =>
       (buildRelief(), summits)

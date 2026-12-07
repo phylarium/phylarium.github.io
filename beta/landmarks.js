@@ -4,7 +4,7 @@
 // camp, a village, a town, a harbor, a factory, a spaceport. Each begins on good land away from the others, is
 // built over a minute, and then stands for good: a building on its tile that rises as it is built, with houses
 // round it (skyline.js). The cards after it wait for it (the `built` need, game.js). The rules are
-// src/core/humans/landmarks.js (CORE.life.landmarks). Loads after village-view.js.
+// src/core/humans/landmarks.js (CORE.life.landmarks). Loads after village.js.
 
 const LANDMARKS = /** @type {typeof import('./src/app/core-village.js').LANDMARKS} */ (CORE.life.landmarks);
 /** @typedef {import('./src/core/humans/landmarks.js').Landmark} Landmark */
