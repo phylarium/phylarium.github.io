@@ -137,3 +137,30 @@ const skylineSync = (() => {
 })();
 /** The column that stands on a texel of the map, if any (the close-up, tile-city.js). @param {number} i */
 const skylineAt = i => skylineSync(true).get(i);
+
+/** The texel `du`, `dv` from texel i of the map (round the map sideways), or -1 past a pole. @param {number} i @param {number} du @param {number} dv */
+const texelBy = (i, du, dv) => {
+  const v = Math.floor(i / Terrain.TEX_W) + dv;
+  return v < 0 || v >= Terrain.TEX_H
+    ? -1
+    : v * Terrain.TEX_W + (((i % Terrain.TEX_W) + du + Terrain.TEX_W) % Terrain.TEX_W);
+};
+/** The settlements' ground on the map, by texel (humans.js): a town's cover under every house and landmark and one
+ * texel out round them, so a city is one place on the planet as in the close-up (tile-city.js). */
+const skylineCover = (() => {
+  const last = { at: /** @type {unknown} */ (null), cover: /** @type {Record<number, number>} */ ({}) };
+  return () => {
+    const at = skylineSync(true);
+    if (at === last.at) return last.cover;
+    const built = [...at].filter(([, c]) => !c.link).map(([i]) => i),
+      cover = Object.fromEntries(
+        built
+          .flatMap(i => [-1, 0, 1].flatMap(dv => [-1, 0, 1].map(du => texelBy(i, du, dv))))
+          .filter(i => i >= 0)
+          .map(i => [i, Terrain.COVER.TOWN]),
+      );
+    // oxlint-disable-next-line fp/no-mutating-methods -- the one memo of this function
+    Object.assign(last, { at, cover });
+    return cover;
+  };
+})();

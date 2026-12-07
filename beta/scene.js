@@ -512,7 +512,7 @@ const Scene = (() => {
       [COVER.FLOOD]: FLOOD,
       [COVER.RED_TIDE]: RED_TIDE,
       [COVER.FIELD]: hex('#c8c070'),
-      [COVER.TOWN]: hex('#a8604a'),
+      [COVER.TOWN]: hex(cityGroundNow()?.color ?? '#a8604a'), // a settlement's ground (tile-city.js)
     });
     // Glowing ground gives its own light: magma, lava and fire are as bright in the dark as by day.
     const glow = new Set([COVER.MAGMA, COVER.LAVA, COVER.EMBER, COVER.FIRE]),

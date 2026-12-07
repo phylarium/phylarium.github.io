@@ -27,7 +27,7 @@ const peopleTick = dt => {
 /** Fields and towns for the map (Terrain features), and the village's own (village.js). */
 const settlement = () => ({
   ...CORE.life.settlement(state.people, /** @type {ReadonlySet<string>} */ (owned)),
-  village: { ...landmarkCover(), ...villageCover() },
+  village: { ...skylineCover(), ...landmarkCover(), ...villageCover() },
 });
 /** The species of people themselves: they live on their own fields and towns. */
 const PEOPLE_SPECIES = new Set(['erectus', 'sapiens']);
