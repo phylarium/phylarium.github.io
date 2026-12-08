@@ -514,6 +514,15 @@ const SPRITES = {
   volcanicWinter: ['ggg.ggg', 'gg.y.gg', 'ggyyygg', 'g.jjj.g', '..jrj..', '.jjjjj.'],
   // Plague: a dark round germ with spikes.
   plague: ['.k.k.k.', 'kiiiiik', '.iliii.', 'kiiiiik', '.iilii.', 'kiiiiik', '.k.k.k.'],
+  // The diseases of people, each a germ of its own.
+  leprosy: ['.......', '.pp....', '..pp.p.', '.....pp', '.pp...p', '..pp...', '.......'],
+  blackdeath: ['..kkk..', '.kdddk.', 'kdydydk', 'kdddddk', 'kdydydk', '.kdddk.', '..kkk..'],
+  smallpox: ['.rrrrr.', 'rreerrr', 'rerrrer', 'rrrerrr', 'rerrrer', 'rrreerr', '.rrrrr.'],
+  cholera: ['..uuu..', '.uccu..', '.ucu...', '.uccu..', '..uuu..', '....u..', '.....u.'],
+  typhoid: ['o.o.o.o', '.ooooo.', 'oyyyyyo', 'oyyyyyo', '.ooooo.', 'o.o.o.o', '.......'],
+  tuberculosis: ['v......', '.v..vv.', '..v...v', '.v.v...', 'v...v..', '...v.v.', '..v...v'],
+  poliovirus: ['..yyy..', '.yoyoy.', 'yoyyyoy', 'yyoyoyy', 'yoyyyoy', '.yoyoy.', '..yyy..'],
+  influenza: ['.c.c.c.', 'ccuuucc', '.uuuuu.', 'cuuwuuc', '.uuuuu.', 'ccuuucc', '.c.c.c.'],
   // Prism: white light in, a fan of colors out.
   prism: ['...w...', '..wcw..', 'w.wcw.r', '.wcccwo', 'wcccccy', 'wwwwwwl', '......u'],
   // Invisible light: waves beyond the colors, drawn dark at both ends of a band.

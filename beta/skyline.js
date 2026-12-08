@@ -105,7 +105,7 @@ const SKYLINE_BRIDGED = new Set([Terrain.COVER.RIVER, Terrain.COVER.LAKE, Terrai
 /** The columns that stand now: those on dry land, and what runs between landmarks over a river or a lake too,
  * each with its painter. */
 const skylineNow = () =>
-  SKYLINE.skyline(landmarksNow(), SKYLINE_LOOKS, Terrain.TEX_W)
+  SKYLINE.skyline(landmarksNow(), SKYLINE_LOOKS, Terrain.TEX_W, citiesNow())
     .filter(c => {
       const cover = Terrain.cover[c.v * Terrain.TEX_W + c.u] ?? -1;
       return VILLAGE_DRY.has(cover) || (!!c.link && SKYLINE_BRIDGED.has(cover));
@@ -119,7 +119,7 @@ const skylineSync = (() => {
   return (peek = false) => {
     if (peek) return last.at;
     const built = landmarksNow().map(l => `${l.id}:${l.u}:${l.v}:${Math.round(l.done * 30)}`),
-      key = `${Math.floor(state.time / 4)}|${built.join()}`;
+      key = `${Math.floor(state.time / 4)}|${citiesNow()}|${built.join()}`;
     if (key === last.key) return last.at;
     // oxlint-disable-next-line fp/no-mutation -- the one memo of this function
     last.key = key;

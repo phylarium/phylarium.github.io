@@ -580,6 +580,8 @@ const freshState = () => ({
   evolving: /** @type {{ id: string, done: number } | null} */ (null), // the species evolving now
   sideEvolving: /** @type {{ id: string, done: number } | null} */ (null), // the side branch evolving now
   people: 0, // how many humans live on the planet (humans.js)
+  cities: 0, // the cities their GDP has built, and when each disease about strikes next (economy.js)
+  outbreaks: /** @type {Record<string, number>} */ ({}),
   village: /** @type {any} */ (null), // the village people build, and the raids on it (village.js)
   landmarks: /** @type {{ id: string, u: number, v: number, done: number }[]} */ ([]), // what people have built (landmarks.js)
   quietLandmarks: /** @type {boolean | undefined} */ (undefined), // an older world: its cards' landmarks stand at once
@@ -1478,14 +1480,7 @@ const CLIMATE = [
     show: percent,
     known: () => seen('ozone'),
   },
-  {
-    id: 'people',
-    section: 'ground',
-    name: 'People',
-    now: () => state.people,
-    show: fmt,
-    known: () => state.people > 0,
-  },
+  ...PEOPLE_SERIES, // people and their economy (economy.js)
   // Ocean.
   {
     id: 'ocean',

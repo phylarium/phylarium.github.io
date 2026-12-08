@@ -971,7 +971,7 @@
   builds: Village
   after: life
   requires: [huts]
-  needs: [built granary]
+  needs: [people 1000000, built granary]
 
 - id: houses
   name: Houses
@@ -1225,7 +1225,7 @@
   builds: City
   after: life
   requires: [towns, mudbrick]
-  needs: [built towns]
+  needs: [people 10000000, built towns]
 
 - id: writing
   name: Writing
@@ -1624,7 +1624,7 @@
   builds: Harbour
   after: life
   requires: [cities, sailboats]
-  needs: [built temples]
+  needs: [people 50000000, built temples]
 
 - id: maps
   name: Maps
@@ -1764,12 +1764,25 @@
   requires: [writing, herbs]
   needs: [built harbors]
 
+# Diseases of people (2026-12-08): a disease is found by itself once people are so many (`disease.cap`, the same
+# as its `people` need). Until its `cure` is developed people cannot grow past that, and it strikes again and again,
+# each time killing the share `toll` (economy.js; the rules are src/core/humans/diseases.js).
+- id: leprosy
+  name: Leprosy
+  icon: leprosy
+  tab: healing
+  after: life
+  auto: true
+  disease: { cap: 100000000, cure: hospitals, toll: 0.1 }
+  requires: [harbors]
+  needs: [people 100000000]
+
 - id: hospitals
   name: Hospitals
   icon: hospitals
   tab: healing
   after: life
-  requires: [monasteries, physicians]
+  requires: [monasteries, physicians, leprosy]
   needs: [built universities]
 
 - id: anatomy
@@ -1780,12 +1793,22 @@
   requires: [physicians, universities]
   needs: [built cathedrals]
 
+- id: blackdeath
+  name: Black Death
+  icon: blackdeath
+  tab: healing
+  after: life
+  auto: true
+  disease: { cap: 300000000, cure: quarantine, toll: 0.35 }
+  requires: [cathedrals]
+  needs: [people 300000000]
+
 - id: quarantine
   name: Quarantine
   icon: quarantine
   tab: healing
   after: life
-  requires: [harbors, hospitals]
+  requires: [harbors, hospitals, blackdeath]
   needs: [built cathedrals]
 
 # ======== Book › Anthroposphere › Natural philosophy (chapter Hands) ========
@@ -2019,12 +2042,22 @@
   requires: [hospitals, printing]
   needs: [built blastfurnace]
 
+- id: smallpox
+  name: Smallpox
+  icon: smallpox
+  tab: medicine
+  after: life
+  auto: true
+  disease: { cap: 700000000, cure: vaccines, toll: 0.2 }
+  requires: [coal]
+  needs: [people 700000000]
+
 - id: vaccines
   name: Vaccines
   icon: vaccines
   tab: medicine
   after: life
-  requires: [inoculation, dairy]
+  requires: [inoculation, dairy, smallpox]
 
 - id: stethoscope
   name: Stethoscope
@@ -2082,20 +2115,40 @@
   requires: [germtheory]
   needs: [built skyscrapers]
 
+- id: cholera
+  name: Cholera
+  icon: cholera
+  tab: medicine
+  after: life
+  auto: true
+  disease: { cap: 1800000000, cure: sewers, toll: 0.15 }
+  requires: [skyscrapers]
+  needs: [people 1800000000]
+
 - id: sewers
   name: Sewers
   icon: sewers
   tab: medicine
   after: life
-  requires: [germtheory, aqueducts]
+  requires: [germtheory, aqueducts, cholera]
   needs: [built skyscrapers]
+
+- id: typhoid
+  name: Typhoid
+  icon: typhoid
+  tab: medicine
+  after: life
+  auto: true
+  disease: { cap: 2200000000, cure: cleanwater, toll: 0.1 }
+  requires: [skyscrapers]
+  needs: [people 2200000000]
 
 - id: cleanwater
   name: Clean Water
   icon: cleanwater
   tab: medicine
   after: life
-  requires: [sewers]
+  requires: [sewers, typhoid]
   needs: [built grid]
 
 - id: ambulances
@@ -2114,20 +2167,40 @@
   requires: [antiseptics, bloodtypes]
   needs: [built nuclearpower]
 
+- id: tuberculosis
+  name: Tuberculosis
+  icon: tuberculosis
+  tab: medicine
+  after: life
+  auto: true
+  disease: { cap: 2800000000, cure: antibiotics, toll: 0.15 }
+  requires: [nuclearpower]
+  needs: [people 2800000000]
+
 - id: antibiotics
-  name: Antibiotics
+  name: Penicillin
   icon: antibiotics
   tab: medicine
   after: life
-  requires: [germtheory, insulin]
+  requires: [germtheory, insulin, tuberculosis]
   needs: [built subway]
+
+- id: poliovirus
+  name: Polio
+  icon: poliovirus
+  tab: medicine
+  after: life
+  auto: true
+  disease: { cap: 3200000000, cure: polio, toll: 0.05 }
+  requires: [nuclearpower]
+  needs: [people 3200000000]
 
 - id: polio
   name: Polio Vaccine
   icon: polio
   tab: medicine
   after: life
-  requires: [vaccines, antibiotics]
+  requires: [vaccines, antibiotics, poliovirus]
 
 - id: transplants
   name: Organ Transplants
@@ -2182,12 +2255,22 @@
   after: life
   requires: [genome]
 
+- id: influenza
+  name: Influenza
+  icon: influenza
+  tab: medicine
+  after: life
+  auto: true
+  disease: { cap: 3600000000, cure: mrna, toll: 0.1 }
+  requires: [nuclearpower]
+  needs: [people 3600000000]
+
 - id: mrna
   name: mRNA Vaccines
   icon: mrna
   tab: medicine
   after: life
-  requires: [genome, polio]
+  requires: [genome, polio, influenza]
   needs: [built cloud]
 
 - id: prosthetics
@@ -3024,7 +3107,7 @@
   builds: Cathedral
   after: life
   requires: [arches, glass, monasteries]
-  needs: [built universities]
+  needs: [people 200000000, built universities]
 
 # ======== Book › Technosphere › Ships (chapter Hands) ========
 
@@ -3218,7 +3301,7 @@
   builds: Coal mine
   after: life
   requires: [mining]
-  needs: [built cathedrals]
+  needs: [people 400000000, built cathedrals]
 
 - id: coke
   name: Coke
@@ -3438,7 +3521,7 @@
   builds: Skyscraper
   after: life
   requires: [girders, elevator]
-  needs: [built powerstation]
+  needs: [people 1500000000, built powerstation]
 
 - id: tunnels
   name: Tunnels
@@ -4270,7 +4353,7 @@
   builds: Nuclear plant
   after: life
   requires: [reactor, grid]
-  needs: [built highways]
+  needs: [people 2500000000, built highways]
 
 - id: isotopes
   name: Medical Isotopes
@@ -4717,6 +4800,7 @@
   builds: Spaceport
   after: life
   requires: [multistage]
+  needs: [people 4000000000]
 
 - id: satellite
   name: First Satellite

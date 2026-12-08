@@ -1,8 +1,8 @@
 'use strict';
 
 // People on the planet: how many humans live, beside their species' share. The rule is in
-// src/core/humans/people.js (CORE.life): the planet carries as many as the hunt, the gathering and the fields feed,
-// and people grow towards that. Loads after evolve.js.
+// src/core/humans/people.js (CORE.life): the planet holds as many as the food, the homes and their health allow
+// (economy.js), and people grow towards that. Loads after evolve.js.
 
 /** A species' share of a full population, 0 when it does not live. @param {string} id */
 const shareOf = id => Math.max(0, /** @type {Record<string, number>} */ (state.species)[id] ?? 0);
@@ -15,11 +15,17 @@ const peopleView = () => ({
   green: Terrain.biomes().green,
   huts: villageHuts(), // village.js
   habitat: planetHabitat(), // planets.js
+  rules: PEOPLE_RULES, // economy.js, as the cities and the health are
+  cities: citiesNow(),
+  health: healthNow(),
 });
 /** How many people the planet feeds now. */
+const peopleFed = () => CORE.life.fed(peopleView());
+/** How many people the planet holds now. */
 const peopleCarried = () => CORE.life.carrying(peopleView());
 /** People move on by dt seconds, and their village gathers (village.js). @param {number} dt */
 const peopleTick = dt => {
+  economyTick();
   ({ people: state.people } = { people: CORE.life.peopleStep(state.people, peopleCarried(), dt) });
   villageTick(dt);
   landmarkTick(dt); // landmarks.js
@@ -37,5 +43,3 @@ const PEOPLE_SPECIES = new Set(['erectus', 'sapiens']);
  */
 const zoneSharesFor = s =>
   PEOPLE_SPECIES.has(s.id) ? Terrain.zones() : CORE.life.wildShares(Terrain.zones(), Terrain.biomes().farm);
-/** A number of people, in words (a need of the human cards). @param {number} v */
-const peopleText = v => `${fmt(v)} people`;

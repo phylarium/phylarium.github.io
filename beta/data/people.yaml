@@ -1,0 +1,148 @@
+# People: what decides how many humans the planet holds, how rich they are and how many cities they build
+# (humans.js, economy.js; the rules are src/core/humans/people.js and economy.js). The planet holds as many people
+# as the least of three allows: the food, the homes, and their health (the diseases, research.yaml `disease`).
+#
+# ages: the ages of people, in order. An age begins with its card (research.yaml), which needs so many people
+#   (its `people` need there), so every card that grows from it waits for the people too.
+# food: how much each card multiplies the food.
+# band: the people who live without a city, in bands.
+# home: the people one city houses before any card; homes: how much each card multiplies that.
+# income: what one person makes in a year before any card; wealth: how much each card multiplies that. People times
+#   income is the GDP.
+# cities: the first city stands at a GDP of `first`, and one more each time the GDP is `each` times as large, `most`
+#   at most. Cities are never lost again.
+# outbreak: a disease not beaten strikes again `every` seconds of play.
+ages:
+  - { name: Stone Age, card: fire }
+  - { name: Farming Age, card: villages }
+  - { name: Bronze Age, card: cities }
+  - { name: Classical Age, card: harbors }
+  - { name: Middle Ages, card: cathedrals }
+  - { name: Industrial Age, card: coal }
+  - { name: Modern Age, card: skyscrapers }
+  - { name: Atomic Age, card: nuclearpower }
+  - { name: Space Age, card: spaceport }
+food:
+  fire: 2
+  cooking: 1.3
+  flint: 1.5
+  spear: 1.2
+  language: 1.5
+  fishing: 1.2
+  farming: 3
+  herding: 1.3
+  irrigation: 1.2
+  plough: 1.2
+  pottery: 1.1
+  dairy: 1.1
+  granary: 1.2
+  rice: 1.2
+  horses: 1.1
+  aqueducts: 1.2
+  horsecollar: 1.2
+  croprotation: 1.5
+  waterwheel: 1.1
+  windmill: 1.1
+  seeddrill: 2
+  selectivebreeding: 1.4
+  canning: 1.3
+  pasteurization: 1.1
+  fertilizer: 2.1
+  hybridcrops: 1.1
+  ammonia: 1.3
+  tractor: 1.2
+  dripirrigation: 1.05
+  refrigeratedships: 1.1
+  soilscience: 1.05
+  greenrevolution: 1.3
+  droughtcrops: 1.05
+  fishfarms: 1.05
+  verticalfarms: 1.1
+  desalination: 1.1
+  gristmill: 1.1
+  pesticides: 1.1
+band: 500000
+home: 150000
+homes:
+  huts: 4.5
+  mudbrick: 1.2
+  villages: 2.5
+  firedbricks: 1.2
+  stonework: 1.2
+  towns: 2
+  cities: 2
+  houses: 1.5
+  walls: 1.1
+  mortar: 1.1
+  concrete: 1.1
+  plumbing: 1.2
+  chimneys: 1.05
+  windows: 1.05
+  crane: 1.05
+  cathedrals: 1.8
+  factories: 2
+  girders: 1.2
+  reinforced: 1.1
+  gaslight: 1.05
+  skyscrapers: 1.3
+  elevator: 1.1
+  refrigerator: 1.05
+  subway: 1.3
+  trams: 1.05
+  heatpumps: 1.05
+  passivehouses: 1.05
+income: 100
+wealth:
+  barter: 1.2
+  weaving: 1.1
+  sailboats: 1.2
+  wheel: 1.2
+  cart: 1.1
+  bronze: 1.2
+  galleys: 1.2
+  markets: 1.3
+  roads: 1.2
+  writing: 1.1
+  caravans: 1.2
+  silkroad: 1.3
+  ironwork: 1.2
+  money: 1.3
+  harbors: 1.3
+  banks: 1.3
+  credit: 1.2
+  taxes: 1.1
+  postal: 1.1
+  caravels: 1.2
+  voyages: 1.3
+  circumnavigation: 1.2
+  companies: 1.3
+  stockmarket: 1.3
+  galleons: 1.2
+  steamengine: 1.5
+  factories: 1.5
+  railway: 1.3
+  powerloom: 1.2
+  interchangeable: 1.2
+  assemblyline: 1.4
+  steamship: 1.2
+  telegraph: 1.2
+  oilwells: 1.2
+  tourism: 1.1
+  creditcards: 1.1
+  grid: 1.3
+  car: 1.2
+  trucks: 1.2
+  supermarkets: 1.1
+  microchip: 1.3
+  internet: 1.3
+  pc: 1.2
+  web: 1.2
+  smartphones: 1.2
+  robots: 1.2
+  airliners: 1.2
+  tankers: 1.1
+  smartgrid: 1.1
+  satellite: 1.1
+  asteroidmining: 1.5
+cities: { first: 40000000, each: 2.2, most: 40 }
+outbreak: { every: 300 }

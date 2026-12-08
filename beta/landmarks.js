@@ -38,7 +38,7 @@ const landmarkSplash = l =>
   queueSplash({
     kicker: 'Built',
     title: RESEARCH_BY_ID[l.id]?.['builds'],
-    sub: '',
+    sub: ageBegun(l.id), // a landmark that begins an age names it (economy.js)
     picture: spriteImg(RESEARCH_BY_ID[l.id]?.['icon']),
   });
 

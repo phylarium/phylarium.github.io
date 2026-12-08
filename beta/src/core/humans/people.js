@@ -1,43 +1,11 @@
-// People: how many humans live on the planet, as one number beside their species' share. Food decides it: the
-// planet carries as many as the hunt, the gathering and later the fields can feed, and the people grow towards that
-// (logistic growth) or shrink back to it. Pure: the world comes in as plain numbers, a new count goes out.
+// People: how many humans live on the planet, as one number beside their species' share. The planet holds as many
+// as the least of three allows: the food (the hunt, the gathering and later the fields), the homes (economy.js) and
+// their health (diseases.js); the people grow towards that (logistic growth) or shrink back to it. Pure: the world comes in as plain numbers, a new count goes out.
+
+import { factor, housed } from './economy.js';
 
 /** How many the first band of Homo erectus can grow to, and Homo sapiens, before any card. */
 const BASE = Object.freeze({ erectus: 1e5, sapiens: 1e6 });
-/**
- * How much each card multiplies the food: a number, or more with the grazers to hunt and the green to gather. From
- * Irrigation on (the human era's 500 cards, 2026-12-01) farming and health cards carry the billions the later cards
- * wait for: about 2 billion by the end of Hands, past 3 billion for the rockets.
- */
-const FOOD = Object.freeze({
-  fire: 2,
-  cooking: 1.3,
-  flint: 1.5,
-  spear: 1.2,
-  language: 1.5,
-  farming: 10,
-  herding: 2,
-  huts: 1.5,
-  pottery: 1.2,
-  villages: 2,
-  houses: 1.5,
-  irrigation: 1.3,
-  plough: 1.3,
-  croprotation: 1.2,
-  rice: 1.2,
-  seeddrill: 1.1,
-  fertilizer: 1.3,
-  canning: 1.1,
-  cleanwater: 1.3,
-  vaccines: 1.2,
-  antibiotics: 1.2,
-  ammonia: 1.5,
-  tractor: 1.2,
-  greenrevolution: 1.5,
-  hybridcrops: 1.2,
-  verticalfarms: 1.2,
-  desalination: 1.2,
-});
 /** The most people the planet carries, whatever the cards. */
 const MOST = 1e10;
 /** How much more food each level of huts in the village brings. */
@@ -57,19 +25,30 @@ export const PEOPLE_SEED = 1000;
  * @property {number} green share of the land that is green, what gathering lives on (0..1)
  * @property {number} [huts] the level of the village's huts (village.js): each feeds a few more
  * @property {number} [habitat] on another planet, the people its homes and food carry (src/core/planets)
+ * @property {import('./economy.js').PeopleRules} rules the numbers of data/people.yaml
+ * @property {number} [cities] the cities people have built (economy.js); without it, homes do not hold people back
+ * @property {number} [health] the most people their health allows (diseases.js)
  */
 
 /**
  * How many people the planet can feed now.
  * @param {PeopleView} view
  */
+export const fed = view => {
+  const base = Math.max(BASE.erectus * view.erectus, BASE.sapiens * view.sapiens),
+    hunt = view.known.has('hunting') ? 1 + 0.5 * view.grazers : 1,
+    gather = view.known.has('gathering') ? 1 + 0.5 * view.green : 1;
+  return base * factor(view.rules.food, view.known) * hunt * gather * (1 + HUT_FOOD * (view.huts ?? 0));
+};
+
+/**
+ * How many people the planet holds now: as many as it feeds, houses and keeps in health.
+ * @param {PeopleView} view
+ */
 export const carrying = view => {
-  const base = Math.max(BASE.erectus * view.erectus, BASE.sapiens * view.sapiens);
-  const cards = Object.entries(FOOD).reduce((n, [id, k]) => (view.known.has(id) ? n * k : n), 1);
-  const hunt = view.known.has('hunting') ? 1 + view.grazers : 1;
-  const gather = view.known.has('gathering') ? 1 + 2 * view.green : 1;
-  const land = base * cards * hunt * gather * (1 + HUT_FOOD * (view.huts ?? 0));
-  return Math.min(MOST, Math.max(land, view.habitat ?? 0));
+  const food = fed(view),
+    homes = view.cities === undefined || food < 1 ? Infinity : housed(view.cities, view.rules, view.known);
+  return Math.min(MOST, Math.max(Math.min(food, homes, view.health ?? Infinity), view.habitat ?? 0));
 };
 
 /**

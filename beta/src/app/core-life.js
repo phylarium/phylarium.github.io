@@ -3,8 +3,8 @@
 import { treeCentre, treeHtml } from '../adapters/tree-view.js';
 import { animalAt, dweller } from '../core/life/habitat.js';
 import { treeLayout } from '../core/life/tree-layout.js';
-import { carrying, peopleStep, settlement, wildShares } from '../core/humans/people.js';
-import { LANDMARKS, SEALANES, SKYLINE, VILLAGE } from './core-village.js';
+import { carrying, fed, peopleStep, settlement, wildShares } from '../core/humans/people.js';
+import { DISEASES, ECONOMY, LANDMARKS, SEALANES, SKYLINE, VILLAGE } from './core-village.js';
 
 export const LIFE = Object.freeze({
   dweller,
@@ -13,6 +13,7 @@ export const LIFE = Object.freeze({
   treeHtml,
   treeCentre,
   carrying,
+  fed,
   peopleStep,
   settlement,
   wildShares,
@@ -20,4 +21,6 @@ export const LIFE = Object.freeze({
   landmarks: LANDMARKS,
   skyline: SKYLINE,
   sealanes: SEALANES,
+  economy: ECONOMY,
+  diseases: DISEASES,
 });

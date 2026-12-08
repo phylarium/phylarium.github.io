@@ -111,15 +111,16 @@ const buildingOf = (l, looks) => {
 
 /**
  * Every column people have put on the map, one a texel: links lowest, houses over them, a landmark's own building
- * over those. The first landmark's settlement is the biggest; the others are a third to four fifths of it.
- * @param {readonly Landmark[]} list @param {Looks} looks @param {number} wrap
+ * over those. The first landmark's settlement is the biggest; the others are a third to four fifths of it. Only
+ * the first `cities` landmarks have a settlement; the rest stand alone until people can afford more cities.
+ * @param {readonly Landmark[]} list @param {Looks} looks @param {number} wrap @param {number} [cities]
  * @returns {Column[]}
  */
-export const skyline = (list, looks, wrap) => {
+export const skyline = (list, looks, wrap, cities = Infinity) => {
   const step = grown(list, looks.grows),
     share = (/** @type {Landmark} */ l, /** @type {number} */ k) =>
       Math.min(1, l.done) * (k ? 0.3 + 0.5 * hash(l.v * wrap + l.u + 7) : 1),
-    houses = list.flatMap((l, k) => housesOf(l, step * share(l, k), looks, wrap)),
+    houses = list.slice(0, Math.max(1, cities)).flatMap((l, k) => housesOf(l, step * share(l, k), looks, wrap)),
     all = [
       ...linksOf(list, looks, wrap),
       ...houses.toSorted((a, b) => a.h - b.h),
