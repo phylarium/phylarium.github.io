@@ -1697,6 +1697,7 @@ const SPRITES = {
     'hhhhhhh...',
     '.g...g....',
   ],
+  dieselfuel: ['..kk...', '.kkkkk.', 'kyyyyyk', 'kykykyk', 'kyykyyk', 'kykykyk', 'kyyyyyk', '.kkkkk.'],
   car: ['...rrrr...', '..rcrrcr..', 'rrrrrrrrrr', 'rrrrrrrrry', '.gdg..gdg.', '..g....g..'],
   chainsaw: ['.dddd......', '.d.oo.gkgk.', 'ooooogggggg', 'ooooo.gkgk.'],
   airplane: ['.rrrrrr....', 'g.g..g...r.', 'grrrrrrrrrr', 'g.rrrrrr...', '...g..g....'],

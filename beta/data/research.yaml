@@ -924,14 +924,6 @@
   requires: [cooking]
   needs: [evolved erectus]
 
-- id: caveart
-  name: Cave Art
-  icon: caveArt
-  tab: firstpeople
-  after: life
-  requires: [language]
-  needs: [done caves]
-
 - id: farming
   name: Farming
   icon: farming
@@ -1097,13 +1089,6 @@
 
 # ======== Book › Anthroposphere › Farming and villages (chapter Hands) ========
 
-- id: baking
-  name: Bread
-  icon: baking
-  tab: settling
-  after: life
-  requires: [farming, cooking]
-
 - id: irrigation
   name: Irrigation
   icon: irrigation
@@ -1135,30 +1120,6 @@
   requires: [huts]
   needs: [built huts]
 
-- id: fermenting
-  name: Fermenting
-  icon: fermenting
-  tab: settling
-  after: life
-  requires: [pottery]
-  needs: [built granary]
-
-- id: orchards
-  name: Orchards
-  icon: orchards
-  tab: settling
-  after: life
-  requires: [farming]
-  needs: [built huts]
-
-- id: beekeeping
-  name: Beekeeping
-  icon: beekeeping
-  tab: settling
-  after: life
-  requires: [farming]
-  needs: [built huts]
-
 - id: horses
   name: Riding Horses
   icon: horses
@@ -1174,22 +1135,6 @@
   after: life
   requires: [irrigation]
   needs: [built granary]
-
-- id: saltcuring
-  name: Salting Food
-  icon: saltcuring
-  tab: settling
-  after: life
-  requires: [fishing, pottery]
-  needs: [built granary]
-
-- id: terraces
-  name: Terraced Fields
-  icon: terraces
-  tab: settling
-  after: life
-  requires: [irrigation]
-  needs: [built villages]
 
 - id: towns
   name: Towns
@@ -1291,14 +1236,6 @@
   requires: [cities, barter]
   needs: [built cities]
 
-- id: alphabet
-  name: Alphabet
-  icon: alphabet
-  tab: cities
-  after: life
-  requires: [writing]
-  needs: [built harbors]
-
 - id: laws
   name: Written Laws
   icon: laws
@@ -1322,13 +1259,6 @@
   after: life
   requires: [roads, writing]
   needs: [built harbors]
-
-- id: ciphers
-  name: Secret Codes
-  icon: ciphers
-  tab: cities
-  after: life
-  requires: [alphabet]
 
 - id: money
   name: Coins
@@ -1389,14 +1319,6 @@
   requires: [armies, roads, taxes]
   needs: [built libraries]
 
-- id: census
-  name: Census
-  icon: census
-  tab: cities
-  after: life
-  requires: [empires, arithmetic]
-  needs: [built bridges]
-
 # ======== Book › Anthroposphere › Myths and thinkers (chapter Hands) ========
 
 - id: myths
@@ -1445,60 +1367,12 @@
   requires: [myths, writing]
   needs: [built harbors]
 
-- id: sculpture
-  name: Sculpture
-  icon: sculpture
-  tab: beliefs
-  after: life
-  requires: [temples, bronze]
-  needs: [built harbors]
-
-- id: notation
-  name: Music Notation
-  icon: notation
-  tab: beliefs
-  after: life
-  requires: [flute, writing]
-  needs: [built schools]
-
 - id: philosophy
   name: Philosophy
   icon: philosophy
   tab: beliefs
   after: life
   requires: [epics, proof]
-
-- id: theatre
-  name: Theatre
-  icon: theatre
-  tab: beliefs
-  after: life
-  requires: [epics]
-  needs: [built schools]
-
-- id: mosaics
-  name: Mosaics
-  icon: mosaics
-  tab: beliefs
-  after: life
-  requires: [sculpture, glass]
-  needs: [built schools]
-
-- id: boardgames
-  name: Board Games
-  icon: boardgames
-  tab: beliefs
-  after: life
-  requires: [counting, markets]
-  needs: [built harbors]
-
-- id: ethics
-  name: Ethics
-  icon: ethics
-  tab: beliefs
-  after: life
-  requires: [philosophy]
-  needs: [built palaces]
 
 - id: logic
   name: Logic
@@ -1507,22 +1381,6 @@
   after: life
   requires: [philosophy, proof]
   needs: [built palaces]
-
-- id: perspective
-  name: Perspective
-  icon: perspective
-  tab: beliefs
-  after: life
-  requires: [geometry, mosaics]
-  needs: [built monasteries]
-
-- id: histories
-  name: Histories
-  icon: histories
-  tab: beliefs
-  after: life
-  requires: [epics, libraries]
-  needs: [built bridges]
 
 - id: monasteries
   name: Monasteries
@@ -1558,38 +1416,6 @@
   requires: [printing, humanism]
 
 # ======== Book › Anthroposphere › Rule and law (chapter Hands) ========
-
-- id: guilds
-  name: Guilds
-  icon: guilds
-  tab: rule
-  after: life
-  requires: [towns, markets]
-  needs: [built bridges]
-
-- id: republic
-  name: Republic
-  icon: republic
-  tab: rule
-  after: life
-  requires: [laws, philosophy]
-  needs: [built palaces]
-
-- id: democracy
-  name: Democracy
-  icon: democracy
-  tab: rule
-  after: life
-  requires: [republic, ethics]
-  needs: [built libraries]
-
-- id: senate
-  name: Senate
-  icon: senate
-  tab: rule
-  after: life
-  requires: [republic]
-  needs: [built libraries]
 
 - id: feudalism
   name: Feudalism
@@ -1641,14 +1467,6 @@
   requires: [markets, horses]
   needs: [built temples]
 
-- id: lighthouses
-  name: Lighthouses
-  icon: lighthouses
-  tab: trade
-  after: life
-  requires: [harbors, stonework]
-  needs: [built schools]
-
 - id: silkroad
   name: Silk Road
   icon: silkroad
@@ -1681,13 +1499,6 @@
   requires: [banks, paper]
   needs: [built monasteries]
 
-- id: spices
-  name: Spice Trade
-  icon: spices
-  tab: trade
-  after: life
-  requires: [silkroad, caravels]
-
 - id: voyages
   name: Great Voyages
   icon: voyages
@@ -1702,14 +1513,6 @@
   tab: trade
   after: life
   requires: [voyages]
-
-- id: insurance
-  name: Insurance
-  icon: insurance
-  tab: trade
-  after: life
-  requires: [credit, caravels]
-  needs: [built cathedrals]
 
 - id: companies
   name: Trading Companies
@@ -1733,28 +1536,6 @@
   tab: healing
   after: life
   requires: [gathering, language]
-
-- id: bonesetting
-  name: Bone Setting
-  icon: bonesetting
-  tab: healing
-  after: life
-  requires: [herbs]
-
-- id: midwives
-  name: Midwives
-  icon: midwives
-  tab: healing
-  after: life
-  requires: [herbs, villages]
-  needs: [built villages]
-
-- id: trepanning
-  name: Skull Surgery
-  icon: trepanning
-  tab: healing
-  after: life
-  requires: [bonesetting]
 
 - id: physicians
   name: Physicians
@@ -1821,14 +1602,6 @@
   requires: [glass, geometry]
   needs: [built bridges]
 
-- id: starcatalogue
-  name: Star Catalogue
-  icon: starcatalogue
-  tab: naturalphil
-  after: life
-  requires: [starlore, writing]
-  needs: [built schools]
-
 - id: microbes
   name: Microbes
   icon: microbes
@@ -1836,14 +1609,6 @@
   after: life
   requires: [microscope]
   needs: [built cathedrals]
-
-- id: atomism
-  name: Atomism
-  icon: atomism
-  tab: naturalphil
-  after: life
-  requires: [philosophy]
-  needs: [built palaces]
 
 - id: alchemy
   name: Alchemy
@@ -1870,14 +1635,6 @@
 
 # ======== Book › Anthroposphere › Rights (chapter Smoke) ========
 
-- id: redcross
-  name: Red Cross
-  icon: redcross
-  tab: rights
-  after: life
-  requires: [hospitals, telegraph]
-  needs: [built powerstation]
-
 - id: constitution
   name: Constitution
   icon: constitution
@@ -1886,14 +1643,6 @@
   requires: [parliament, encyclopedia]
   needs: [built blastfurnace]
 
-- id: unions
-  name: Trade Unions
-  icon: unions
-  tab: rights
-  after: life
-  requires: [factories]
-  needs: [built suspension]
-
 - id: billofrights
   name: Bill of Rights
   icon: billofrights
@@ -1901,14 +1650,6 @@
   after: life
   requires: [constitution]
   needs: [built factories]
-
-- id: freepress
-  name: Free Press
-  icon: freepress
-  tab: rights
-  after: life
-  requires: [newspapers, constitution]
-  needs: [built museums]
 
 - id: abolition
   name: End of Slavery
@@ -1935,14 +1676,6 @@
   requires: [suffrage, schools]
   needs: [built airports]
 
-- id: welfare
-  name: Welfare
-  icon: welfare
-  tab: rights
-  after: life
-  requires: [unions, suffrage]
-  needs: [built radiotelescope]
-
 - id: unitednations
   name: United Nations
   icon: unitednations
@@ -1951,46 +1684,7 @@
   requires: [suffrage, wireless]
   needs: [built radiotelescope]
 
-- id: childlabour
-  name: End of Child Labour
-  icon: childlabour
-  tab: rights
-  after: life
-  requires: [unions, publicschools]
-  needs: [built nuclearpower]
-
-- id: humanrights
-  name: Human Rights
-  icon: humanrights
-  tab: rights
-  after: life
-  requires: [unitednations]
-  needs: [built cloud]
-
-- id: equalrights
-  name: Equal Rights
-  icon: equalrights
-  tab: rights
-  after: life
-  requires: [humanrights]
-
 # ======== Book › Anthroposphere › Trade of the world (chapter Smoke) ========
-
-- id: advertising
-  name: Advertising
-  icon: advertising
-  tab: commerce
-  after: life
-  requires: [newspapers]
-  needs: [built factories]
-
-- id: freetrade
-  name: Free Trade
-  icon: freetrade
-  tab: commerce
-  after: life
-  requires: [stockmarket, steamship]
-  needs: [built powerstation]
 
 - id: tourism
   name: Tourism
@@ -2024,14 +1718,6 @@
   requires: [refrigerator, trucks]
   needs: [built subway]
 
-- id: onlineshopping
-  name: Online Shopping
-  icon: onlineshopping
-  tab: commerce
-  after: life
-  requires: [web, creditcards]
-  needs: [built cloud]
-
 # ======== Book › Anthroposphere › Medicine (chapter Smoke) ========
 
 - id: inoculation
@@ -2059,22 +1745,6 @@
   after: life
   requires: [inoculation, dairy, smallpox]
 
-- id: stethoscope
-  name: Stethoscope
-  icon: stethoscope
-  tab: medicine
-  after: life
-  requires: [anatomy]
-  needs: [built factories]
-
-- id: anesthesia
-  name: Anaesthesia
-  icon: anesthesia
-  tab: medicine
-  after: life
-  requires: [anatomy, acids]
-  needs: [built railway]
-
 - id: bloodtypes
   name: Blood Types
   icon: bloodtypes
@@ -2082,14 +1752,6 @@
   after: life
   requires: [anatomy, microscope]
   needs: [built suspension]
-
-- id: dentistry
-  name: Dentistry
-  icon: dentistry
-  tab: medicine
-  after: life
-  requires: [anesthesia]
-  needs: [built museums]
 
 - id: germtheory
   name: Germ Theory
@@ -2151,14 +1813,6 @@
   requires: [sewers, typhoid]
   needs: [built grid]
 
-- id: ambulances
-  name: Ambulances
-  icon: ambulances
-  tab: medicine
-  after: life
-  requires: [car, hospitals]
-  needs: [built nuclearpower]
-
 - id: insulin
   name: Insulin
   icon: insulin
@@ -2202,29 +1856,6 @@
   after: life
   requires: [vaccines, antibiotics, poliovirus]
 
-- id: transplants
-  name: Organ Transplants
-  icon: transplants
-  tab: medicine
-  after: life
-  requires: [bloodtypes, antibiotics]
-  needs: [built dams]
-
-- id: pacemaker
-  name: Pacemaker
-  icon: pacemaker
-  tab: medicine
-  after: life
-  requires: [transistor, transplants]
-
-- id: ultrasound
-  name: Ultrasound
-  icon: ultrasound
-  tab: medicine
-  after: life
-  requires: [sonar, transplants]
-  needs: [built radiotelescope]
-
 - id: genome
   name: Human Genome
   icon: genome
@@ -2232,28 +1863,6 @@
   after: life
   requires: [dnahelix, computer]
   needs: [built radiotelescope]
-
-- id: lifespan
-  name: Long Lives
-  icon: lifespan
-  tab: medicine
-  after: life
-  requires: [cleanwater, antibiotics, polio]
-  needs: [built cloud]
-
-- id: mri
-  name: MRI Scanner
-  icon: mri
-  tab: medicine
-  after: life
-  requires: [computer, ultrasound]
-
-- id: genetherapy
-  name: Gene Therapy
-  icon: genetherapy
-  tab: medicine
-  after: life
-  requires: [genome]
 
 - id: influenza
   name: Influenza
@@ -2273,31 +1882,7 @@
   requires: [genome, polio, influenza]
   needs: [built cloud]
 
-- id: prosthetics
-  name: Bionic Limbs
-  icon: prosthetics
-  tab: medicine
-  after: life
-  requires: [transplants, microchip]
-  needs: [built cloud]
-
 # ======== Book › Anthroposphere › Science (chapter Smoke) ========
-
-- id: spectroscopy
-  name: Spectroscopy
-  icon: spectroscopy
-  tab: science
-  after: life
-  requires: [prism, lenses]
-  needs: [built museums]
-
-- id: celltheory
-  name: Cell Theory
-  icon: celltheory
-  tab: science
-  after: life
-  requires: [microbes]
-  needs: [built factories]
 
 - id: oxygenfound
   name: Discovering Oxygen
@@ -2329,13 +1914,6 @@
   after: life
   requires: [scientificmethod, printing]
   needs: [built railway]
-
-- id: gravitation
-  name: Gravitation
-  icon: gravitation
-  tab: science
-  after: life
-  requires: [lawsofmotion, telescope]
 
 - id: calculus
   name: Calculus
@@ -2414,14 +1992,6 @@
   requires: [thermodynamics]
   needs: [built nuclearpower]
 
-- id: relativity
-  name: Relativity
-  icon: relativity
-  tab: science
-  after: life
-  requires: [emtheory, gravitation]
-  needs: [built dams]
-
 - id: quantum
   name: Quantum Theory
   icon: quantum
@@ -2439,14 +2009,6 @@
   requires: [wireless, telescope]
   needs: [built publicschools]
 
-- id: expanding
-  name: Expanding Universe
-  icon: expanding
-  tab: science
-  after: life
-  requires: [relativity, photography]
-  needs: [built radiotelescope]
-
 - id: dnahelix
   name: Double Helix
   icon: dnahelix
@@ -2463,21 +2025,6 @@
   requires: [greenhouse, ecology]
   needs: [built cloud]
 
-- id: bigbangtheory
-  name: Big Bang Theory
-  icon: bigbangtheory
-  tab: science
-  after: life
-  requires: [expanding, radiotelescope]
-
-- id: movingcontinents
-  name: Moving Continents
-  icon: movingcontinents
-  tab: science
-  after: life
-  requires: [deeptime, sonar]
-  needs: [built radiotelescope]
-
 - id: climatemodels
   name: Climate Models
   icon: climatemodels
@@ -2486,22 +2033,6 @@
   requires: [keeling, microchip]
 
 # ======== Book › Anthroposphere › Modern life (chapter Smoke) ========
-
-- id: newspapers
-  name: Newspapers
-  icon: newspapers
-  tab: modern
-  after: life
-  requires: [printing, postal]
-  needs: [built blastfurnace]
-
-- id: novels
-  name: Novels
-  icon: novels
-  tab: modern
-  after: life
-  requires: [printing, theatre]
-  needs: [built factories]
 
 - id: photography
   name: Photography
@@ -2527,77 +2058,6 @@
   after: life
   requires: [photography, lightbulb]
   needs: [built subway]
-
-- id: paidholidays
-  name: Paid Holidays
-  icon: paidholidays
-  tab: modern
-  after: life
-  requires: [unions, railway]
-  needs: [built highways]
-
-- id: recordedmusic
-  name: Records
-  icon: recordedmusic
-  tab: modern
-  after: life
-  requires: [phonograph]
-  needs: [built nuclearpower]
-
-- id: animation
-  name: Cartoons
-  icon: animation
-  tab: modern
-  after: life
-  requires: [cinema]
-  needs: [built publicschools]
-
-- id: publiclibraries
-  name: Public Libraries
-  icon: publiclibraries
-  tab: modern
-  after: life
-  requires: [libraries, publicschools]
-  needs: [built museums]
-
-- id: football
-  name: Football
-  icon: football
-  tab: modern
-  after: life
-  requires: [publicschools, rubber]
-  needs: [built grid]
-
-- id: videogames
-  name: Video Games
-  icon: videogames
-  tab: modern
-  after: life
-  requires: [computer, television]
-  needs: [built radiotelescope]
-
-- id: openknowledge
-  name: Free Encyclopedia
-  icon: openknowledge
-  tab: modern
-  after: life
-  requires: [web, encyclopedia]
-  needs: [built radiotelescope]
-
-- id: streaming
-  name: Streaming
-  icon: streaming
-  tab: modern
-  after: life
-  requires: [web, recordedmusic]
-  needs: [built cloud]
-
-- id: socialmedia
-  name: Social Media
-  icon: socialmedia
-  tab: modern
-  after: life
-  requires: [smartphones]
 
 # ======== Book › Anthroposphere › Feeding billions (chapter Smoke) ========
 
@@ -2763,14 +2223,6 @@
   requires: [forge]
   needs: [built schools]
 
-- id: horseshoes
-  name: Horseshoes
-  icon: horseshoes
-  tab: metals
-  after: life
-  requires: [forge, horses]
-  needs: [built schools]
-
 - id: steel
   name: Steel
   icon: steel
@@ -2882,14 +2334,6 @@
   requires: [writing]
   needs: [built temples]
 
-- id: chariot
-  name: Chariots
-  icon: chariot
-  tab: crafts
-  after: life
-  requires: [cart, horses, bronze]
-  needs: [built temples]
-
 - id: gears
   name: Gears
   icon: gears
@@ -2897,22 +2341,6 @@
   after: life
   requires: [wheel, bronze]
   needs: [built harbors]
-
-- id: stirrups
-  name: Stirrups
-  icon: stirrups
-  tab: crafts
-  after: life
-  requires: [horses, bronze]
-  needs: [built schools]
-
-- id: spinningwheel
-  name: Spinning Wheel
-  icon: spinningwheel
-  tab: crafts
-  after: life
-  requires: [loom]
-  needs: [built bridges]
 
 - id: paper
   name: Paper
@@ -3092,14 +2520,6 @@
   requires: [aqueducts]
   needs: [built monasteries]
 
-- id: castles
-  name: Castles
-  icon: castles
-  tab: building
-  after: life
-  requires: [walls, feudalism]
-  needs: [built universities]
-
 - id: cathedrals
   name: Cathedrals
   icon: cathedrals
@@ -3118,14 +2538,6 @@
   after: life
   requires: [dugout, weaving]
   needs: [built villages]
-
-- id: astrolabe
-  name: Astrolabe
-  icon: astrolabe
-  tab: ships
-  after: life
-  requires: [starlore, geometry]
-  needs: [built bridges]
 
 - id: tar
   name: Tar
@@ -3159,14 +2571,6 @@
   requires: [ironwork, magnet]
   needs: [built pyramids]
 
-- id: canals
-  name: Canals
-  icon: canals
-  tab: ships
-  after: life
-  requires: [irrigation, waterwheel]
-  needs: [built palaces]
-
 - id: caravels
   name: Caravels
   icon: caravels
@@ -3185,28 +2589,12 @@
 
 # ======== Book › Technosphere › Clocks and lenses (chapter Hands) ========
 
-- id: abacus
-  name: Abacus
-  icon: abacus
-  tab: instruments
-  after: life
-  requires: [arithmetic]
-  needs: [built cities]
-
 - id: lenses
   name: Lenses
   icon: lenses
   tab: instruments
   after: life
   requires: [optics]
-
-- id: spectacles
-  name: Spectacles
-  icon: spectacles
-  tab: instruments
-  after: life
-  requires: [lenses]
-  needs: [built monasteries]
 
 - id: telescope
   name: Telescope
@@ -3311,14 +2699,6 @@
   requires: [coal, kiln]
   needs: [built coal]
 
-- id: spinningjenny
-  name: Spinning Jenny
-  icon: spinningjenny
-  tab: steam
-  after: life
-  requires: [spinningwheel, waterwheel]
-  needs: [built coal]
-
 - id: gaslight
   name: Gas Lights
   icon: gaslight
@@ -3382,21 +2762,6 @@
   after: life
   requires: [machinetools]
 
-- id: sewingmachine
-  name: Sewing Machine
-  icon: sewingmachine
-  tab: steam
-  after: life
-  requires: [machinetools, boneneedle]
-
-- id: bicycle
-  name: Bicycle
-  icon: bicycle
-  tab: steam
-  after: life
-  requires: [machinetools, rubber]
-  needs: [built skyscrapers]
-
 - id: assemblyline
   name: Assembly Line
   icon: assemblyline
@@ -3446,14 +2811,6 @@
   after: life
   requires: [dynamo, periodictable]
 
-- id: stainless
-  name: Stainless Steel
-  icon: stainless
-  tab: metals2
-  after: life
-  requires: [bessemer, periodictable]
-  needs: [built suspension]
-
 - id: titanium
   name: Titanium
   icon: titanium
@@ -3462,23 +2819,7 @@
   requires: [aluminium]
   needs: [built nuclearpower]
 
-- id: superalloys
-  name: Superalloys
-  icon: superalloys
-  tab: metals2
-  after: life
-  requires: [titanium]
-  needs: [built subway]
-
 # ======== Book › Technosphere › Cities of steel (chapter Smoke) ========
-
-- id: streetlights
-  name: Street Lights
-  icon: streetlights
-  tab: building2
-  after: life
-  requires: [gaslight]
-  needs: [built factories]
 
 - id: reinforced
   name: Reinforced Concrete
@@ -3523,14 +2864,6 @@
   requires: [girders, elevator]
   needs: [people 1500000000, built powerstation]
 
-- id: tunnels
-  name: Tunnels
-  icon: tunnels
-  tab: building2
-  after: life
-  requires: [dynamite, railway]
-  needs: [built nuclearpower]
-
 - id: subway
   name: Underground Railway
   icon: subway
@@ -3540,30 +2873,7 @@
   requires: [railway, sewers]
   needs: [built nuclearpower]
 
-- id: airconditioning
-  name: Air Conditioning
-  icon: airconditioning
-  tab: building2
-  after: life
-  requires: [refrigerator]
-  needs: [built publicschools]
-
 # ======== Book › Technosphere › Steamships (chapter Smoke) ========
-
-- id: sextant
-  name: Sextant
-  icon: sextant
-  tab: ships2
-  after: life
-  requires: [astrolabe, telescope]
-  needs: [built coal]
-
-- id: chronometer
-  name: Marine Chronometer
-  icon: chronometer
-  tab: ships2
-  after: life
-  requires: [pendulum, sextant]
 
 - id: steamship
   name: Steamships
@@ -3572,14 +2882,6 @@
   after: life
   requires: [steamengine, galleons]
   needs: [built factories]
-
-- id: propeller
-  name: Propeller
-  icon: propeller
-  tab: ships2
-  after: life
-  requires: [steamship, screw]
-  needs: [built museums]
 
 - id: ironhull
   name: Iron Hulls
@@ -3597,22 +2899,6 @@
   requires: [ironhull, oilwells]
   needs: [built nuclearpower]
 
-- id: submarine
-  name: Submarine
-  icon: submarine
-  tab: ships2
-  after: life
-  requires: [ironhull, diesel]
-  needs: [built grid]
-
-- id: icebreakers
-  name: Icebreakers
-  icon: icebreakers
-  tab: ships2
-  after: life
-  requires: [ironhull, diesel]
-  needs: [built subway]
-
 - id: trawlers
   name: Trawlers
   icon: trawlers
@@ -3620,13 +2906,6 @@
   after: life
   requires: [diesel, ironhull]
   needs: [built publicschools]
-
-- id: sonar
-  name: Sonar
-  icon: sonar
-  tab: ships2
-  after: life
-  requires: [submarine, wireless]
 
 # ======== Book › Technosphere › Chemistry (chapter Smoke) ========
 
@@ -3637,29 +2916,6 @@
   after: life
   requires: [alchemy, glass]
   needs: [built blastfurnace]
-
-- id: soap
-  name: Soap
-  icon: soap
-  tab: chemistry
-  after: life
-  requires: [acids]
-
-- id: dyes
-  name: Synthetic Dyes
-  icon: dyes
-  tab: chemistry
-  after: life
-  requires: [coke, acids]
-  needs: [built factories]
-
-- id: dynamite
-  name: Dynamite
-  icon: dynamite
-  tab: chemistry
-  after: life
-  requires: [acids, mining]
-  needs: [built railway]
 
 - id: rubber
   name: Rubber
@@ -3701,14 +2957,6 @@
   requires: [acids, refinery]
   needs: [built highways]
 
-- id: detergents
-  name: Detergents
-  icon: detergents
-  tab: chemistry
-  after: life
-  requires: [soap, refinery]
-  needs: [built nuclearpower]
-
 - id: catalysts
   name: Catalysts
   icon: catalysts
@@ -3731,14 +2979,6 @@
   tab: chemistry
   after: life
   requires: [electrolysis, catalysts]
-
-- id: fibreglass
-  name: Fibreglass
-  icon: fibreglass
-  tab: chemistry
-  after: life
-  requires: [glass, plastics]
-  needs: [built dams]
 
 - id: carbonfibre
   name: Carbon Fibre
@@ -3812,22 +3052,6 @@
   requires: [electromagnet, dynamo]
   needs: [built skyscrapers]
 
-- id: hydro
-  name: Hydro Power
-  icon: hydro
-  tab: electricity
-  after: life
-  requires: [dams, dynamo]
-  needs: [built grid]
-
-- id: washingmachine
-  name: Washing Machine
-  icon: washingmachine
-  tab: electricity
-  after: life
-  requires: [electricmotor, plumbing]
-  needs: [built suspension]
-
 - id: ac
   name: Alternating Current
   icon: ac
@@ -3842,14 +3066,6 @@
   after: life
   requires: [lightbulb]
   needs: [built suspension]
-
-- id: neonsigns
-  name: Neon Signs
-  icon: neonsigns
-  tab: electricity
-  after: life
-  requires: [lightbulb]
-  needs: [built highways]
 
 - id: trams
   name: Trams
@@ -3892,14 +3108,6 @@
   requires: [oilwells, acids]
   needs: [built railway]
 
-- id: kerosene
-  name: Kerosene Lamps
-  icon: kerosene
-  tab: oil
-  after: life
-  requires: [refinery]
-  needs: [built museums]
-
 - id: asphalt
   name: Asphalt
   icon: asphalt
@@ -3916,20 +3124,21 @@
   requires: [refinery, machinetools]
   needs: [built powerstation]
 
-- id: airships
-  name: Airships
-  icon: airships
+# Diesel: the fuel comes before the engine that burns it (2026-12-08).
+- id: dieselfuel
+  name: Diesel
+  icon: dieselfuel
   tab: oil
   after: life
-  requires: [aluminium, mH2]
-  needs: [built nuclearpower]
+  requires: [refinery]
+  needs: [built powerstation]
 
 - id: diesel
   name: Diesel Engine
   icon: diesel
   tab: oil
   after: life
-  requires: [combustion]
+  requires: [combustion, dieselfuel]
   needs: [built skyscrapers]
 
 - id: car
@@ -3981,14 +3190,6 @@
   requires: [car, asphalt, reinforced]
   needs: [built suspension]
 
-- id: helicopter
-  name: Helicopter
-  icon: helicopter
-  tab: oil
-  after: life
-  requires: [airplane]
-  needs: [built subway]
-
 - id: jetengine
   name: Jet Engine
   icon: jetengine
@@ -4023,35 +3224,12 @@
 
 # ======== Book › Technosphere › Messages (chapter Smoke) ========
 
-- id: semaphore
-  name: Signal Towers
-  icon: semaphore
-  tab: messages
-  after: life
-  requires: [telescope, messengers]
-  needs: [built blastfurnace]
-
 - id: telegraph
   name: Telegraph
   icon: telegraph
   tab: messages
   after: life
   requires: [battery, electromagnet]
-
-- id: morse
-  name: Morse Code
-  icon: morse
-  tab: messages
-  after: life
-  requires: [telegraph]
-  needs: [built railway]
-
-- id: seacable
-  name: Undersea Cable
-  icon: seacable
-  tab: messages
-  after: life
-  requires: [telegraph, steamship, rubber]
 
 - id: telephone
   name: Telephone
@@ -4061,35 +3239,12 @@
   requires: [telegraph]
   needs: [built skyscrapers]
 
-- id: phonograph
-  name: Phonograph
-  icon: phonograph
-  tab: messages
-  after: life
-  requires: [machinetools, telephone]
-
-- id: tapes
-  name: Magnetic Tape
-  icon: tapes
-  tab: messages
-  after: life
-  requires: [phonograph, plastics]
-  needs: [built subway]
-
 - id: wireless
   name: Radio
   icon: wireless
   tab: messages
   after: life
   requires: [vacuumtubes, emtheory]
-
-- id: television
-  name: Television
-  icon: television
-  tab: messages
-  after: life
-  requires: [wireless, cinema]
-  needs: [built highways]
 
 - id: radar
   name: Radar
@@ -4105,21 +3260,6 @@
   tab: messages
   after: life
   requires: [silicon, quantum, vacuumtubes]
-
-- id: lasers
-  name: Lasers
-  icon: lasers
-  tab: messages
-  after: life
-  requires: [quantum]
-
-- id: fibreoptics
-  name: Fibre Optics
-  icon: fibreoptics
-  tab: messages
-  after: life
-  requires: [lasers, glass]
-  needs: [built radiotelescope]
 
 - id: cellphones
   name: Mobile Phones
@@ -4192,14 +3332,6 @@
   requires: [computer]
   needs: [built skyscrapers]
 
-- id: encryption
-  name: Encryption
-  icon: encryption
-  tab: computing
-  after: life
-  requires: [ciphers, computer]
-  needs: [built grid]
-
 - id: microchip
   name: Microchip
   icon: microchip
@@ -4248,14 +3380,6 @@
   requires: [internet]
   needs: [built publicschools]
 
-- id: opensource
-  name: Open Source
-  icon: opensource
-  tab: computing
-  after: life
-  requires: [programming, internet]
-  needs: [built radiotelescope]
-
 - id: robots
   name: Industrial Robots
   icon: robots
@@ -4279,14 +3403,6 @@
   after: life
   requires: [robots, plastics]
 
-- id: searchengines
-  name: Search Engines
-  icon: searchengines
-  tab: computing
-  after: life
-  requires: [web]
-  needs: [built radiotelescope]
-
 - id: cloud
   name: Cloud Computing
   icon: cloudIcon
@@ -4297,14 +3413,6 @@
   needs: [built radiotelescope]
 
 # ======== Book › Technosphere › The atom (chapter Smoke) ========
-
-- id: carbondating
-  name: Carbon Dating
-  icon: carbondating
-  tab: atom
-  after: life
-  requires: [radioactivity, deeptime]
-  needs: [built skyscrapers]
 
 - id: fission
   name: Splitting the Atom
@@ -4338,14 +3446,6 @@
   requires: [refrigerator]
   needs: [built dams]
 
-- id: atomicclock
-  name: Atomic Clock
-  icon: atomicclock
-  tab: atom
-  after: life
-  requires: [quantum, chronometer]
-  needs: [built radiotelescope]
-
 - id: nuclearpower
   name: Nuclear Power
   icon: nuclearpower
@@ -4354,14 +3454,6 @@
   after: life
   requires: [reactor, grid]
   needs: [people 2500000000, built highways]
-
-- id: isotopes
-  name: Medical Isotopes
-  icon: isotopes
-  tab: atom
-  after: life
-  requires: [reactor, xrays]
-  needs: [built nuclearpower]
 
 - id: superconductors
   name: Superconductors
@@ -4396,14 +3488,6 @@
   requires: [smog, acids]
   needs: [built skyscrapers]
 
-- id: oilspills
-  name: Oil Spills
-  icon: oilspills
-  tab: smokewaste
-  after: life
-  requires: [tankers]
-  needs: [built airports]
-
 - id: leadpetrol
   name: Leaded Petrol
   icon: leadpetrol
@@ -4419,22 +3503,6 @@
   after: life
   requires: [chainsaw]
   needs: [built highways]
-
-- id: dustbowl
-  name: Dust Bowl
-  icon: dustbowl
-  tab: smokewaste
-  after: life
-  requires: [tractor]
-  needs: [built suspension]
-
-- id: stripmining
-  name: Strip Mining
-  icon: stripmining
-  tab: smokewaste
-  after: life
-  requires: [dynamite, trucks]
-  needs: [built nuclearpower]
 
 - id: overfishing
   name: Overfishing
@@ -4452,14 +3520,6 @@
   requires: [ecology, clearcutting, overfishing]
   needs: [built cloud]
 
-- id: landfills
-  name: Landfills
-  icon: landfills
-  tab: smokewaste
-  after: life
-  requires: [supermarkets, trucks]
-  needs: [built publicschools]
-
 - id: ozonehole
   name: Ozone Hole
   icon: ozonehole
@@ -4467,54 +3527,7 @@
   after: life
   requires: [refrigerator, keeling]
 
-- id: plasticwaste
-  name: Plastic Waste
-  icon: plasticwaste
-  tab: smokewaste
-  after: life
-  requires: [plastics, landfills]
-  needs: [built radiotelescope]
-
-- id: microplastics
-  name: Microplastics
-  icon: microplastics
-  tab: smokewaste
-  after: life
-  requires: [plasticwaste, microscope]
-
 # ======== Book › Technosphere › Clean energy (chapter Repair) ========
-
-- id: geothermal
-  name: Geothermal Power
-  icon: geothermal
-  tab: cleanenergy
-  after: life
-  requires: [volcano, oilwells]
-  needs: [built solarcells]
-
-- id: tidalpower
-  name: Tidal Power
-  icon: tidalpower
-  tab: cleanenergy
-  after: life
-  requires: [tides, dams]
-  needs: [built solarcells]
-
-- id: bikelanes
-  name: Cycle Lanes
-  icon: bikelanes
-  tab: cleanenergy
-  after: life
-  requires: [bicycle]
-  needs: [built verticalfarms]
-
-- id: windturbines
-  name: Wind Turbines
-  icon: windturbines
-  tab: cleanenergy
-  after: life
-  requires: [windmill, carbonfibre]
-  needs: [built solarcells]
 
 - id: solarcells
   name: Solar Cells
@@ -4533,14 +3546,6 @@
   requires: [transistor, lightbulb]
   needs: [built nationalparks]
 
-- id: lithium
-  name: Lithium Batteries
-  icon: lithium
-  tab: cleanenergy
-  after: life
-  requires: [battery, microchip]
-  needs: [built nationalparks]
-
 - id: heatpumps
   name: Heat Pumps
   icon: heatpumps
@@ -4548,21 +3553,6 @@
   after: life
   requires: [refrigerator, solarcells]
   needs: [built nationalparks]
-
-- id: greenhydrogen
-  name: Green Hydrogen
-  icon: greenhydrogen
-  tab: cleanenergy
-  after: life
-  requires: [electrolysis, solarcells, windturbines]
-  needs: [built verticalfarms]
-
-- id: electriccars
-  name: Electric Cars
-  icon: electriccars
-  tab: cleanenergy
-  after: life
-  requires: [lithium, car]
 
 - id: smartgrid
   name: Smart Grid
@@ -4579,28 +3569,6 @@
   after: life
   requires: [heatpumps, windows]
   needs: [built verticalfarms]
-
-- id: electricplanes
-  name: Electric Planes
-  icon: electricplanes
-  tab: cleanenergy
-  after: life
-  requires: [lithium, airliners]
-  needs: [built verticalfarms]
-
-- id: highspeedrail
-  name: High-Speed Rail
-  icon: highspeedrail
-  tab: cleanenergy
-  after: life
-  requires: [trams, smartgrid]
-
-- id: greenroofs
-  name: Green Roofs
-  icon: greenroofs
-  tab: cleanenergy
-  after: life
-  requires: [passivehouses]
 
 - id: fusionpower
   name: Fusion Power
@@ -4628,14 +3596,6 @@
   requires: [catalysts, leadpetrol]
   needs: [built solarcells]
 
-- id: reforestation
-  name: Planting Forests
-  icon: reforestation
-  tab: mending
-  after: life
-  requires: [clearcutting]
-  needs: [built nationalparks]
-
 - id: cleanair
   name: Clean Air
   icon: cleanair
@@ -4652,22 +3612,6 @@
   requires: [ecology]
   needs: [built solarcells]
 
-- id: organicfarming
-  name: Organic Farming
-  icon: organicfarming
-  tab: mending
-  after: life
-  requires: [pesticides, ecology]
-  needs: [built nationalparks]
-
-- id: marinereserves
-  name: Protected Seas
-  icon: marinereserves
-  tab: mending
-  after: life
-  requires: [overfishing, nationalparks]
-  needs: [built nationalparks]
-
 - id: rewilding
   name: Rewilding
   icon: rewilding
@@ -4676,21 +3620,6 @@
   requires: [nationalparks, extinctionwave]
   needs: [built nationalparks]
 
-- id: seedvault
-  name: Seed Vault
-  icon: seedvault
-  tab: mending
-  after: life
-  requires: [cryogenics, organicfarming]
-
-- id: recycling
-  name: Recycling
-  icon: recycling
-  tab: mending
-  after: life
-  requires: [landfills]
-  needs: [built solarcells]
-
 - id: montreal
   name: Ozone Treaty
   icon: montreal
@@ -4698,20 +3627,6 @@
   after: life
   requires: [ozonehole, unitednations]
   needs: [built solarcells]
-
-- id: coralnurseries
-  name: Coral Gardens
-  icon: coralnurseries
-  tab: mending
-  after: life
-  requires: [marinereserves]
-
-- id: speciesrescue
-  name: Species Rescue
-  icon: speciesrescue
-  tab: mending
-  after: life
-  requires: [rewilding, genome]
 
 - id: verticalfarms
   name: Vertical Farms
@@ -4729,51 +3644,12 @@
   requires: [solarcells, cleanwater]
   needs: [built verticalfarms]
 
-- id: labmeat
-  name: Grown Meat
-  icon: labmeat
-  tab: mending
-  after: life
-  requires: [genetherapy, verticalfarms]
-  needs: [built verticalfarms]
-
-- id: carboncapture
-  name: Carbon Capture
-  icon: carboncapture
-  tab: mending
-  after: life
-  requires: [climatemodels, catalysts]
-  needs: [built verticalfarms]
-
 - id: parisagreement
   name: Climate Treaty
   icon: parisagreement
   tab: mending
   after: life
   requires: [climatemodels, montreal]
-  needs: [built verticalfarms]
-
-- id: repairable
-  name: Right to Repair
-  icon: repairable
-  tab: mending
-  after: life
-  requires: [recycling, opensource]
-  needs: [built verticalfarms]
-
-- id: circulareconomy
-  name: Circular Economy
-  icon: circulareconomy
-  tab: mending
-  after: life
-  requires: [repairable]
-
-- id: citizenscience
-  name: Citizen Science
-  icon: citizenscience
-  tab: mending
-  after: life
-  requires: [socialmedia, ecology]
   needs: [built verticalfarms]
 
 # ======== Book › Technosphere › Rockets (chapter Skies) ========
@@ -4810,27 +3686,6 @@
   requires: [multistage, wireless]
   needs: [built spaceport]
 
-- id: weathersats
-  name: Weather Satellites
-  icon: weathersats
-  tab: rockets
-  after: life
-  requires: [satellite, climatemodels]
-
-- id: satellitetv
-  name: Satellite TV
-  icon: satellitetv
-  tab: rockets
-  after: life
-  requires: [satellite, television]
-
-- id: gps
-  name: Satellite Navigation
-  icon: gps
-  tab: rockets
-  after: life
-  requires: [satellite, atomicclock]
-
 - id: spaceflight
   name: A Person in Space
   icon: spaceflight
@@ -4855,27 +3710,6 @@
   requires: [spaceflight, nylon]
   needs: [built spaceflight]
 
-- id: grandtour
-  name: Grand Tour
-  icon: grandtour
-  tab: rockets
-  after: life
-  requires: [probes]
-
-- id: cometlander
-  name: Comet Lander
-  icon: cometlander
-  tab: rockets
-  after: life
-  requires: [probes, famous]
-
-- id: sunprobe
-  name: Sun Probe
-  icon: sunprobe
-  tab: rockets
-  after: life
-  requires: [probes, solarwind]
-
 - id: spacewalk
   name: Spacewalk
   icon: spacewalk
@@ -4889,27 +3723,6 @@
   tab: rockets
   after: life
   requires: [spacewalk, computer]
-
-- id: moonlanding
-  name: Moon Landing
-  icon: moonlanding
-  tab: rockets
-  after: life
-  requires: [docking]
-
-- id: lunarrover
-  name: Moon Buggy
-  icon: lunarrover
-  tab: rockets
-  after: life
-  requires: [moonlanding]
-
-- id: earthrise
-  name: Earthrise
-  icon: earthrise
-  tab: rockets
-  after: life
-  requires: [moonlanding, photography]
 
 # ======== Book › Technosphere › Spacefaring (chapter Skies) ========
 
@@ -4926,14 +3739,6 @@
   tab: spacefaring
   after: life
   requires: [probes, accelerators]
-  needs: [built reusable]
-
-- id: solarsail
-  name: Solar Sail
-  icon: solarsail
-  tab: spacefaring
-  after: life
-  requires: [probes, solarwind]
   needs: [built reusable]
 
 - id: fusiondrive
@@ -4957,20 +3762,6 @@
   after: life
   requires: [docking, carbonfibre]
 
-- id: spacemedicine
-  name: Space Medicine
-  icon: spacemedicine
-  tab: spacefaring
-  after: life
-  requires: [spacestation]
-
-- id: spacetelescope
-  name: Space Telescope
-  icon: spacetelescope
-  tab: spacefaring
-  after: life
-  requires: [shuttle, telescope]
-
 - id: reusable
   name: Reusable Rockets
   icon: reusable
@@ -4978,21 +3769,6 @@
   builds: Landing pad
   after: life
   requires: [shuttle, supercomputers]
-
-- id: exoplanets
-  name: Other Worlds
-  icon: exoplanets
-  tab: spacefaring
-  after: life
-  requires: [spacetelescope]
-
-- id: spacetourism
-  name: Space Tourism
-  icon: spacetourism
-  tab: spacefaring
-  after: life
-  requires: [reusable, tourism]
-  needs: [built reusable]
 
 - id: moonbase
   name: Moon Base
@@ -5029,13 +3805,6 @@
   tab: spacefaring
   after: life
   requires: [asteroidmining, spacestation]
-
-- id: terraforming
-  name: Terraforming
-  icon: terraforming
-  tab: spacefaring
-  after: life
-  requires: [marsbase, carboncapture]
 
 - id: spacehabitat
   name: Space Habitat
