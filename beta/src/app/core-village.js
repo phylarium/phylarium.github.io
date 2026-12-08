@@ -1,12 +1,12 @@
 // The village part of CORE.life: the village people build by themselves.
 import { allBuilt, buildOn, built, finished, pickSite, toBegin } from '../core/humans/landmarks.js';
 
-import { aboard, fishing, lanes } from '../core/humans/sealanes.js';
+import { afloat, fishing, lanes } from '../core/humans/sealanes.js';
 import { grown, skyline } from '../core/humans/skyline.js';
 
 export const LANDMARKS = Object.freeze({ allBuilt, buildOn, built, finished, pickSite, toBegin });
 export const SKYLINE = Object.freeze({ grown, skyline });
-export const SEALANES = Object.freeze({ aboard, fishing, lanes });
+export const SEALANES = Object.freeze({ afloat, fishing, lanes });
 import {
   BUILDINGS,
   BUILDING_ORDER,

@@ -128,23 +128,24 @@ const cityLink = (pen, t, col) => {
   return cityTrack(cityAt(pen, 0, -3), t, col);
 };
 
-// Traffic: cars on the roads and trains on the rails, moving along the way from square to square a quarter of a
-// square each time the close-up is drawn. A car comes every CAR_GAP squares; a train is rarer and has wagons.
-const CAR_GAP = 6,
+// Traffic: cars on the roads and trains on the rails, moving along the way from square to square, a square in
+// CAR_MS (drawn many times a second, tile-moving.js). A car comes every CAR_GAP squares; a train is rarer and has wagons.
+const CAR_MS = 1600,
+  CAR_GAP = 6,
   TRAIN_GAP = 34,
   TRAIN_WAGONS = 4,
   CAR_PAINTS = ['#d8473a', '#e8c63a', '#3a7bd8', '#f0f0f0', '#2f2f36'],
   TRAIN_PAINTS = ['#2f2f36', '#8a4a3a', '#8a4a3a', '#6a6f78'];
 /**
- * The vehicles on the square `along` the way at a frame: how far across it each is (0..1), and its color.
- * @param {number} along @param {number} frame @param {string} link
+ * The vehicles on the square `along` the way when the traffic has gone `gone` squares: how far across it each is (0..1), and its color.
+ * @param {number} along @param {number} gone @param {string} link
  * @returns {{ f: number, color: string }[]}
  */
-const cityVehicles = (along, frame, link) => {
+const cityVehicles = (along, gone, link) => {
   const train = link === 'railway',
     gap = train ? TRAIN_GAP : CAR_GAP,
-    d = (((frame * 0.25 - along) % gap) + gap) % gap,
-    which = Math.abs(Math.floor((frame * 0.25 - along) / gap));
+    d = (((gone - along) % gap) + gap) % gap,
+    which = Math.abs(Math.floor((gone - along) / gap));
   return upTo(train ? TRAIN_WAGONS : 1)
     .map(w => ({ f: d - 0.5 * w, color: (train ? TRAIN_PAINTS[w] : CAR_PAINTS[which % CAR_PAINTS.length]) ?? '#888' }))
     .filter(one => one.f >= 0 && one.f < 1);
@@ -155,9 +156,9 @@ const cityNext = (t, col, step) =>
     const there = skylineAt((t.v + o.dv) * Terrain.TEX_W + ((t.u + o.du + Terrain.TEX_W) % Terrain.TEX_W));
     return there?.along === (col.along ?? 0) + step;
   });
-/** The traffic on a square: each vehicle on the way in from the square before or out to the one after. @param {CityPen} pen @param {CitySquare} t @param {CityColumn} col @param {number} frame */
-const cityTraffic = (pen, t, col, frame) =>
-  cityVehicles(col.along ?? 0, frame, col.link ?? '').map(one => {
+/** The traffic on a square: each vehicle on the way in from the square before or out to the one after. @param {CityPen} pen @param {CitySquare} t @param {CityColumn} col @param {number} gone */
+const cityTraffic = (pen, t, col, gone) =>
+  cityVehicles(col.along ?? 0, gone, col.link ?? '').map(one => {
     const o = cityNext(t, col, one.f < 0.5 ? -1 : 1) ?? { du: 0, dv: 0 },
       far = Math.abs(2 * one.f - 1),
       x = pen.x + Math.round((o.du - o.dv) * 5 * far),
@@ -205,21 +206,20 @@ const cityTile = (pen, t, col) =>
       ? (CITY_SHAPES[col.shape] ?? CITY_SHAPES['block'])?.(pen, { ...col, r: 6, h: col.h * CITY_K })
       : cityHouses(pen, col);
 
-/** @type {HTMLElement} */ (document.getElementById('tiles')).addEventListener('drawn', e => {
-  const canvas = /** @type {HTMLCanvasElement | null} */ (document.querySelector('#tiles canvas')),
-    tiles = Tiles.model()?.tiles ?? [];
+/** @type {HTMLElement} */ (document.getElementById('tiles')).addEventListener('drawn', () => {
+  const canvas = /** @type {HTMLCanvasElement | null} */ (document.querySelector('#tiles canvas'));
   if (!canvas) return;
   const g = context2d(canvas);
-  tiles.map(t => {
+  (Tiles.model()?.tiles ?? []).map(t => {
     const col = skylineAt(t.i),
       [x = 0, y = 0] = Tiles.top(t);
     return col && cityTile({ g, x, y }, t, col);
   });
-  // The traffic goes over every track, a bridge's deck three pixels up.
-  const frame = Math.floor(/** @type {CustomEvent<number>} */ (e).detail / 400);
-  tiles.map(t => {
+});
+/** Draws the traffic over every track of the close-up as it is at `now` (ms), a bridge's deck three pixels up (tile-moving.js). @param {CanvasRenderingContext2D} g @param {number} now */
+const cityTrafficOnTiles = (g, now) =>
+  (Tiles.model()?.tiles ?? []).map(t => {
     const col = skylineAt(t.i),
       [x = 0, y = 0] = Tiles.top(t);
-    return col?.link && col.shape === 'flat' && cityTraffic({ g, x, y: y - (t.water ? 3 : 0) }, t, col, frame);
+    return col?.link && col.shape === 'flat' && cityTraffic({ g, x, y: y - (t.water ? 3 : 0) }, t, col, now / CAR_MS);
   });
-});

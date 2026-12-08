@@ -117,6 +117,7 @@ const ASSETS = [
   `landmarks.js${V}`,
   `skyline.js${V}`,
   `ships.js${V}`,
+  `tile-moving.js${V}`,
   `account.js${V}`,
   `main.js${V}`,
   `update.js${V}`,

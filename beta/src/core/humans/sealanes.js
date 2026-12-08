@@ -114,14 +114,16 @@ export const fishing = (sites, sea, size, count) =>
     .filter(path => path.length >= LANE_MIN && path.length <= 3 * FISH_REACH);
 
 /**
- * Whether a ship is on the texel `along` a lane of `len` texels, when ships have sailed `sailed` texels: one ship
- * for every `gap` texels of the lane (one at least), each to the lane's end and back.
+ * The ships on the texel `along` a lane of `len` texels, when ships have sailed `sailed` texels: how far past the
+ * texel each is, towards the lane's next one (0 up to 1). There is one ship for every `gap` texels of the lane
+ * (one at least), each sailing to the lane's end and back.
  * @param {{ along: number, len: number, gap: number }} on @param {number} sailed
  */
-export const aboard = (on, sailed) => {
+export const afloat = (on, sailed) => {
   const there = Math.max(1, on.len - 1),
     ships = Math.max(1, Math.round(on.len / on.gap));
-  return Array.from({ length: ships }, (_, k) => (sailed + (k * 2 * there) / ships) % (2 * there)).some(
-    x => Math.floor(x <= there ? x : 2 * there - x) === on.along,
-  );
+  return Array.from({ length: ships }, (_, k) => (sailed + (k * 2 * there) / ships) % (2 * there))
+    .map(x => (x <= there ? x : 2 * there - x))
+    .filter(x => Math.floor(x) === on.along)
+    .map(x => x - on.along);
 };
