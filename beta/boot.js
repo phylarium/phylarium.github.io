@@ -64,6 +64,7 @@ const GAME_SCRIPTS = [
   'tile-zoom.js',
   'landmarks.js',
   'skyline.js',
+  'ships.js',
   'account.js',
   'main.js',
   'update.js',

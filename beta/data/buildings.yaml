@@ -68,3 +68,16 @@ links:
   railway: { shape: flat, h: 0, color: '#3a3430', every: 1, dv: 0 }
   highways: { shape: flat, h: 0, color: '#5c5c62', every: 1, dv: 1 }
   grid: { shape: mast, h: 4, color: '#6e7478', every: 4, dv: -1 }
+
+# ships: on the sea (ships.js; the lanes are src/core/humans/sealanes.js). Trade ships sail between the settlements
+#   by the sea from the first `lanes` card on, and look like the last one developed; `speed` in tiles a second,
+#   one ship for every `gap` tiles of a lane. `fishing`: its card puts `boats` fishing boats off each such
+#   settlement. hull and top are colors, `h` the height of the sail, the funnel or the boxes in pixels.
+ships:
+  speed: 0.6
+  gap: 40
+  lanes:
+    - { card: sailboats, hull: '#6a4a2c', top: '#f4f0e0', h: 2 }
+    - { card: steamship, hull: '#2f2f36', top: '#9a9aa2', h: 1 }
+    - { card: containers, hull: '#2f2f36', top: '#d8473a', h: 1 }
+  fishing: { card: fishing, hull: '#7a5a3a', top: '#e9dcbd', h: 1, boats: 2, speed: 0.1 }

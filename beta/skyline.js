@@ -124,14 +124,15 @@ const skylineSync = (() => {
     // oxlint-disable-next-line fp/no-mutation -- the one memo of this function
     last.key = key;
     const columns = skylineNow(),
-      shown = columns.map(c => `${c.u},${c.v},${c.h},${c.roof}`).join(' ');
+      sea = shipLanes(), // ships.js
+      shown = `${columns.map(c => `${c.u},${c.v},${c.h},${c.roof}`).join(' ')}|${sea.key}`;
     // The scene works out where every column is on the screen anew when told, so it is told only of a change.
     if (shown === last.shown) return last.at;
     // oxlint-disable-next-line fp/no-mutation -- the same memo: what the scene was last told
     last.shown = shown;
     // oxlint-disable-next-line fp/no-mutation -- the same memo: the columns by texel, for the close-up
     last.at = new Map(columns.map(c => [c.v * Terrain.TEX_W + c.u, c]));
-    Scene.setStructures(columns);
+    Scene.setStructures([...columns, ...sea.columns]);
     return last.at;
   };
 })();

@@ -12,8 +12,12 @@ import { apart } from './landmarks.js';
 /** @typedef {{ shape: string, h: number, roof: string, wall: string, windows?: boolean }} Look */
 /** @typedef {{ shape: string, h: number, color: string, every: number, dv: number }} Link */
 /** @typedef {{ upTo: number, roof: string, wall: string, windows?: boolean }} House */
+/** A ship's look: the card it comes with, its hull and what stands on it (a sail, a funnel, boxes), `h` pixels high. */
+/** @typedef {{ card: string, hull: string, top: string, h: number }} Ship */
+/** The ships (buildings.yaml): how fast they sail and how far apart, the trade ships by card, and the fishing boats. */
+/** @typedef {{ speed: number, gap: number, lanes: readonly Ship[], fishing: Ship & { boats: number, speed: number } }} Ships */
 /** The looks (buildings.yaml). */
-/** @typedef {{ grows: readonly string[], size: readonly number[], tall: readonly number[], ground: readonly { from: number, color: string, name: string }[], houses: readonly House[], looks: Record<string, Look>, links: Record<string, Link> }} Looks */
+/** @typedef {{ grows: readonly string[], size: readonly number[], tall: readonly number[], ground: readonly { from: number, color: string, name: string }[], houses: readonly House[], looks: Record<string, Look>, links: Record<string, Link>, ships: Ships }} Looks */
 
 /** A number from 0 to 1 that is always the same for n. @param {number} n */
 const hash = n => (Math.imul(n + 0x9e3779b9, 2654435761) >>> 8) / 16777216;
