@@ -1580,9 +1580,9 @@
   tab: healing
   after: life
   auto: true
-  disease: { cap: 300000000, cure: quarantine, toll: 0.35 }
+  disease: { cap: 220000000, cure: quarantine, toll: 0.35 }
   requires: [cathedrals]
-  needs: [people 300000000]
+  needs: [people 220000000]
 
 - id: quarantine
   name: Quarantine
@@ -1734,9 +1734,9 @@
   tab: medicine
   after: life
   auto: true
-  disease: { cap: 700000000, cure: vaccines, toll: 0.2 }
+  disease: { cap: 450000000, cure: vaccines, toll: 0.2 }
   requires: [coal]
-  needs: [people 700000000]
+  needs: [people 450000000]
 
 - id: vaccines
   name: Vaccines
@@ -1783,9 +1783,9 @@
   tab: medicine
   after: life
   auto: true
-  disease: { cap: 1800000000, cure: sewers, toll: 0.15 }
+  disease: { cap: 1600000000, cure: sewers, toll: 0.15 }
   requires: [skyscrapers]
-  needs: [people 1800000000]
+  needs: [people 1600000000]
 
 - id: sewers
   name: Sewers
@@ -1801,9 +1801,9 @@
   tab: medicine
   after: life
   auto: true
-  disease: { cap: 2200000000, cure: cleanwater, toll: 0.1 }
+  disease: { cap: 2000000000, cure: cleanwater, toll: 0.1 }
   requires: [skyscrapers]
-  needs: [people 2200000000]
+  needs: [people 2000000000]
 
 - id: cleanwater
   name: Clean Water
@@ -1827,9 +1827,9 @@
   tab: medicine
   after: life
   auto: true
-  disease: { cap: 2800000000, cure: antibiotics, toll: 0.15 }
+  disease: { cap: 2600000000, cure: antibiotics, toll: 0.15 }
   requires: [nuclearpower]
-  needs: [people 2800000000]
+  needs: [people 2600000000]
 
 - id: antibiotics
   name: Penicillin
@@ -1845,9 +1845,9 @@
   tab: medicine
   after: life
   auto: true
-  disease: { cap: 3200000000, cure: polio, toll: 0.05 }
+  disease: { cap: 3000000000, cure: polio, toll: 0.05 }
   requires: [nuclearpower]
-  needs: [people 3200000000]
+  needs: [people 3000000000]
 
 - id: polio
   name: Polio Vaccine
@@ -1870,9 +1870,9 @@
   tab: medicine
   after: life
   auto: true
-  disease: { cap: 3600000000, cure: mrna, toll: 0.1 }
+  disease: { cap: 3400000000, cure: mrna, toll: 0.1 }
   requires: [nuclearpower]
-  needs: [people 3600000000]
+  needs: [people 3400000000]
 
 - id: mrna
   name: mRNA Vaccines

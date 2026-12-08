@@ -36,8 +36,8 @@ export const PEOPLE_SEED = 1000;
  */
 export const fed = view => {
   const base = Math.max(BASE.erectus * view.erectus, BASE.sapiens * view.sapiens),
-    hunt = view.known.has('hunting') ? 1 + 0.5 * view.grazers : 1,
-    gather = view.known.has('gathering') ? 1 + 0.5 * view.green : 1;
+    hunt = view.known.has('hunting') ? 1 + 0.2 * view.grazers : 1,
+    gather = view.known.has('gathering') ? 1 + 0.2 * view.green : 1;
   return base * factor(view.rules.food, view.known) * hunt * gather * (1 + HUT_FOOD * (view.huts ?? 0));
 };
 
