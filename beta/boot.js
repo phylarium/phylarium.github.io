@@ -70,6 +70,7 @@ const GAME_SCRIPTS = [
   'planes.js',
   'tile-moving.js',
   'account.js',
+  'sync.js',
   'main.js',
   'update.js',
 ];

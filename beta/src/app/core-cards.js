@@ -3,9 +3,10 @@
 import { CARD_BEHAVIOUR, cometsPerNight } from '../core/cards/behaviour.js';
 import { arrive, habitat, lent, onPlanet, openedBy, planetOf } from '../core/planets/planets.js';
 import { STEPS } from '../core/saves/steps.js';
+import { dirty, mine, owes, pack, plan, serverId, unpack } from '../core/saves/sync.js';
 
 export const CARDS = Object.freeze({ BEHAVIOUR: CARD_BEHAVIOUR, cometsPerNight });
-export const SAVES = Object.freeze({ STEPS });
+export const SAVES = Object.freeze({ STEPS, sync: Object.freeze({ dirty, mine, owes, pack, plan, serverId, unpack }) });
 
 /**
  * The planets' rules with the planets of the content in them.

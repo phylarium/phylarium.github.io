@@ -2,8 +2,8 @@
 
 // Signing in, on the start screen: Sign in and Create account open a small panel. The player types an email, the
 // accounts server (tools/accounts/server.mjs) mails a code and a link, and either one signs in; the first sign-in
-// makes the account. The session is kept on this device under one key for every channel. Keeping the worlds'
-// saves on the server comes next; for now an account only signs in and out.
+// makes the account. The session is kept on this device under one key for every channel. The worlds' saves
+// follow the account (sync.js).
 
 /** Where the accounts server answers: a local one while the game runs locally. */
 const ACCOUNT_API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
@@ -105,6 +105,7 @@ const keepSession = r => {
     store.set(ACCOUNT_KEY, JSON.stringify({ session: r.body.session, email: r.body.email }));
   drawAccount(r.status === 200 ? { note: '', busy: false } : { note: accountTrouble(r.status), busy: false });
   $('#account').classList.toggle('hidden', r.status === 200); // signed in: back to the menu, which says so
+  if (r.status === 200) syncMenu(); // the account's worlds come to this device (sync.js)
 };
 
 /** What a press in the panel does. @param {string} what @param {FormData} data */
