@@ -81,3 +81,13 @@ ships:
     - { card: steamship, hull: '#2f2f36', top: '#9a9aa2', h: 1 }
     - { card: containers, hull: '#2f2f36', top: '#d8473a', h: 1 }
   fishing: { card: fishing, hull: '#7a5a3a', top: '#e9dcbd', h: 1, boats: 2, speed: 0.1 }
+
+# planes: in the air (planes.js; the routes are src/core/humans/airways.js). Aeroplanes fly between the cities from
+#   the first `routes` card on, and look like the last one developed: body and wing are colors, with one aeroplane
+#   for every `gap` tiles of a route. `speed` in tiles a second, `high` how far above the ground in pixels.
+planes:
+  speed: 2.5
+  high: 9
+  routes:
+    - { card: airplane, body: '#d8b67a', wing: '#8a6a3c', gap: 90 }
+    - { card: airliners, body: '#f4f4f8', wing: '#9aa2ad', gap: 35 }

@@ -3,11 +3,11 @@ import { allBuilt, buildOn, built, finished, pickSite, toBegin } from '../core/h
 
 import { afloat, fishing, lanes } from '../core/humans/sealanes.js';
 import { grown, skyline } from '../core/humans/skyline.js';
-import { DISEASES, ECONOMY } from './core-people.js';
+import { AIRWAYS, DISEASES, ECONOMY } from './core-people.js';
 
 export const LANDMARKS = Object.freeze({ allBuilt, buildOn, built, finished, pickSite, toBegin });
 export const SKYLINE = Object.freeze({ grown, skyline });
-export { DISEASES, ECONOMY };
+export { AIRWAYS, DISEASES, ECONOMY };
 export const SEALANES = Object.freeze({ afloat, fishing, lanes });
 import {
   BUILDINGS,

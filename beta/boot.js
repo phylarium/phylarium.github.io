@@ -67,6 +67,7 @@ const GAME_SCRIPTS = [
   'landmarks.js',
   'skyline.js',
   'ships.js',
+  'planes.js',
   'tile-moving.js',
   'account.js',
   'main.js',

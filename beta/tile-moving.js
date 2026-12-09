@@ -1,7 +1,7 @@
 'use strict';
 
-// What moves in the close-up: the traffic on the roads and rails (tile-city.js) and the ships on the sea
-// (ships.js). The squares are drawn anew only now and then (tiles.js); to move smoothly, what moves is drawn many
+// What moves in the close-up: the traffic on the roads and rails (tile-city.js) the ships on the sea (ships.js)
+// and the aeroplanes over both (planes.js). The squares are drawn anew only now and then (tiles.js); to move smoothly, what moves is drawn many
 // times a second over a copy of the picture kept from the last time the squares were drawn. Loads after
 // everything else that draws on the close-up, so the copy holds all of it.
 
@@ -17,6 +17,7 @@ const drawMoving = (canvas, now) => {
   g.drawImage(tileStill.canvas, 0, 0);
   cityTrafficOnTiles(g, now);
   shipsOnTiles(g);
+  planesOnTiles(g);
   // oxlint-disable-next-line fp/no-mutating-methods -- the one record of this file
   Object.assign(tileStill, { at: now });
 };
