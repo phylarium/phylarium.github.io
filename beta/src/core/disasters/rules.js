@@ -99,7 +99,7 @@ export const DISASTER_RULES = {
   // For a while every storm cloud snows, and the land life dies back in the cold.
   blizzard: {
     control: 'weather',
-    when: view => view.spells.blizzard <= 0 && view.ice > 0.05 && view.stormCloud,
+    when: view => view.spells.blizzard <= 0 && view.ice > 0.01 && view.stormCloud,
     strike: () => [spell('blizzard'), { kind: 'show', what: 'blizzard', value: true }],
   },
   // A storm over the sea piles the water onto the coast on top of the tide, and sweeps the tidal pools off.
