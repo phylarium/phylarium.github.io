@@ -1,7 +1,8 @@
 'use strict';
 
 // A page's list of cards in the book: what is found on it, what can be developed now, what is found by doing
-// something in the world, and the next step past those, a padlock and ???. The list is rebuilt only when which
+// something in the world, and the next step past those, a padlock and ???. A disaster is never developed: it
+// stays a padlock until it strikes. The list is rebuilt only when which
 // cards it holds changes; otherwise only their words are updated.
 
 /** @typedef {'researched' | 'research' | 'discover' | 'locked'} CardKind */
@@ -30,7 +31,10 @@ const tabEntries = (/** @type {string} */ tab) => {
       .map((/** @type {any} */ item) => ({ kind: 'researched', item })),
     ...here
       .filter((/** @type {any} */ u) => !has(u.id) && !u.invisible && researchVisible(u))
-      .map((/** @type {any} */ item) => ({ kind: item.auto ? 'discover' : 'research', item })),
+      .map((/** @type {any} */ item) => ({
+        kind: item.disaster ? 'locked' : item.auto ? 'discover' : 'research',
+        item,
+      })),
     ...here.filter(researchNext).map((/** @type {any} */ item) => ({ kind: 'locked', item, next: true })),
   ]);
 };
@@ -46,7 +50,12 @@ const cardLook = (/** @type {CardEntry} */ e) => {
   const { item } = e;
   if (e.kind === 'researched') return { cls: `item researched${marks(item)}`, name: bookName(item) };
   if (e.kind === 'locked')
-    return { cls: `item locked${marks(item)}`, name: '???', verb: 'Develop', meta: requiresText(item) };
+    return {
+      cls: `item locked${marks(item)}`,
+      name: '???',
+      verb: item.disaster ? '' : 'Develop',
+      meta: requiresText(item),
+    };
   if (e.kind === 'discover') return { cls: 'item discover', name: bookName(item), verb: 'Discover' };
   const running = researchingNow(item.id),
     ready = item.puzzle ? puzzleReady(item) : canResearch(item);

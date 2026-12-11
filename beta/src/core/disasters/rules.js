@@ -19,6 +19,7 @@
  * @property {Readonly<Record<Spell, number>>} spells seconds left of each disaster that lasts
  * @property {Readonly<Record<string, number>>} struck how often each disaster has struck
  * @property {ReadonlySet<string>} known the cards developed
+ * @property {ReadonlySet<string>} open the disasters the world has got as far as: all before their card is developed
  * @property {ReadonlySet<string>} setsDone the collections found in full
  * @property {boolean} zodiacComplete
  * @property {Readonly<Record<string, number>>} controls how hard each dial of the computer drives its disasters

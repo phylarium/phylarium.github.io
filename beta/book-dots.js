@@ -26,7 +26,7 @@ const subjectSize = (/** @type {string} */ cat) =>
 
 /** A card whose conditions hold now (even while other cards are being developed). */
 const researchable = (/** @type {any} */ u) =>
-  !u.auto && !has(u.id) && researchVisible(u) && (u.needs || []).every(needMet);
+  !u.auto && !u.disaster && !has(u.id) && researchVisible(u) && (u.needs || []).every(needMet);
 /** The sections with such a card, found once per update for every subject. */
 const readySections = () => new Set(RESEARCH.filter(researchable).map(sectionOf));
 const subjectReady = (/** @type {string} */ cat, ready = readySections()) =>

@@ -1,6 +1,8 @@
 // How likely a disaster is to strike, and which one strikes next. A disaster strikes about once per `every`
-// seconds (data/disasters.yaml) while its card is known and its rule's `when` holds; the odds are scaled by the
-// computer's dials, the Calm boosts, the Rainbow, the ultra that answers it, and by knowing every disaster.
+// seconds (data/disasters.yaml) once the world has got that far (`open`: the cards before it are developed) and
+// while its rule's `when` holds; the odds are scaled by the computer's dials, the Calm boosts, the Rainbow, the
+// ultra that answers it, and by knowing every disaster. Nobody develops a disaster: its first strike comes soon
+// (FIRST_S) and puts its card in the book.
 import { DISASTER_RULES } from './rules.js';
 
 /** @typedef {import('./rules.js').WorldView} WorldView */
@@ -16,6 +18,8 @@ import { DISASTER_RULES } from './rules.js';
 
 /** What is left of the odds once the Rainbow is known, the answering ultra is gained, every disaster has struck. */
 export const ODDS = Object.freeze({ rainbow: 0.75, ultra: 0.5, allStruck: 0.5 });
+/** A disaster that has never struck strikes about this many seconds after the world is ready for it. */
+export const FIRST_S = 30;
 
 /**
  * Each ultra answers the disaster it requires (its story's, or one inside the story: Fertile Delta answers the
@@ -67,8 +71,11 @@ export const oddsFactor = (id, view, table) => {
   );
 };
 
-/** Its card is known and the world is right for it. @param {string} id @param {WorldView} view */
-export const canStrike = (id, view) => view.known.has(id) && (DISASTER_RULES[id]?.when?.(view) ?? true);
+/** The world has got as far as it and is right for it now. @param {string} id @param {WorldView} view */
+export const canStrike = (id, view) => view.open.has(id) && (DISASTER_RULES[id]?.when?.(view) ?? true);
+
+/** Seconds between strikes: soon for one that has never struck. @param {{ id: string, every: number }} d @param {WorldView} view */
+const pause = (d, view) => (view.struck[d.id] ? d.every : Math.min(FIRST_S, d.every));
 
 /**
  * The disaster that strikes in the next `dt` seconds, if any: the first, in the table's order, that can strike
@@ -80,4 +87,5 @@ export const canStrike = (id, view) => view.known.has(id) && (DISASTER_RULES[id]
  * @returns {string | undefined}
  */
 export const nextStrike = (table, view, dt, random) =>
-  table.striking.find(d => canStrike(d.id, view) && random() < (dt / d.every) * oddsFactor(d.id, view, table))?.id;
+  table.striking.find(d => canStrike(d.id, view) && random() < (dt / pause(d, view)) * oddsFactor(d.id, view, table))
+    ?.id;

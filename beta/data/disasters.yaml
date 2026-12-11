@@ -2,8 +2,10 @@
 #
 # Fields:
 #   id, name, how   shown in Geology › Natural disasters once it has struck
-#   every           once unlocked, it strikes on its own about once per this many seconds while its conditions
-#                   hold (its rule's `when`, src/core/disasters/rules.js), never two disasters within a minute
+#   every           it strikes on its own about once per this many seconds while its conditions hold (its
+#                   rule's `when`, src/core/disasters/rules.js), never two disasters within a minute. The first
+#                   strike comes sooner (FIRST_S, src/core/disasters/odds.js), once the cards its card requires
+#                   are developed; it puts the card in the book
 
 - id: supernova
   name: Supernova

@@ -1279,7 +1279,7 @@ const SLOTS_MAX = 5;
 const researchSlots = () => Math.min(SLOTS_MAX, 1 + perkCount('slot'));
 const researchingNow = id => state.researching.find(r => r.id === id);
 const canResearch = u =>
-  !u.auto &&
+  !(u.auto || u.disaster) &&
   !has(u.id) &&
   state.researching.length < researchSlots() &&
   !researchingNow(u.id) &&
@@ -1845,7 +1845,7 @@ function checkEvents() {
   // Research that comes by itself (auto) is known as soon as its chain is open and its needs hold: Rotation, for
   // one, once the planet's spin has locked.
   for (const u of RESEARCH)
-    if (u.auto && !has(u.id) && chainOpen(u) && (u.needs || []).every(needMet)) {
+    if (!has(u.id) && comesByItself(u)) {
       owned.add(u.id);
       // Once the book is open, a splash (New Discovery) names what has become known (several at once share one splash).
       // An invisible node is a gate in the tree and nothing to the player: no splash.

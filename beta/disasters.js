@@ -28,12 +28,21 @@ const disasterView = () => ({
   },
   struck: state.disasters,
   known: owned,
+  open: new Set(RESEARCH.filter(disasterOpen).map((/** @type {{ id: string }} */ u) => u.id)),
   setsDone: new Set(DISASTER_SETS.filter(setDone)),
   zodiacComplete: zodiacComplete(),
   controls: Object.fromEntries(CONTROLS.map(card => [card.id, controlMult(card.id) ?? 1])),
   crowded: crowdedAnimal(),
   gemWaiting: !!state.gemWaiting,
 });
+/** A disaster's card whose time has come: found, or everything before it is developed and its needs hold. */
+const disasterOpen = (/** @type {any} */ u) =>
+  !!u.disaster && (has(u.id) || (researchVisible(u) && (u.needs || []).every(needMet)));
+/** A card nobody develops has come: a disaster that has struck, an `auto` card whose chain and needs hold. */
+const comesByItself = (/** @type {any} */ u) =>
+  u.disaster
+    ? Number(Reflect.get(state.disasters, u.id) ?? 0) > 0
+    : !!u.auto && chainOpen(u) && (u.needs || []).every(needMet);
 /** The animal that has filled its home the most (90% or more of a full population), if any. */
 function crowdedAnimal() {
   const pop = /** @type {Record<string, number>} */ (state.species),

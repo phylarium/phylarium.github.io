@@ -24,7 +24,9 @@
 #   hidden        true: left out of the game for now (never shows, never researched)
 #   invisible     true: a gate that lives in the tree but never shows in the book: an auto node without a tab,
 #                 gained without a word once its requires are done and its needs hold. The code asks has(id).
-#   disaster      true for a story's natural disaster: its last chapter. Researching it adds a chance that it strikes
+#   disaster      true for a story's natural disaster: its last chapter. Nobody develops it (the user, 2026-12-11:
+#                 disasters are consequences of progression): once its `requires` are done and its `needs` hold
+#                 it strikes by itself, soon, and its first strike puts the card in the book
 #   ultra         true for a story's ultra-research: its finale after the disaster, shown in a sparkling frame
 #   card          an ultra's card in the Ultras deck: a short real fact
 #   puzzle        puzzle that gains it instead of research time (PUZZLES in game.js)
@@ -4873,7 +4875,7 @@
   name: Asteroid Impact
   icon: impact
   tab: comets
-  after: life
+  after: cells
   disaster: true
   requires: [cometsight]
 
